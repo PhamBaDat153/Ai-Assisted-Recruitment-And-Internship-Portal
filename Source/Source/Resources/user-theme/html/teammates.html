@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tìm đồng đội và mentor">
+  <meta name="theme-color" content="#1F6AA2">
+  <title>Đồng đội &amp; mentor | UEF Network</title>
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/user-theme.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#main">Bỏ qua đến nội dung</a>
+  <header class="ut-topbar">
+    <div class="ut-topbar-inner">
+      <button class="ut-icon-btn ut-menu-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Mở menu bên"><i class="bi bi-list" aria-hidden="true"></i></button>
+      <a class="ut-brand" href="index.html" aria-label="UEF Network – Trang chủ">
+        <img class="ut-brand-logo" src="../assets/images/brand/uef-mark.png" alt="UEF">
+        <span class="ut-brand-text">UEF Network<small>Việc làm &amp; Thực tập</small></span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="ut-tabs">
+        <li><a class="ut-tab" href="index.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Bảng tin</span></a></li>
+        <li><a class="ut-tab" href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Việc làm</span></a></li>
+        <li><a class="ut-tab" href="library.html"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Học liệu</span></a></li>
+        <li><a class="ut-tab" href="offers.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Ưu đãi</span></a></li>
+        <li><a class="ut-tab active" href="teammates.html" aria-current="page"><i class="bi bi-people" aria-hidden="true"></i><span>Kết nối</span></a></li>
+        </ul>
+      </nav>
+      <div class="ut-topbar-actions">
+        <a class="ut-icon-btn" href="messages.html" aria-label="Tin nhắn, 2 chưa đọc"><i class="bi bi-chat-dots" aria-hidden="true"></i><span class="ut-dot"></span></a>
+        <div class="dropdown">
+          <button class="ut-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo, 3 mới"><i class="bi bi-bell" aria-hidden="true"></i><span class="ut-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end ut-notify">
+            <h6 class="dropdown-header">Thông báo</h6>
+            <a class="dropdown-item" href="applications.html"><i class="bi bi-calendar-event"></i>Lịch phỏng vấn với Lotus Fintech<small>Thứ Sáu 11/12 · 09:30 · Trực tuyến</small></a>
+            <a class="dropdown-item" href="applications.html"><i class="bi bi-eye"></i>Orbit Software đã xem hồ sơ ứng tuyển của bạn<small>2 giờ trước</small></a>
+            <a class="dropdown-item" href="jobs.html"><i class="bi bi-stars"></i>5 việc làm mới phù hợp với CV của bạn<small>Hôm nay</small></a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="ut-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="../assets/images/avatar/avatar.jpg" alt="">
+            <span class="ut-user-name">Minh Anh</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i>Hồ sơ &amp; CV</a></li>
+            <li><a class="dropdown-item" href="applications.html"><i class="bi bi-kanban"></i>Hồ sơ ứng tuyển</a></li>
+            <li><a class="dropdown-item" href="messages.html"><i class="bi bi-chat-dots"></i>Tin nhắn</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="login.html"><i class="bi bi-box-arrow-right"></i>Đăng xuất</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="ut-shell">
+      <aside class="ut-rail" id="rail" aria-label="Menu bên">
+        <button class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" type="button" data-bs-toggle="modal" data-bs-target="#teamModal"><i class="bi bi-megaphone"></i>Đăng yêu cầu</button>
+        <section class="ut-card" aria-labelledby="railMenuTitle">
+          <h2 class="ut-card-title" id="railMenuTitle">Không gian của bạn</h2>
+          <label class="ut-search mb-2"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="Tìm kiếm..." aria-label="Tìm kiếm"></label>
+          <ul class="ut-menu">
+            <li><a href="index.html"><i class="bi bi-house-door" aria-hidden="true"></i>Trang chủ</a></li>
+            <li><a href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i>Tìm việc làm</a></li>
+            <li><a href="applications.html"><i class="bi bi-kanban" aria-hidden="true"></i>Hồ sơ ứng tuyển<span class="ut-count">3</span></a></li>
+            <li><a href="messages.html"><i class="bi bi-chat-dots" aria-hidden="true"></i>Tin nhắn<span class="ut-count">2</span></a></li>
+            <li><a href="profile.html"><i class="bi bi-person-vcard" aria-hidden="true"></i>Hồ sơ &amp; CV</a></li>
+            <li><a href="profile.html#saved"><i class="bi bi-bookmark" aria-hidden="true"></i>Việc làm đã lưu</a></li>
+          </ul>
+        </section>        <section class="ut-card" aria-labelledby="todayTitle">
+          <h2 class="ut-card-title" id="todayTitle">Tiến độ của bạn</h2>
+          <div class="ut-stats mb-3">
+            <div class="ut-stat"><span class="ut-stat-label">Đã ứng tuyển</span><span class="ut-stat-value is-blue">6</span><small>tháng này</small></div>
+            <div class="ut-stat"><span class="ut-stat-label">Phỏng vấn</span><span class="ut-stat-value is-red">2</span><small>sắp tới</small></div>
+          </div>
+          <div class="d-flex justify-content-between ut-small mb-1"><strong>Độ hoàn thiện hồ sơ</strong><span class="ut-text-blue fw-bold">78%</span></div>
+          <div class="ut-progress" role="progressbar" aria-label="Độ hoàn thiện hồ sơ" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"><span style="width:78%"></span></div>
+          <a class="ut-link d-inline-block mt-2" href="profile.html#cv">Cải thiện với gợi ý AI <i class="bi bi-arrow-right"></i></a>
+        </section>
+      </aside>
+      <div class="ut-rail-backdrop"></div>
+      <main class="ut-main" id="main">
+        <div class="ut-page-head">
+          <div>
+            <span class="ut-eyebrow">Kết nối</span>
+            <h1 class="ut-page-title">Đồng đội &amp; mentor</h1>
+            <p class="ut-page-sub">Tìm thành viên cho dự án, cuộc thi, nhóm học hoặc đặt lịch trò chuyện với mentor.</p>
+          </div>
+        </div>
+        <form class="ut-toolbar" data-filter-target="#peopleList" data-chip-group="#peopleChips">
+          <div class="ut-chips" id="peopleChips" role="group" aria-label="Loại">
+            <button class="ut-chip active" type="button" data-value="all" aria-pressed="true">Tất cả</button>
+            <button class="ut-chip" type="button" data-value="teams" aria-pressed="false">Nhóm dự án</button>
+            <button class="ut-chip" type="button" data-value="mentors" aria-pressed="false">Mentor</button>
+            <button class="ut-chip" type="button" data-value="study" aria-pressed="false">Bạn học</button>
+          </div>
+          <label class="ut-search" style="width:260px"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" placeholder="Kỹ năng, ngành hoặc tên..." aria-label="Tìm người" style="background:#fff"></label>
+        </form>
+        <div class="ut-result-bar"><span><strong id="resultCount">6</strong> người</span></div>
+        <div class="ut-grid-3" id="peopleList">
+          <article class="ut-card ut-person" data-item data-category="teams">
+            <div class="ut-person-head">
+              <img class="ut-avatar" src="../assets/images/avatar/avatar-7.jpg" alt="">
+              <div><strong>Lê Quốc Huy</strong><small>Tài chính · Năm 3</small></div>
+              <span class="ut-badge ut-badge-blue ms-auto">Nhóm dự án</span>
+            </div>
+            <p class="ut-post-body m-0">Đề tài NCKH về thanh toán số của Gen Z. Cần: 1 bạn phân tích dữ liệu (SPSS hoặc R).</p>
+            <div class="ut-tags"><span class="ut-badge">SPSS</span><span class="ut-badge">Thiết kế khảo sát</span></div>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="ut-btn ut-btn-primary ut-btn-sm" type="button" data-done-text="Đã gửi yêu cầu" data-toast="Đã gửi yêu cầu">Xin tham gia</button>
+              <a class="ut-btn ut-btn-outline ut-btn-sm" href="messages.html"><i class="bi bi-chat-dots"></i>Nhắn tin</a>
+            </div>
+          </article>
+          <article class="ut-card ut-person" data-item data-category="mentors">
+            <div class="ut-person-head">
+              <img class="ut-avatar" src="../assets/images/avatar/avatar-14.jpg" alt="">
+              <div><strong>Đặng Thị Mai</strong><small>Trưởng nhóm Nhân sự, BlueRiver Logistics</small></div>
+              <span class="ut-badge ut-badge-red ms-auto">Mentor</span>
+            </div>
+            <p class="ut-post-body m-0">Hướng dẫn viết CV và chuẩn bị phỏng vấn lần đầu. Buổi online 30 phút vào thứ Năm hằng tuần.</p>
+            <div class="ut-tags"><span class="ut-badge">Sửa CV</span><span class="ut-badge">Phỏng vấn</span></div>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="ut-btn ut-btn-primary ut-btn-sm" type="button" data-done-text="Đã đặt lịch" data-toast="Đã đặt lịch">Đặt lịch</button>
+              <a class="ut-btn ut-btn-outline ut-btn-sm" href="messages.html"><i class="bi bi-chat-dots"></i>Nhắn tin</a>
+            </div>
+          </article>
+          <article class="ut-card ut-person" data-item data-category="teams">
+            <div class="ut-person-head">
+              <img class="ut-avatar" src="../assets/images/avatar/avatar-11.jpg" alt="">
+              <div><strong>Bùi Hoàng Nam</strong><small>Marketing · Năm 2</small></div>
+              <span class="ut-badge ut-badge-blue ms-auto">Nhóm dự án</span>
+            </div>
+            <p class="ut-post-body m-0">Đội thi khởi nghiệp. Cần: 1 bạn thiết kế giao diện và 1 bạn tài chính.</p>
+            <div class="ut-tags"><span class="ut-badge">Pitch deck</span><span class="ut-badge">Figma</span></div>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="ut-btn ut-btn-primary ut-btn-sm" type="button" data-done-text="Đã gửi yêu cầu" data-toast="Đã gửi yêu cầu">Xin tham gia</button>
+              <a class="ut-btn ut-btn-outline ut-btn-sm" href="messages.html"><i class="bi bi-chat-dots"></i>Nhắn tin</a>
+            </div>
+          </article>
+          <article class="ut-card ut-person" data-item data-category="study">
+            <div class="ut-person-head">
+              <img class="ut-avatar" src="../assets/images/avatar/avatar-4.jpg" alt="">
+              <div><strong>Hồ Ngọc Lan</strong><small>Ngôn ngữ Anh · Năm 4</small></div>
+              <span class="ut-badge ut-badge-blue ms-auto">Bạn học</span>
+            </div>
+            <p class="ut-post-body m-0">Tìm bạn luyện nói IELTS, 3 buổi tối/tuần tại thư viện hoặc online.</p>
+            <div class="ut-tags"><span class="ut-badge">IELTS 7.0</span><span class="ut-badge">Speaking</span></div>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="ut-btn ut-btn-primary ut-btn-sm" type="button" data-done-text="Đã gửi yêu cầu" data-toast="Đã gửi yêu cầu">Kết nối</button>
+              <a class="ut-btn ut-btn-outline ut-btn-sm" href="messages.html"><i class="bi bi-chat-dots"></i>Nhắn tin</a>
+            </div>
+          </article>
+          <article class="ut-card ut-person" data-item data-category="mentors">
+            <div class="ut-person-head">
+              <img class="ut-avatar" src="../assets/images/avatar/avatar-16.jpg" alt="">
+              <div><strong>Nguyễn Văn Phúc</strong><small>Trưởng nhóm Dữ liệu, Lotus Fintech</small></div>
+              <span class="ut-badge ut-badge-red ms-auto">Mentor</span>
+            </div>
+            <p class="ut-post-body m-0">Trò chuyện định hướng cho sinh viên muốn theo ngành dữ liệu và phân tích.</p>
+            <div class="ut-tags"><span class="ut-badge">SQL</span><span class="ut-badge">Lộ trình nghề nghiệp</span></div>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="ut-btn ut-btn-primary ut-btn-sm" type="button" data-done-text="Đã đặt lịch" data-toast="Đã đặt lịch">Đặt lịch</button>
+              <a class="ut-btn ut-btn-outline ut-btn-sm" href="messages.html"><i class="bi bi-chat-dots"></i>Nhắn tin</a>
+            </div>
+          </article>
+          <article class="ut-card ut-person" data-item data-category="study">
+            <div class="ut-person-head">
+              <img class="ut-avatar" src="../assets/images/avatar/avatar-2.jpg" alt="">
+              <div><strong>Trương Mỹ Linh</strong><small>Kế toán · Năm 3</small></div>
+              <span class="ut-badge ut-badge-blue ms-auto">Bạn học</span>
+            </div>
+            <p class="ut-post-body m-0">Nhóm học ACCA F3, giải bài tập cùng nhau mỗi tuần.</p>
+            <div class="ut-tags"><span class="ut-badge">ACCA</span><span class="ut-badge">Kế toán</span></div>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="ut-btn ut-btn-primary ut-btn-sm" type="button" data-done-text="Đã gửi yêu cầu" data-toast="Đã gửi yêu cầu">Kết nối</button>
+              <a class="ut-btn ut-btn-outline ut-btn-sm" href="messages.html"><i class="bi bi-chat-dots"></i>Nhắn tin</a>
+            </div>
+          </article>
+        </div>
+        <div class="ut-empty mt-3" id="emptyState" hidden><i class="bi bi-people" aria-hidden="true"></i>Chưa có ai phù hợp. Hãy đăng yêu cầu để mọi người tìm đến bạn.</div>
+      </main>
+  </div>
+  <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" data-demo-submit="Yêu cầu của bạn đã hiển thị với các sinh viên khác" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="teamTitle">Đăng yêu cầu</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body ut-stack">
+          <div class="ut-field"><label for="reqType">Mình đang tìm</label><select class="ut-select" id="reqType" required><option value="">Chọn...</option><option>Thành viên dự án</option><option>Bạn học</option><option>Mentor</option></select></div>
+          <div class="ut-field"><label for="reqDesc">Mô tả dự án hoặc mục tiêu</label><textarea class="ut-textarea" id="reqDesc" required></textarea></div>
+          <div class="ut-field"><label for="reqSkills">Kỹ năng cần có (phân cách bằng dấu phẩy)</label><input class="ut-input" id="reqSkills" type="text" placeholder="VD: Figma, SPSS, thuyết trình"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="ut-btn ut-btn-ghost" data-bs-dismiss="modal">Hủy</button><button type="submit" class="ut-btn ut-btn-primary">Đăng yêu cầu</button></div>
+      </form>
+    </div>
+  </div>
+  <button class="ut-fab" type="button" aria-expanded="false" aria-controls="assistant">
+    <span class="ut-fab-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+    <span><small>Trợ lý nghề nghiệp AI</small>Hỏi trợ lý</span>
+  </button>
+  <section class="ut-assistant" id="assistant" hidden aria-label="Trợ lý nghề nghiệp AI">
+    <div class="ut-assistant-head">
+      <span class="ut-tile ut-tile-solid-red ut-tile-sm" aria-hidden="true"><i class="bi bi-stars"></i></span>
+      <div><strong>Trợ lý nghề nghiệp AI</strong><small>Thường trả lời trong vài giây</small></div>
+      <button type="button" data-assistant-close aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="ut-assistant-body">
+      <p>Chào Minh Anh! Bạn muốn làm gì hôm nay?</p>
+      <a href="profile.html#cv"><i class="bi bi-file-earmark-text"></i>Nhận xét CV của tôi</a>
+      <a href="jobs.html"><i class="bi bi-bullseye"></i>Tìm việc phù hợp với kỹ năng</a>
+      <a href="applications.html"><i class="bi bi-calendar-check"></i>Chuẩn bị cho buổi phỏng vấn tới</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/user-theme.js"></script>
+</body>
+</html>

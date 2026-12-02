@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UEF Network">
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <title>Tạo trợ lý AI | UEF Network</title>
+
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-header">
+        <a class="brand-mark" href="index.html" aria-label="UEF Network">
+          <img class="brand-logo" src="../assets/images/brand/uef-mark.png" alt="">
+          <span class="brand-copy">
+            <span class="brand-title">UEF Network</span>
+            <span class="brand-subtitle">Trang quản trị</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link" href="index.html">
+          <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+          <span class="nav-text">Tổng quan</span>
+        </a>
+        <a class="nav-link" href="users.html">
+          <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+          <span class="nav-text">Người dùng</span>
+        </a>
+        <a class="nav-link active" href="create-agent.html" aria-current="page">
+          <span class="nav-icon"><i class="bi bi-robot" aria-hidden="true"></i></span>
+          <span class="nav-text">Tạo trợ lý AI</span>
+        </a>
+        <a class="nav-link" href="profile.html">
+          <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+          <span class="nav-text">Hồ sơ</span>
+        </a>
+        <a class="nav-link" href="charts.html">
+          <span class="nav-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+          <span class="nav-text">Biểu đồ</span>
+        </a>
+        <a class="nav-link" href="tables.html">
+          <span class="nav-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+          <span class="nav-text">Bảng dữ liệu</span>
+        </a>
+        <a class="nav-link" href="forms.html">
+          <span class="nav-icon"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i></span>
+          <span class="nav-text">Biểu mẫu</span>
+        </a>
+        <a class="nav-link" href="components.html">
+          <span class="nav-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+          <span class="nav-text">Thành phần</span>
+        </a>
+        <a class="nav-link" href="alerts.html">
+          <span class="nav-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+          <span class="nav-text">Thông báo</span>
+        </a>
+        <a class="nav-link" href="modals.html">
+          <span class="nav-icon"><i class="bi bi-window-stack" aria-hidden="true"></i></span>
+          <span class="nav-text">Hộp thoại</span>
+        </a>
+        <a class="nav-link" href="settings.html">
+          <span class="nav-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+          <span class="nav-text">Cài đặt</span>
+        </a>
+        <a class="nav-link" href="blank.html">
+          <span class="nav-icon"><i class="bi bi-file-earmark" aria-hidden="true"></i></span>
+          <span class="nav-text">Trang trống</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-user">
+        <img class="avatar-img avatar-md sidebar-user-avatar" src="../assets/images/avatar/avatar.jpg" alt="Quản trị viên">
+        <strong>Quản trị viên</strong>
+        <small>Không gian làm việc</small>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text">Hệ thống hoạt động ổn định</span>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <nav class="navbar admin-navbar navbar-expand bg-white">
+        <div class="container-fluid px-3 px-lg-4">
+          <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true" aria-label="Thu gọn/mở thanh bên">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <form class="d-none d-md-flex ms-3 flex-grow-1" role="search">
+            <input class="form-control search-input" type="search" placeholder="Tìm trợ lý, nhóm, báo cáo" aria-label="Tìm kiếm">
+          </form>
+
+          <div class="navbar-actions ms-auto">
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Đổi chế độ sáng/tối" title="Đổi chế độ sáng/tối">
+              <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+            </button>
+            <div class="dropdown">
+              <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo">
+                <span class="notification-dot"></span>
+                <i class="bi bi-bell" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end notification-menu">
+                <div class="dropdown-header fw-bold text-body">Thông báo</div>
+                <a class="dropdown-item" href="users.html">
+                  <span class="notification-title">Đã tạo trợ lý thành công</span>
+                  <span class="notification-time">2 phút trước</span>
+                </a>
+                <a class="dropdown-item" href="charts.html">
+                  <span class="notification-title">Đã cập nhật hiệu suất trợ lý</span>
+                  <span class="notification-time">15 phút trước</span>
+                </a>
+                <a class="dropdown-item" href="settings.html">
+                  <span class="notification-title">Có mẫu trợ lý mới</span>
+                  <span class="notification-time">1 giờ trước</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar.jpg" alt="Quản trị viên">
+                <span class="profile-name d-none d-sm-inline">Quản trị viên</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="profile.html">Hồ sơ</a></li>
+                <li><a class="dropdown-item" href="settings.html">Cài đặt tài khoản</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="login.html">Đăng xuất</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="dashboard-content">
+        <div class="container-fluid px-3 px-lg-4 py-4">
+          <div class="page-heading">
+            <div class="page-heading-copy">
+              <span class="page-icon"><i class="bi bi-robot" aria-hidden="true"></i></span>
+              <div>
+                <p class="eyebrow mb-1">Quản lý trợ lý AI</p>
+                <h1 class="h3 mb-1">Tạo trợ lý AI</h1>
+                <p class="text-muted mb-0">Thiết lập trợ lý AI mới với các khả năng và cấu hình.</p>
+              </div>
+            </div>
+            <div class="heading-actions"><a class="btn btn-outline-secondary btn-sm" href="users.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại</a></div>
+          </div>
+
+          <section class="row g-3">
+            <div class="col-12 col-xl-8">
+              <form class="panel needs-validation" novalidate>
+                <div class="panel-header"><div><h2 class="h5 mb-1 section-title"><i class="bi bi-robot" aria-hidden="true"></i><span>Thông tin trợ lý</span></h2><p class="text-muted mb-0">Xác định các thuộc tính và thiết lập chính của trợ lý.</p></div></div>
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label" for="agentName">Tên trợ lý</label><input class="form-control" id="agentName" type="text" placeholder="VD: Trợ lý tư vấn tuyển dụng" required><div class="invalid-feedback">Vui lòng nhập tên trợ lý.</div></div>
+                  <div class="col-md-6"><label class="form-label" for="agentType">Loại trợ lý</label><select class="form-select" id="agentType" required><option value="">Chọn loại</option><option>Chatbot</option><option>Tự động hóa tác vụ</option><option>Phân tích dữ liệu</option><option>Tạo nội dung</option><option>Tùy chỉnh</option></select><div class="invalid-feedback">Vui lòng chọn loại trợ lý.</div></div>
+                  <div class="col-12"><label class="form-label" for="description">Mô tả</label><textarea class="form-control" id="description" rows="3" placeholder="Mô tả trợ lý làm gì và nhiệm vụ chính" required></textarea><div class="invalid-feedback">Vui lòng nhập mô tả.</div></div>
+                  <div class="col-md-6"><label class="form-label" for="team">Nhóm phụ trách</label><select class="form-select" id="team" required><option value="">Chọn nhóm</option><option>Vận hành</option><option>Kinh doanh</option><option>Nội dung</option><option>Tài chính</option><option>Hỗ trợ</option></select><div class="invalid-feedback">Vui lòng chọn nhóm.</div></div>
+                  <div class="col-md-6"><label class="form-label" for="owner">Người phụ trách</label><select class="form-select" id="owner" required><option value="">Chọn người phụ trách</option><option>Quản trị viên</option><option>Trưởng nhóm</option><option>Quản lý</option><option>Giám sát</option></select><div class="invalid-feedback">Vui lòng chọn người phụ trách.</div></div>
+                  <div class="col-12"><label class="form-label">Khả năng</label><div class="capability-checkboxes"><div class="form-check"><input class="form-check-input" type="checkbox" id="cap1" value="nlp"><label class="form-check-label" for="cap1">Xử lý ngôn ngữ tự nhiên</label></div><div class="form-check"><input class="form-check-input" type="checkbox" id="cap2" value="automation"><label class="form-check-label" for="cap2">Tự động hóa tác vụ</label></div><div class="form-check"><input class="form-check-input" type="checkbox" id="cap3" value="analytics"><label class="form-check-label" for="cap3">Phân tích &amp; báo cáo</label></div><div class="form-check"><input class="form-check-input" type="checkbox" id="cap4" value="integration"><label class="form-check-label" for="cap4">Tích hợp API</label></div><div class="form-check"><input class="form-check-input" type="checkbox" id="cap5" value="scheduling"><label class="form-check-label" for="cap5">Lập lịch</label></div><div class="form-check"><input class="form-check-input" type="checkbox" id="cap6" value="alerts"><label class="form-check-label" for="cap6">Quản lý cảnh báo</label></div></div></div>
+                  <div class="col-md-6"><label class="form-label" for="status">Trạng thái</label><select class="form-select" id="status" required><option value="">Chọn trạng thái</option><option selected>Bản nháp</option><option>Hoạt động</option><option>Ngừng hoạt động</option></select><div class="invalid-feedback">Vui lòng chọn trạng thái.</div></div>
+                  <div class="col-md-6"><label class="form-label" for="priority">Mức ưu tiên</label><select class="form-select" id="priority" required><option value="">Chọn mức ưu tiên</option><option>Thấp</option><option>Trung bình</option><option selected>Cao</option><option>Khẩn cấp</option></select><div class="invalid-feedback">Vui lòng chọn mức ưu tiên.</div></div>
+                  <div class="col-12"><label class="form-label" for="notes">Ghi chú thêm</label><textarea class="form-control" id="notes" rows="3" placeholder="Thông tin cấu hình bổ sung hoặc yêu cầu đặc biệt"></textarea></div>
+                </div>
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="users.html">Hủy</a><button class="btn btn-primary" type="submit"><i class="bi bi-check-circle" aria-hidden="true"></i> Tạo trợ lý AI</button></div>
+              </form>
+            </div>
+            <div class="col-12 col-xl-4">
+              <div class="panel h-100">
+                <h2 class="h5 mb-3 section-title"><i class="bi bi-checklist" aria-hidden="true"></i><span>Danh sách thiết lập</span></h2>
+                <div class="activity-list">
+                  <div class="activity-item"><span class="activity-dot bg-success"></span><div><p class="mb-1 fw-semibold">Xác định mục đích</p><p class="text-muted small mb-0">Nêu rõ mục tiêu và tình huống sử dụng của trợ lý.</p></div></div>
+                  <div class="activity-item"><span class="activity-dot bg-primary"></span><div><p class="mb-1 fw-semibold">Cấu hình khả năng</p><p class="text-muted small mb-0">Bật các tính năng phù hợp với nhiệm vụ của trợ lý.</p></div></div>
+                  <div class="activity-item"><span class="activity-dot bg-warning"></span><div><p class="mb-1 fw-semibold">Gán nhóm</p><p class="text-muted small mb-0">Liên kết trợ lý với nhóm chịu trách nhiệm quản lý.</p></div></div>
+                  <div class="activity-item"><span class="activity-dot bg-info"></span><div><p class="mb-1 fw-semibold">Thiết lập quyền</p><p class="text-muted small mb-0">Cấu hình quyền truy cập dữ liệu và thao tác.</p></div></div>
+                  <div class="activity-item"><span class="activity-dot bg-secondary"></span><div><p class="mb-1 fw-semibold">Kiểm thử &amp; triển khai</p><p class="text-muted small mb-0">Kiểm tra hoạt động trước khi đưa vào sử dụng.</p></div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="admin-footer">
+        <div class="container-fluid px-3 px-lg-4">
+          <span>Bản quyền 2026 UEF Network. <br> Dựa trên adminHMD của <a target="_blank" class="fw-bold text-primary" href="https://github.com/HasanMahmudDev">Md. Hasan Mahmud</a> • Phân phối bởi <a target="_blank" class="fw-bold text-primary" href="https://themewagon.com">ThemeWagon</a> </span>
+          <span>Trang quản trị tuyển dụng &amp; thực tập.</span>
+          <span>Tạo và quản lý trợ lý AI.</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

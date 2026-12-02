@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tài liệu và tài nguyên nghề nghiệp">
+  <meta name="theme-color" content="#1F6AA2">
+  <title>Kho học liệu | UEF Network</title>
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/user-theme.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#main">Bỏ qua đến nội dung</a>
+  <header class="ut-topbar">
+    <div class="ut-topbar-inner">
+      <button class="ut-icon-btn ut-menu-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Mở menu bên"><i class="bi bi-list" aria-hidden="true"></i></button>
+      <a class="ut-brand" href="index.html" aria-label="UEF Network – Trang chủ">
+        <img class="ut-brand-logo" src="../assets/images/brand/uef-mark.png" alt="UEF">
+        <span class="ut-brand-text">UEF Network<small>Việc làm &amp; Thực tập</small></span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="ut-tabs">
+        <li><a class="ut-tab" href="index.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Bảng tin</span></a></li>
+        <li><a class="ut-tab" href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Việc làm</span></a></li>
+        <li><a class="ut-tab active" href="library.html" aria-current="page"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Học liệu</span></a></li>
+        <li><a class="ut-tab" href="offers.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Ưu đãi</span></a></li>
+        <li><a class="ut-tab" href="teammates.html"><i class="bi bi-people" aria-hidden="true"></i><span>Kết nối</span></a></li>
+        </ul>
+      </nav>
+      <div class="ut-topbar-actions">
+        <a class="ut-icon-btn" href="messages.html" aria-label="Tin nhắn, 2 chưa đọc"><i class="bi bi-chat-dots" aria-hidden="true"></i><span class="ut-dot"></span></a>
+        <div class="dropdown">
+          <button class="ut-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo, 3 mới"><i class="bi bi-bell" aria-hidden="true"></i><span class="ut-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end ut-notify">
+            <h6 class="dropdown-header">Thông báo</h6>
+            <a class="dropdown-item" href="applications.html"><i class="bi bi-calendar-event"></i>Lịch phỏng vấn với Lotus Fintech<small>Thứ Sáu 11/12 · 09:30 · Trực tuyến</small></a>
+            <a class="dropdown-item" href="applications.html"><i class="bi bi-eye"></i>Orbit Software đã xem hồ sơ ứng tuyển của bạn<small>2 giờ trước</small></a>
+            <a class="dropdown-item" href="jobs.html"><i class="bi bi-stars"></i>5 việc làm mới phù hợp với CV của bạn<small>Hôm nay</small></a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="ut-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="../assets/images/avatar/avatar.jpg" alt="">
+            <span class="ut-user-name">Minh Anh</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i>Hồ sơ &amp; CV</a></li>
+            <li><a class="dropdown-item" href="applications.html"><i class="bi bi-kanban"></i>Hồ sơ ứng tuyển</a></li>
+            <li><a class="dropdown-item" href="messages.html"><i class="bi bi-chat-dots"></i>Tin nhắn</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="login.html"><i class="bi bi-box-arrow-right"></i>Đăng xuất</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="ut-shell">
+      <aside class="ut-rail" id="rail" aria-label="Menu bên">
+        <button class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal"><i class="bi bi-cloud-arrow-up"></i>Chia sẻ tài liệu</button>
+        <section class="ut-card" aria-labelledby="railMenuTitle">
+          <h2 class="ut-card-title" id="railMenuTitle">Không gian của bạn</h2>
+          <label class="ut-search mb-2"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="Tìm kiếm..." aria-label="Tìm kiếm"></label>
+          <ul class="ut-menu">
+            <li><a href="index.html"><i class="bi bi-house-door" aria-hidden="true"></i>Trang chủ</a></li>
+            <li><a href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i>Tìm việc làm</a></li>
+            <li><a href="applications.html"><i class="bi bi-kanban" aria-hidden="true"></i>Hồ sơ ứng tuyển<span class="ut-count">3</span></a></li>
+            <li><a href="messages.html"><i class="bi bi-chat-dots" aria-hidden="true"></i>Tin nhắn<span class="ut-count">2</span></a></li>
+            <li><a href="profile.html"><i class="bi bi-person-vcard" aria-hidden="true"></i>Hồ sơ &amp; CV</a></li>
+            <li><a href="profile.html#saved"><i class="bi bi-bookmark" aria-hidden="true"></i>Việc làm đã lưu</a></li>
+          </ul>
+        </section>
+        <section class="ut-card" aria-labelledby="libStatsTitle">
+          <h2 class="ut-card-title" id="libStatsTitle">Thư viện của bạn</h2>
+          <div class="ut-stats">
+            <div class="ut-stat"><span class="ut-stat-label">Đã lưu</span><span class="ut-stat-value is-blue">14</span></div>
+            <div class="ut-stat"><span class="ut-stat-label">Đã chia sẻ</span><span class="ut-stat-value is-red">3</span></div>
+          </div>
+        </section>
+      </aside>
+      <div class="ut-rail-backdrop"></div>
+      <main class="ut-main" id="main">
+        <div class="ut-page-head">
+          <div>
+            <span class="ut-eyebrow">Tài nguyên</span>
+            <h1 class="ut-page-title">Kho học liệu</h1>
+            <p class="ut-page-sub">Mẫu CV, hướng dẫn phỏng vấn và tài liệu học tập do sinh viên và Trung tâm hướng nghiệp chia sẻ.</p>
+          </div>
+        </div>
+        <form class="ut-toolbar" data-filter-target="#docList" data-chip-group="#docChips">
+          <div class="ut-chips" id="docChips" role="group" aria-label="Danh mục">
+            <button class="ut-chip active" type="button" data-value="all" aria-pressed="true">Tất cả</button>
+            <button class="ut-chip" type="button" data-value="cv" aria-pressed="false">CV &amp; hồ sơ</button>
+            <button class="ut-chip" type="button" data-value="interview" aria-pressed="false">Phỏng vấn</button>
+            <button class="ut-chip" type="button" data-value="career" aria-pressed="false">Định hướng nghề nghiệp</button>
+            <button class="ut-chip" type="button" data-value="skills" aria-pressed="false">Kỹ năng</button>
+            <button class="ut-chip" type="button" data-value="research" aria-pressed="false">Nghiên cứu</button>
+          </div>
+          <label class="ut-search" style="width:260px"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" placeholder="Tìm tài liệu..." aria-label="Tìm tài liệu" style="background:#fff"></label>
+        </form>
+        <div class="ut-result-bar"><span><strong id="resultCount">9</strong> tài liệu</span></div>
+        <div class="ut-grid-3" id="docList">
+          <article class="ut-card ut-doc" data-item data-category="cv">
+            <div class="ut-doc-cover is-solid" aria-hidden="true"><i class="bi bi-file-earmark-person"></i></div>
+            <span class="ut-label">Mẫu</span>
+            <h3>Mẫu CV cho sinh viên khối kinh tế (5 kiểu)</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> DOCX · 12 trang</span><span><i class="bi bi-eye"></i> 3,2 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="interview">
+            <div class="ut-doc-cover " aria-hidden="true"><i class="bi bi-mic"></i></div>
+            <span class="ut-label">Hướng dẫn</span>
+            <h3>50 câu hỏi phỏng vấn thường gặp và cách trả lời</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PDF · 18 trang</span><span><i class="bi bi-eye"></i> 5,8 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="career">
+            <div class="ut-doc-cover is-red" aria-hidden="true"><i class="bi bi-signpost-split"></i></div>
+            <span class="ut-label">Hướng dẫn</span>
+            <h3>Cẩm nang thực tập 2026: từ CV đến lời mời đầu tiên</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PDF · 24 trang</span><span><i class="bi bi-eye"></i> 6,6 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="research">
+            <div class="ut-doc-cover " aria-hidden="true"><i class="bi bi-graph-up"></i></div>
+            <span class="ut-label">Hướng dẫn</span>
+            <h3>Cách viết đề cương nghiên cứu khoa học sinh viên</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PDF · 15 trang</span><span><i class="bi bi-eye"></i> 2,1 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="skills">
+            <div class="ut-doc-cover is-solid" aria-hidden="true"><i class="bi bi-table"></i></div>
+            <span class="ut-label">Mẫu</span>
+            <h3>Excel cho phân tích: từ PivotTable đến dashboard</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> XLSX · Bảng tính</span><span><i class="bi bi-eye"></i> 4,4 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="interview">
+            <div class="ut-doc-cover is-red" aria-hidden="true"><i class="bi bi-camera-video"></i></div>
+            <span class="ut-label">Checklist</span>
+            <h3>Danh sách chuẩn bị phỏng vấn online</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PDF · 4 trang</span><span><i class="bi bi-eye"></i> 1,7 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="cv">
+            <div class="ut-doc-cover " aria-hidden="true"><i class="bi bi-linkedin"></i></div>
+            <span class="ut-label">Hướng dẫn</span>
+            <h3>Viết hồ sơ LinkedIn thu hút nhà tuyển dụng</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PDF · 9 trang</span><span><i class="bi bi-eye"></i> 2,9 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="skills">
+            <div class="ut-doc-cover " aria-hidden="true"><i class="bi bi-easel"></i></div>
+            <span class="ut-label">Slide</span>
+            <h3>Slide workshop kỹ năng thuyết trình</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PPTX · 32 slide</span><span><i class="bi bi-eye"></i> 1,3 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+          <article class="ut-card ut-doc" data-item data-category="career">
+            <div class="ut-doc-cover is-solid" aria-hidden="true"><i class="bi bi-cash-coin"></i></div>
+            <span class="ut-label">Báo cáo</span>
+            <h3>Khảo sát mức lương thực tập tại Việt Nam 2026</h3>
+            <div class="ut-doc-meta"><span><i class="bi bi-file-earmark"></i> PDF · 10 trang</span><span><i class="bi bi-eye"></i> 7,2 N</span></div>
+            <div class="ut-doc-foot">
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="#"><i class="bi bi-download"></i>Tải xuống</a>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu vào thư viện" aria-label="Lưu tài liệu"><i class="bi bi-bookmark"></i></button>
+            </div>
+          </article>
+        </div>
+        <div class="ut-empty mt-3" id="emptyState" hidden><i class="bi bi-journal-x" aria-hidden="true"></i>Không tìm thấy tài liệu.</div>
+      </main>
+  </div>
+  <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" data-demo-submit="Tài liệu đã được gửi để duyệt" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="uploadTitle">Chia sẻ tài liệu</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body ut-stack">
+          <div class="ut-field"><label for="docTitle">Tiêu đề</label><input class="ut-input" id="docTitle" type="text" required></div>
+          <div class="ut-field"><label for="docCat">Danh mục</label><select class="ut-select" id="docCat" required><option value="">Chọn...</option><option>CV &amp; hồ sơ</option><option>Phỏng vấn</option><option>Định hướng nghề nghiệp</option><option>Kỹ năng</option><option>Nghiên cứu</option></select></div>
+          <div class="ut-field"><label for="docFile">Tệp (PDF, DOCX, PPTX, XLSX · tối đa 20 MB)</label><input class="form-control" id="docFile" type="file" required></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="ut-btn ut-btn-ghost" data-bs-dismiss="modal">Hủy</button><button type="submit" class="ut-btn ut-btn-primary">Gửi</button></div>
+      </form>
+    </div>
+  </div>
+  <button class="ut-fab" type="button" aria-expanded="false" aria-controls="assistant">
+    <span class="ut-fab-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+    <span><small>Trợ lý nghề nghiệp AI</small>Hỏi trợ lý</span>
+  </button>
+  <section class="ut-assistant" id="assistant" hidden aria-label="Trợ lý nghề nghiệp AI">
+    <div class="ut-assistant-head">
+      <span class="ut-tile ut-tile-solid-red ut-tile-sm" aria-hidden="true"><i class="bi bi-stars"></i></span>
+      <div><strong>Trợ lý nghề nghiệp AI</strong><small>Thường trả lời trong vài giây</small></div>
+      <button type="button" data-assistant-close aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="ut-assistant-body">
+      <p>Chào Minh Anh! Bạn muốn làm gì hôm nay?</p>
+      <a href="profile.html#cv"><i class="bi bi-file-earmark-text"></i>Nhận xét CV của tôi</a>
+      <a href="jobs.html"><i class="bi bi-bullseye"></i>Tìm việc phù hợp với kỹ năng</a>
+      <a href="applications.html"><i class="bi bi-calendar-check"></i>Chuẩn bị cho buổi phỏng vấn tới</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/user-theme.js"></script>
+</body>
+</html>

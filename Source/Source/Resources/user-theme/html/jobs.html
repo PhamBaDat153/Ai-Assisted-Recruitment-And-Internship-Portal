@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tìm việc làm và thực tập">
+  <meta name="theme-color" content="#1F6AA2">
+  <title>Việc làm &amp; thực tập | UEF Network</title>
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/user-theme.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#main">Bỏ qua đến nội dung</a>
+  <header class="ut-topbar">
+    <div class="ut-topbar-inner">
+      <button class="ut-icon-btn ut-menu-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Mở menu bên"><i class="bi bi-list" aria-hidden="true"></i></button>
+      <a class="ut-brand" href="index.html" aria-label="UEF Network – Trang chủ">
+        <img class="ut-brand-logo" src="../assets/images/brand/uef-mark.png" alt="UEF">
+        <span class="ut-brand-text">UEF Network<small>Việc làm &amp; Thực tập</small></span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="ut-tabs">
+        <li><a class="ut-tab" href="index.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Bảng tin</span></a></li>
+        <li><a class="ut-tab active" href="jobs.html" aria-current="page"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Việc làm</span></a></li>
+        <li><a class="ut-tab" href="library.html"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Học liệu</span></a></li>
+        <li><a class="ut-tab" href="offers.html"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Ưu đãi</span></a></li>
+        <li><a class="ut-tab" href="teammates.html"><i class="bi bi-people" aria-hidden="true"></i><span>Kết nối</span></a></li>
+        </ul>
+      </nav>
+      <div class="ut-topbar-actions">
+        <a class="ut-icon-btn" href="messages.html" aria-label="Tin nhắn, 2 chưa đọc"><i class="bi bi-chat-dots" aria-hidden="true"></i><span class="ut-dot"></span></a>
+        <div class="dropdown">
+          <button class="ut-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo, 3 mới"><i class="bi bi-bell" aria-hidden="true"></i><span class="ut-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end ut-notify">
+            <h6 class="dropdown-header">Thông báo</h6>
+            <a class="dropdown-item" href="applications.html"><i class="bi bi-calendar-event"></i>Lịch phỏng vấn với Lotus Fintech<small>Thứ Sáu 11/12 · 09:30 · Trực tuyến</small></a>
+            <a class="dropdown-item" href="applications.html"><i class="bi bi-eye"></i>Orbit Software đã xem hồ sơ ứng tuyển của bạn<small>2 giờ trước</small></a>
+            <a class="dropdown-item" href="jobs.html"><i class="bi bi-stars"></i>5 việc làm mới phù hợp với CV của bạn<small>Hôm nay</small></a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="ut-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="../assets/images/avatar/avatar.jpg" alt="">
+            <span class="ut-user-name">Minh Anh</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i>Hồ sơ &amp; CV</a></li>
+            <li><a class="dropdown-item" href="applications.html"><i class="bi bi-kanban"></i>Hồ sơ ứng tuyển</a></li>
+            <li><a class="dropdown-item" href="messages.html"><i class="bi bi-chat-dots"></i>Tin nhắn</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="login.html"><i class="bi bi-box-arrow-right"></i>Đăng xuất</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="ut-shell">
+      <aside class="ut-rail" id="rail" aria-label="Menu bên">
+        <form class="ut-card ut-filter" id="jobFilter" data-filter-target="#jobList" aria-labelledby="filterTitle">
+          <h2 class="ut-card-title mb-0" id="filterTitle">Bộ lọc việc làm</h2>
+          <label class="ut-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" placeholder="Vị trí hoặc công ty..." aria-label="Tìm việc làm"></label>
+            <div class="ut-field"><label for="f-category">Danh mục</label><select class="ut-select" id="f-category" name="category"><option value="all">Tất cả</option><option value="marketing">Marketing</option><option value="data">Dữ liệu &amp; phân tích</option><option value="business">Kinh doanh</option><option value="finance">Tài chính – Ngân hàng</option><option value="it">Công nghệ thông tin</option><option value="design">Thiết kế</option><option value="hr">Nhân sự</option></select></div>
+            <div class="ut-field"><label for="f-type">Hình thức</label><select class="ut-select" id="f-type" name="type"><option value="all">Tất cả</option><option value="internship">Thực tập</option><option value="part-time">Bán thời gian</option><option value="full-time">Toàn thời gian</option></select></div>
+            <div class="ut-field"><label for="f-area">Khu vực</label><select class="ut-select" id="f-area" name="area"><option value="all">Tất cả</option><option value="hcm">TP. Hồ Chí Minh</option><option value="hn">Hà Nội</option><option value="dn">Đà Nẵng</option><option value="remote">Làm từ xa</option></select></div>
+            <div class="ut-field"><label for="f-salary">Mức lương</label><select class="ut-select" id="f-salary" name="salary"><option value="all">Tất cả</option><option value="lt10">Dưới 10 triệu</option><option value="10-20">10–20 triệu</option><option value="gt20">Trên 20 triệu</option><option value="negotiable">Thỏa thuận</option></select></div>
+            <div class="ut-field"><label for="f-experience">Kinh nghiệm</label><select class="ut-select" id="f-experience" name="experience"><option value="all">Tất cả</option><option value="none">Chưa có kinh nghiệm</option><option value="lt1">Dưới 1 năm</option><option value="1-3">1–3 năm</option></select></div>
+            <div class="ut-field"><label for="f-due">Hạn nhận hồ sơ</label><select class="ut-select" id="f-due" name="due"><option value="all">Tất cả</option><option value="week">Trong 7 ngày</option><option value="month">Trong 30 ngày</option><option value="later">Sau 30 ngày</option></select></div>
+          <button class="ut-clear" type="reset"><i class="bi bi-x-circle"></i> Xóa bộ lọc</button>
+        </form>
+        <section class="ut-card" aria-labelledby="todayTitle">
+          <h2 class="ut-card-title" id="todayTitle">Tiến độ của bạn</h2>
+          <div class="ut-stats mb-3">
+            <div class="ut-stat"><span class="ut-stat-label">Đã ứng tuyển</span><span class="ut-stat-value is-blue">6</span><small>tháng này</small></div>
+            <div class="ut-stat"><span class="ut-stat-label">Phỏng vấn</span><span class="ut-stat-value is-red">2</span><small>sắp tới</small></div>
+          </div>
+          <div class="d-flex justify-content-between ut-small mb-1"><strong>Độ hoàn thiện hồ sơ</strong><span class="ut-text-blue fw-bold">78%</span></div>
+          <div class="ut-progress" role="progressbar" aria-label="Độ hoàn thiện hồ sơ" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"><span style="width:78%"></span></div>
+          <a class="ut-link d-inline-block mt-2" href="profile.html#cv">Cải thiện với gợi ý AI <i class="bi bi-arrow-right"></i></a>
+        </section>
+      </aside>
+      <div class="ut-rail-backdrop"></div>
+      <main class="ut-main" id="main">
+        <div class="ut-page-head">
+          <div>
+            <span class="ut-eyebrow">Cơ hội</span>
+            <h1 class="ut-page-title">Việc làm &amp; thực tập</h1>
+            <p class="ut-page-sub">Cơ hội thực tập và việc làm dành cho sinh viên UEF, sắp xếp theo mức độ phù hợp với CV của bạn.</p>
+          </div>
+          <a class="ut-btn ut-btn-soft" href="profile.html#cv"><i class="bi bi-stars"></i>Cập nhật CV để có gợi ý tốt hơn</a>
+        </div>
+        <div class="ut-result-bar">
+          <span><strong id="resultCount">10</strong> cơ hội phù hợp</span>
+          <label class="d-flex align-items-center gap-2">Sắp xếp
+            <select class="ut-select" style="width:auto;height:34px" data-sort-target="#jobList"><option value="relevance">Liên quan nhất</option><option value="match">Phù hợp nhất</option><option value="deadline">Hạn nộp gần nhất</option></select>
+          </label>
+        </div>
+        <div class="ut-grid-2" id="jobList">
+          <article class="ut-job" data-item data-order="0" data-category="data" data-type="internship" data-area="hcm" data-salary="lt10" data-experience="none" data-due="month" data-deadline="2026-12-18" data-match="92">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-solid" aria-hidden="true">LF</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Phân tích dữ liệu</a></h3>
+                <span class="ut-job-company">Lotus Fintech</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Chưa có kinh nghiệm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>8–10 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 92% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>18/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="1" data-category="marketing" data-type="internship" data-area="hcm" data-salary="negotiable" data-experience="none" data-due="week month" data-deadline="2026-12-07" data-match="81">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-red" aria-hidden="true">MM</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Marketing</a></h3>
+                <span class="ut-job-company">Mekong Media</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Chưa có kinh nghiệm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>Thỏa thuận</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 81% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>07/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="2" data-category="business" data-type="internship" data-area="hcm" data-salary="lt10" data-experience="lt1" data-due="month" data-deadline="2026-12-31" data-match="74">
+            <div class="ut-job-head">
+              <span class="ut-tile " aria-hidden="true">SR</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Phát triển kinh doanh</a></h3>
+                <span class="ut-job-company">Saigon Retail Group</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Dưới 1 năm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>Dưới 10 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 74% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>31/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="3" data-category="finance" data-type="full-time" data-area="hn" data-salary="10-20" data-experience="1-3" data-due="later" data-deadline="2027-01-15" data-match="68">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-solid-red" aria-hidden="true">HB</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Kế toán viên</a></h3>
+                <span class="ut-job-company">Harbor Bank</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>1–3 năm · Toàn thời gian</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Hà Nội</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>12–15 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 68% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>15/01/2027</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="4" data-category="design" data-type="internship" data-area="remote" data-salary="lt10" data-experience="none" data-due="week month" data-deadline="2026-12-09" data-match="77">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-gray" aria-hidden="true">OS</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Thiết kế UI/UX</a></h3>
+                <span class="ut-job-company">Orbit Software</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Chưa có kinh nghiệm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Làm từ xa</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>6–8 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 77% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>09/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="5" data-category="hr" data-type="part-time" data-area="dn" data-salary="negotiable" data-experience="none" data-due="month" data-deadline="2026-12-20" data-match="63">
+            <div class="ut-job-head">
+              <span class="ut-tile " aria-hidden="true">BR</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Trợ lý Nhân sự (bán thời gian)</a></h3>
+                <span class="ut-job-company">BlueRiver Logistics</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Chưa có kinh nghiệm · Bán thời gian</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Đà Nẵng</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>Thỏa thuận</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 63% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>20/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="6" data-category="marketing" data-type="internship" data-area="hn" data-salary="lt10" data-experience="none" data-due="month" data-deadline="2026-12-28" data-match="79">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-red" aria-hidden="true">LE</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Content Marketing</a></h3>
+                <span class="ut-job-company">Lumen Education</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Chưa có kinh nghiệm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Hà Nội</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>Dưới 10 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 79% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>28/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="7" data-category="it" data-type="internship" data-area="hcm" data-salary="10-20" data-experience="lt1" data-due="later" data-deadline="2027-01-05" data-match="88">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-gray" aria-hidden="true">OS</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Lập trình .NET</a></h3>
+                <span class="ut-job-company">Orbit Software</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Dưới 1 năm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>10–12 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 88% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>05/01/2027</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="8" data-category="finance" data-type="full-time" data-area="hcm" data-salary="gt20" data-experience="1-3" data-due="later" data-deadline="2027-01-31" data-match="55">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-solid-red" aria-hidden="true">HB</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Chuyên viên Phân tích tài chính</a></h3>
+                <span class="ut-job-company">Harbor Bank</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>1–3 năm · Toàn thời gian</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>Trên 20 triệu</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 55% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>31/01/2027</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+          <article class="ut-job" data-item data-order="9" data-category="marketing" data-type="internship" data-area="hcm" data-salary="negotiable" data-experience="none" data-due="month" data-deadline="2026-12-12" data-match="70">
+            <div class="ut-job-head">
+              <span class="ut-tile ut-tile-red" aria-hidden="true">MM</span>
+              <div class="flex-grow-1">
+                <h3 class="ut-job-title"><a href="job-detail.html">Thực tập sinh Tổ chức sự kiện</a></h3>
+                <span class="ut-job-company">Mekong Media</span>
+              </div>
+              <button class="ut-icon-toggle" type="button" data-toggle-press aria-pressed="false" data-icon-on="bi-bookmark-fill" data-icon-off="bi-bookmark" data-toast-on="Đã lưu việc làm" aria-label="Lưu việc làm"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+            <ul class="ut-job-facts">
+              <li><i class="bi bi-briefcase" aria-hidden="true"></i>Chưa có kinh nghiệm · Thực tập</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+              <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>Thỏa thuận</li>
+            </ul>
+            <span class="ut-match"><i class="bi bi-stars" aria-hidden="true"></i>Phù hợp 70% với CV của bạn</span>
+            <div class="ut-job-foot">
+              <span class="ut-deadline"><small>Hạn nộp</small>12/12/2026</span>
+              <a class="ut-btn ut-btn-primary ut-btn-sm" href="job-detail.html">Ứng tuyển</a>
+            </div>
+          </article>
+        </div>
+        <div class="ut-empty mt-3" id="emptyState" hidden><i class="bi bi-search" aria-hidden="true"></i>Không có việc làm phù hợp với bộ lọc. Hãy thử bỏ bớt bộ lọc.</div>
+        <nav class="ut-pagination" aria-label="Phân trang việc làm">
+          <a href="#" aria-label="Trang trước"><i class="bi bi-chevron-left"></i></a>
+          <a class="active" href="#" aria-current="page">1</a><a href="#">2</a><a href="#">3</a><span>…</span><a href="#">12</a>
+          <a href="#" aria-label="Trang sau"><i class="bi bi-chevron-right"></i></a>
+        </nav>
+      </main>
+  </div>
+  <button class="ut-fab" type="button" aria-expanded="false" aria-controls="assistant">
+    <span class="ut-fab-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+    <span><small>Trợ lý nghề nghiệp AI</small>Hỏi trợ lý</span>
+  </button>
+  <section class="ut-assistant" id="assistant" hidden aria-label="Trợ lý nghề nghiệp AI">
+    <div class="ut-assistant-head">
+      <span class="ut-tile ut-tile-solid-red ut-tile-sm" aria-hidden="true"><i class="bi bi-stars"></i></span>
+      <div><strong>Trợ lý nghề nghiệp AI</strong><small>Thường trả lời trong vài giây</small></div>
+      <button type="button" data-assistant-close aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="ut-assistant-body">
+      <p>Chào Minh Anh! Bạn muốn làm gì hôm nay?</p>
+      <a href="profile.html#cv"><i class="bi bi-file-earmark-text"></i>Nhận xét CV của tôi</a>
+      <a href="jobs.html"><i class="bi bi-bullseye"></i>Tìm việc phù hợp với kỹ năng</a>
+      <a href="applications.html"><i class="bi bi-calendar-check"></i>Chuẩn bị cho buổi phỏng vấn tới</a>
+    </div>
+  </section>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/user-theme.js"></script>
+</body>
+</html>

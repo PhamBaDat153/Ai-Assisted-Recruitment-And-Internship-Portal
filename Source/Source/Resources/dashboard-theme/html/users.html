@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UEF Network">
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <title>Người dùng | UEF Network</title>
+
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-header">
+        <a class="brand-mark" href="index.html" aria-label="UEF Network">
+          <img class="brand-logo" src="../assets/images/brand/uef-mark.png" alt="">
+          <span class="brand-copy">
+            <span class="brand-title">UEF Network</span>
+            <span class="brand-subtitle">Trang quản trị</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link" href="index.html">
+          <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+          <span class="nav-text">Tổng quan</span>
+        </a>
+        <a class="nav-link active" href="users.html" aria-current="page">
+          <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+          <span class="nav-text">Người dùng</span>
+        </a>
+        <a class="nav-link" href="add-user.html">
+          <span class="nav-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+          <span class="nav-text">Thêm người dùng</span>
+        </a>
+        <a class="nav-link" href="profile.html">
+          <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+          <span class="nav-text">Hồ sơ</span>
+        </a>
+        <a class="nav-link" href="charts.html">
+          <span class="nav-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+          <span class="nav-text">Biểu đồ</span>
+        </a>
+        <a class="nav-link" href="tables.html">
+          <span class="nav-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+          <span class="nav-text">Bảng dữ liệu</span>
+        </a>
+        <a class="nav-link" href="forms.html">
+          <span class="nav-icon"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i></span>
+          <span class="nav-text">Biểu mẫu</span>
+        </a>
+        <a class="nav-link" href="components.html">
+          <span class="nav-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+          <span class="nav-text">Thành phần</span>
+        </a>
+        <a class="nav-link" href="alerts.html">
+          <span class="nav-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+          <span class="nav-text">Thông báo</span>
+        </a>
+        <a class="nav-link" href="modals.html">
+          <span class="nav-icon"><i class="bi bi-window-stack" aria-hidden="true"></i></span>
+          <span class="nav-text">Hộp thoại</span>
+        </a>
+        <a class="nav-link" href="settings.html">
+          <span class="nav-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+          <span class="nav-text">Cài đặt</span>
+        </a>
+        <a class="nav-link" href="blank.html">
+          <span class="nav-icon"><i class="bi bi-file-earmark" aria-hidden="true"></i></span>
+          <span class="nav-text">Trang trống</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-user">
+        <img class="avatar-img avatar-md sidebar-user-avatar" src="../assets/images/avatar/avatar.jpg" alt="Quản trị viên">
+        <strong>Quản trị viên</strong>
+        <small>Không gian làm việc</small>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text">Hệ thống hoạt động ổn định</span>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <nav class="navbar admin-navbar navbar-expand bg-white">
+        <div class="container-fluid px-3 px-lg-4">
+          <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true" aria-label="Thu gọn/mở thanh bên">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <form class="d-none d-md-flex ms-3 flex-grow-1" role="search">
+            <input class="form-control search-input" type="search" placeholder="Tìm người dùng, vai trò, nhóm" aria-label="Tìm kiếm">
+          </form>
+
+          <div class="navbar-actions ms-auto">
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Đổi chế độ sáng/tối" title="Đổi chế độ sáng/tối">
+              <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+            </button>
+            <div class="dropdown">
+              <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo">
+                <span class="notification-dot"></span>
+                <i class="bi bi-bell" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end notification-menu">
+                <div class="dropdown-header fw-bold text-body">Thông báo</div>
+                <a class="dropdown-item" href="users.html">
+                  <span class="notification-title">Có người dùng mới đăng ký</span>
+                  <span class="notification-time">4 phút trước</span>
+                </a>
+                <a class="dropdown-item" href="charts.html">
+                  <span class="notification-title">Đã đạt mục tiêu doanh thu</span>
+                  <span class="notification-time">32 phút trước</span>
+                </a>
+                <a class="dropdown-item" href="settings.html">
+                  <span class="notification-title">Đã hoàn tất rà soát bảo mật</span>
+                  <span class="notification-time">1 giờ trước</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar.jpg" alt="Quản trị viên">
+                <span class="profile-name d-none d-sm-inline">Quản trị viên</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="profile.html">Hồ sơ</a></li>
+                <li><a class="dropdown-item" href="settings.html">Cài đặt tài khoản</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="login.html">Đăng xuất</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="dashboard-content">
+        <div class="container-fluid px-3 px-lg-4 py-4">
+          <div class="page-heading">
+            <div class="page-heading-copy">
+              <span class="page-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+              <div>
+                <p class="eyebrow mb-1">Quản lý</p>
+                <h1 class="h3 mb-1">Người dùng</h1>
+                <p class="text-muted mb-0">Xem tài khoản, vai trò, trạng thái và nhóm phụ trách.</p>
+              </div>
+            </div>
+            <div class="heading-actions"><a class="btn btn-outline-secondary btn-sm" href="tables.html"><i class="bi bi-download" aria-hidden="true"></i> Xuất</a><a class="btn btn-primary btn-sm" href="add-user.html"><i class="bi bi-person-plus" aria-hidden="true"></i> Thêm người dùng</a></div>
+          </div>
+
+          <section class="row g-3 mt-1" aria-label="Tóm tắt người dùng">
+            <div class="col-12 col-sm-6 col-xl-3">
+              <article class="metric-card metric-primary">
+                <div class="metric-top">
+                  <span class="metric-label">Tổng người dùng</span>
+                  <span class="metric-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                </div>
+                <div class="metric-value">8,742</div>
+                <div class="metric-meta">
+                  <span class="text-success">+5.1%</span>
+                  <span>trong tháng</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+              <article class="metric-card metric-success">
+                <div class="metric-top">
+                  <span class="metric-label">Hoạt động</span>
+                  <span class="metric-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                </div>
+                <div class="metric-value">7,980</div>
+                <div class="metric-meta">
+                  <span class="text-success">91%</span>
+                  <span>tài khoản hoạt động tốt</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+              <article class="metric-card metric-warning">
+                <div class="metric-top">
+                  <span class="metric-label">Chờ duyệt</span>
+                  <span class="metric-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                </div>
+                <div class="metric-value">184</div>
+                <div class="metric-meta">
+                  <span class="text-warning">12</span>
+                  <span>cần phê duyệt</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+              <article class="metric-card metric-danger">
+                <div class="metric-top">
+                  <span class="metric-label">Tạm khóa</span>
+                  <span class="metric-icon"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+                </div>
+                <div class="metric-value">38</div>
+                <div class="metric-meta">
+                  <span class="text-danger">4</span>
+                  <span>bị gắn cờ hôm nay</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel mt-3">
+            <div class="panel-header">
+              <div>
+                <h2 class="h5 mb-1 section-title"><i class="bi bi-table" aria-hidden="true"></i><span>Danh sách người dùng</span></h2>
+                <p class="text-muted mb-0">Tìm kiếm, xem và quản lý tài khoản thành viên.</p>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <input class="form-control form-control-sm table-search" type="search" placeholder="Tìm người dùng" data-table-search="usersTable" aria-label="Tìm người dùng">
+                <a class="btn btn-primary btn-sm" href="add-user.html"><i class="bi bi-person-plus" aria-hidden="true"></i> Thêm người dùng</a>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table align-middle mb-0" id="usersTable" data-searchable-table>
+                <thead><tr><th scope="col">Người dùng</th><th scope="col">Vai trò</th><th scope="col">Nhóm</th><th scope="col">Trạng thái</th><th scope="col">Ngày tham gia</th><th scope="col" class="text-end">Thao tác</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar-1.jpg" alt="Nguyễn Thị Mai">
+                        <div>
+                          <p class="fw-semibold mb-0">Nguyễn Thị Mai</p>
+                          <p class="text-muted small mb-0">sarah@example.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Quản trị viên</td>
+                    <td>Vận hành</td>
+                    <td><span class="badge text-bg-success">Hoạt động</span></td>
+                    <td>12/01/2026</td>
+                    <td class="text-end"><a class="btn btn-light btn-sm" href="user-details.html">Xem</a></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar-2.jpg" alt="Trần Minh Khang">
+                        <div>
+                          <p class="fw-semibold mb-0">Trần Minh Khang</p>
+                          <p class="text-muted small mb-0">rafi@example.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Quản lý</td>
+                    <td>Kinh doanh</td>
+                    <td><span class="badge text-bg-success">Hoạt động</span></td>
+                    <td>03/02/2026</td>
+                    <td class="text-end"><a class="btn btn-light btn-sm" href="user-details.html">Xem</a></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar-3.jpg" alt="Lê Ngọc Hân">
+                        <div>
+                          <p class="fw-semibold mb-0">Lê Ngọc Hân</p>
+                          <p class="text-muted small mb-0">nadia@example.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Biên tập viên</td>
+                    <td>Nội dung</td>
+                    <td><span class="badge text-bg-warning">Chờ duyệt</span></td>
+                    <td>18/03/2026</td>
+                    <td class="text-end"><a class="btn btn-light btn-sm" href="user-details.html">Xem</a></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar-4.jpg" alt="Phạm Thu Trang">
+                        <div>
+                          <p class="fw-semibold mb-0">Phạm Thu Trang</p>
+                          <p class="text-muted small mb-0">mina@example.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Người xem</td>
+                    <td>Tài chính</td>
+                    <td><span class="badge text-bg-secondary">Tạm khóa</span></td>
+                    <td>07/04/2026</td>
+                    <td class="text-end"><a class="btn btn-light btn-sm" href="user-details.html">Xem</a></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <img class="avatar-img avatar-sm" src="../assets/images/avatar/avatar-5.jpg" alt="Võ Đức Anh">
+                        <div>
+                          <p class="fw-semibold mb-0">Võ Đức Anh</p>
+                          <p class="text-muted small mb-0">jon@example.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>Chuyên viên phân tích</td>
+                    <td>Dữ liệu</td>
+                    <td><span class="badge text-bg-success">Hoạt động</span></td>
+                    <td>22/04/2026</td>
+                    <td class="text-end"><a class="btn btn-light btn-sm" href="user-details.html">Xem</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mt-3">
+              <p class="text-muted small mb-0">Hiển thị 1–5 trên 124 người dùng</p>
+              <nav aria-label="Phân trang người dùng"><ul class="pagination pagination-sm mb-0"><li class="page-item disabled"><a class="page-link" href="#">Trước</a></li><li class="page-item active"><a class="page-link" href="#">1</a></li><li class="page-item"><a class="page-link" href="#">2</a></li><li class="page-item"><a class="page-link" href="#">Sau</a></li></ul></nav>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="admin-footer">
+        <div class="container-fluid px-3 px-lg-4">
+          <span>Bản quyền 2026 UEF Network. <br> Dựa trên adminHMD của <a target="_blank" class="fw-bold text-primary" href="https://github.com/HasanMahmudDev">Md. Hasan Mahmud</a> • Phân phối bởi <a target="_blank" class="fw-bold text-primary" href="https://themewagon.com">ThemeWagon</a> </span>
+          <span>Trang quản trị tuyển dụng &amp; thực tập.</span>
+          <span>Trang quản lý người dùng.</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

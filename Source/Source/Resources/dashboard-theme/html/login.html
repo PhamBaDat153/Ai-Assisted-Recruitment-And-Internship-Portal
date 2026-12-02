@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trang đăng nhập UEF Network">
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <title>Đăng nhập | UEF Network</title>
+
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="auth-body">
+  <button class="icon-button theme-toggle auth-theme-toggle" type="button" data-theme-toggle aria-label="Đổi chế độ sáng/tối" title="Đổi chế độ sáng/tối">
+    <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+  </button>
+  <main class="auth-page">
+    <section class="auth-card">
+      <a class="auth-brand" href="index.html"><img class="brand-logo" src="../assets/images/brand/uef-mark.png" alt=""><span><strong>UEF Network</strong><small>Đăng nhập vào trang quản trị của bạn.</small></span></a>
+      <div class="auth-visual"><img src="../assets/images/brand/uef-logo.png" alt="Logo Trường Đại học Kinh tế - Tài chính (UEF)"></div>
+      <form class="needs-validation" novalidate>
+        <div class="mb-4">
+          <p class="eyebrow mb-1">Truy cập an toàn</p>
+          <h1 class="h3 mb-1">Đăng nhập</h1>
+          <p class="text-muted mb-0">Đăng nhập vào trang quản trị của bạn.</p>
+        </div>
+        <div class="mb-3"><label class="form-label" for="loginEmail">Địa chỉ email</label><input class="form-control" id="loginEmail" type="email" required><div class="invalid-feedback">Vui lòng nhập email hợp lệ.</div></div>
+        <div class="mb-3"><div class="d-flex justify-content-between"><label class="form-label" for="loginPassword">Mật khẩu</label><a class="small fw-semibold" href="forgot-password.html">Quên mật khẩu?</a></div><input class="form-control" id="loginPassword" type="password" minlength="6" required><div class="invalid-feedback">Mật khẩu phải có ít nhất 6 ký tự.</div></div>
+        <div class="form-check mb-4"><input class="form-check-input" type="checkbox" id="rememberMe"><label class="form-check-label" for="rememberMe">Ghi nhớ đăng nhập</label></div>
+        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập</button>
+      </form>
+      
+      <div class="auth-footer">Chưa có tài khoản? <a href="register.html">Tạo tài khoản</a></div>
+    </section>
+  </main>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
