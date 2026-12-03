@@ -3,8 +3,15 @@
   "WorkspaceRootPath": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|d:\\projects\\school\\advanced web application development\\do an web\\ai-assisted-recruitment-and-internship-portal\\source\\source\\resources\\dashboard-theme\\html\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|solutionrelative:source\\resources\\dashboard-theme\\html\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|d:\\projects\\school\\advanced web application development\\do an web\\ai-assisted-recruitment-and-internship-portal\\source\\source\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|solutionrelative:source\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|d:\\projects\\school\\advanced web application development\\do an web\\ai-assisted-recruitment-and-internship-portal\\source\\source\\models\\entities\\aisuggestion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|solutionrelative:source\\models\\entities\\aisuggestion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\phamb\\AppData\\Roaming\\Microsoft\\UserSecrets\\83db985c-5a55-4749-8ce1-db0fb3231d19\\secrets.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,21 +21,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 10,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "index.html",
-              "DocumentMoniker": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Resources\\dashboard-theme\\html\\index.html",
-              "RelativeDocumentMoniker": "Source\\Resources\\dashboard-theme\\html\\index.html",
-              "ToolTip": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Resources\\dashboard-theme\\html\\index.html",
-              "RelativeToolTip": "Source\\Resources\\dashboard-theme\\html\\index.html",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
-              "WhenOpened": "2026-12-02T00:56:20.8Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
@@ -68,6 +62,43 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c64b9c2-e352-428e-a56d-0ace190b99a6}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Program.cs",
+              "RelativeDocumentMoniker": "Source\\Program.cs",
+              "ToolTip": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Program.cs",
+              "RelativeToolTip": "Source\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T00:50:58.646Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AISuggestion.cs",
+              "DocumentMoniker": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Models\\Entities\\AISuggestion.cs",
+              "RelativeDocumentMoniker": "Source\\Models\\Entities\\AISuggestion.cs",
+              "ToolTip": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Models\\Entities\\AISuggestion.cs",
+              "RelativeToolTip": "Source\\Models\\Entities\\AISuggestion.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAA7wAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T00:49:20.6Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "secrets.json",
+              "DocumentMoniker": "C:\\Users\\phamb\\AppData\\Roaming\\Microsoft\\UserSecrets\\83db985c-5a55-4749-8ce1-db0fb3231d19\\secrets.json",
+              "ToolTip": "C:\\Users\\phamb\\AppData\\Roaming\\Microsoft\\UserSecrets\\83db985c-5a55-4749-8ce1-db0fb3231d19\\secrets.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-03T00:28:30.892Z",
+              "EditorCaption": ""
             }
           ]
         }
