@@ -911,50 +911,9 @@ CREATE INDEX IX_AISuggestions_JobPostingId ON dbo.AISuggestions (JobPostingId);
 GO
 
 /* =====================================================================
-   SEED DATA
-   Provinces / Wards are NOT seeded here: load them with the
-   provinces.open-api.vn v2 sync job (see design doc, section 5.2).
+   DỮ LIỆU: script này chỉ tạo bảng. Mọi dữ liệu (vai trò, trạng thái hồ sơ,
+   danh mục, tỉnh / phường và dữ liệu demo) nằm trong SeedData.sql - chạy ngay sau file này.
    ===================================================================== */
-
-INSERT INTO dbo.ApplicationStatuses (Id, Code, NameVi, NameEn, SortOrder, IsFinal) VALUES
- (1, 'SUBMITTED',    N'Đã nộp',          N'Submitted',    1, 0),
- (2, 'REVIEWING',    N'Đang xem xét',    N'Reviewing',    2, 0),
- (3, 'INTERVIEWING', N'Phỏng vấn',       N'Interviewing', 3, 0),
- (4, 'OFFERED',      N'Đã đề nghị',      N'Offered',      4, 0),
- (5, 'HIRED',        N'Đã tuyển',        N'Hired',        5, 1),
- (6, 'REJECTED',     N'Từ chối',         N'Rejected',     6, 1),
- (7, 'WITHDRAWN',    N'Đã rút hồ sơ',    N'Withdrawn',    7, 1);
-
--- Id cố định dạng UUIDv7 để ứng dụng tham chiếu các vai trò
-INSERT INTO dbo.Roles (Id, Name, NormalizedName, ConcurrencyStamp) VALUES
- ('0193a000-0000-7000-8000-000000000001', N'Admin',    N'ADMIN',    CONVERT(NVARCHAR(36), NEWID())),
- ('0193a000-0000-7000-8000-000000000002', N'Employer', N'EMPLOYER', CONVERT(NVARCHAR(36), NEWID())),
- ('0193a000-0000-7000-8000-000000000003', N'Student',  N'STUDENT',  CONVERT(NVARCHAR(36), NEWID()));
-
-INSERT INTO dbo.Industries (Id, Code, NameVi, NameEn) VALUES
- ('0193a000-0000-7000-8000-000000000101', 'IT',           N'Công nghệ thông tin',      N'Information Technology'),
- ('0193a000-0000-7000-8000-000000000102', 'FINANCE',      N'Tài chính - Ngân hàng',    N'Finance & Banking'),
- ('0193a000-0000-7000-8000-000000000103', 'MARKETING',    N'Marketing - Truyền thông', N'Marketing & Communications'),
- ('0193a000-0000-7000-8000-000000000104', 'ACCOUNTING',   N'Kế toán - Kiểm toán',      N'Accounting & Auditing'),
- ('0193a000-0000-7000-8000-000000000105', 'EDUCATION',    N'Giáo dục - Đào tạo',       N'Education & Training'),
- ('0193a000-0000-7000-8000-000000000106', 'MANUFACTURING',N'Sản xuất',                 N'Manufacturing'),
- ('0193a000-0000-7000-8000-000000000107', 'LOGISTICS',    N'Logistics - Vận tải',      N'Logistics & Transport'),
- ('0193a000-0000-7000-8000-000000000108', 'HOSPITALITY',  N'Nhà hàng - Khách sạn',     N'Hospitality'),
- ('0193a000-0000-7000-8000-000000000109', 'HEALTHCARE',   N'Y tế',                     N'Healthcare'),
- ('0193a000-0000-7000-8000-000000000110', 'OTHER',        N'Khác',                     N'Other');
-
-INSERT INTO dbo.Skills (Id, Name, NormalizedName, Category, IsApproved) VALUES
- ('0193a000-0000-7000-8000-000000000201', N'C#',            N'C#',            1, 1),
- ('0193a000-0000-7000-8000-000000000202', N'ASP.NET Core',  N'ASP.NET CORE',  1, 1),
- ('0193a000-0000-7000-8000-000000000203', N'SQL Server',    N'SQL SERVER',    1, 1),
- ('0193a000-0000-7000-8000-000000000204', N'JavaScript',    N'JAVASCRIPT',    1, 1),
- ('0193a000-0000-7000-8000-000000000205', N'React',         N'REACT',         1, 1),
- ('0193a000-0000-7000-8000-000000000206', N'Python',        N'PYTHON',        1, 1),
- ('0193a000-0000-7000-8000-000000000207', N'Git',           N'GIT',           4, 1),
- ('0193a000-0000-7000-8000-000000000208', N'Giao tiếp',     N'GIAO TIẾP',     2, 1),
- ('0193a000-0000-7000-8000-000000000209', N'Làm việc nhóm', N'LÀM VIỆC NHÓM', 2, 1),
- ('0193a000-0000-7000-8000-000000000210', N'Tiếng Anh',     N'TIẾNG ANH',     3, 1);
-GO
 
 /* =====================================================================
    PHÂN QUYỀN CHO NHẬT KÝ HOẠT ĐỘNG
