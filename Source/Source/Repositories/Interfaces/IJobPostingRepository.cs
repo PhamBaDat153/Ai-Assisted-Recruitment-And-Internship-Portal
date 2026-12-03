@@ -1,0 +1,31 @@
+using Source.Models.Entities;
+
+namespace Source.Repositories.Interfaces
+{
+    /// <summary>
+    /// Repository cho bảng JobPostings (tin tuyển dụng). Có xóa mềm (DeletedAt).
+    /// </summary>
+    public interface IJobPostingRepository : IRepository<JobPosting>
+    {
+        // Lấy tin kèm công ty, ngành, địa điểm, nội dung các ngôn ngữ và kỹ năng yêu cầu.
+        Task<JobPosting?> GetDetailAsync(Guid id);
+
+        // Lấy tất cả tin của một công ty (mọi trạng thái), mới nhất trước.
+        Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
+
+        // Lấy các tin theo trạng thái (ví dụ: hàng đợi chờ kiểm duyệt).
+        Task<List<JobPosting>> GetByStatusAsync(byte status);
+
+        // Tìm tin đang đăng và còn hạn nộp, có thể lọc theo từ khóa, ngành, tỉnh, loại việc, hình thức làm việc.
+        // Tham số null nghĩa là không lọc theo tiêu chí đó.
+        Task<List<JobPosting>> SearchPublishedAsync(
+            string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
+            DateOnly today, int skip, int take);
+
+        // Lấy các tin đang đăng của một công ty (để đóng hàng loạt khi công ty bị đình chỉ).
+        Task<List<JobPosting>> GetPublishedByCompanyAsync(Guid companyId);
+
+        // Lấy các tin đang đăng nhưng đã quá hạn nộp (để đóng tự động).
+        Task<List<JobPosting>> GetPublishedPastDeadlineAsync(DateOnly today);
+    }
+}

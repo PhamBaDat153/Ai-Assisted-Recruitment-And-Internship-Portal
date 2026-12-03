@@ -51,7 +51,7 @@ public partial class StudentProfile
 
     public virtual ICollection<Application> Applications { get; set; } = new List<Application>();
 
-    public virtual CV? CV { get; set; }
+    public virtual ICollection<CV> CVs { get; set; } = new List<CV>();
 
     public virtual Province? ProvinceCodeNavigation { get; set; }
 

@@ -25,7 +25,7 @@ public partial class EmployerProfile
 
     public virtual ICollection<CompanyRecruiter> CompanyRecruiterApprovedByEmployerProfiles { get; set; } = new List<CompanyRecruiter>();
 
-    public virtual CompanyRecruiter? CompanyRecruiterEmployerProfile { get; set; }
+    public virtual ICollection<CompanyRecruiter> CompanyRecruiterEmployerProfiles { get; set; } = new List<CompanyRecruiter>();
 
     public virtual ICollection<Interview> Interviews { get; set; } = new List<Interview>();
 

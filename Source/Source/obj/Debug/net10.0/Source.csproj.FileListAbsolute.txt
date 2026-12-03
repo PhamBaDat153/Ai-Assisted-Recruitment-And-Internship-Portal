@@ -234,3 +234,4 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\Source.pdb
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\Source.genruntimeconfig.cache
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\ref\Source.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\dotnet-tools.json

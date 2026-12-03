@@ -45,7 +45,7 @@ public partial class Company
 
     public DateTime? DeletedAt { get; set; }
 
-    public virtual CompanyRecruiter? CompanyRecruiter { get; set; }
+    public virtual ICollection<CompanyRecruiter> CompanyRecruiters { get; set; } = new List<CompanyRecruiter>();
 
     public virtual ICollection<CompanyVerification> CompanyVerifications { get; set; } = new List<CompanyVerification>();
 

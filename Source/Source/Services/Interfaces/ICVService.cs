@@ -1,0 +1,41 @@
+using Source.Models.Entities;
+
+namespace Source.Services.Interfaces
+{
+    /// <summary>
+    /// Nghiệp vụ CV: lưu thông tin tệp CV sinh viên tải lên, chọn CV mặc định, xóa,
+    /// và ghi nhận kết quả AI phân tích CV (kỹ năng trích xuất).
+    ///
+    /// Service này chỉ lưu THÔNG TIN tệp. Việc lưu tệp thật vào kho (thư mục / cloud) và tính mã băm SHA-256
+    /// do controller hoặc một service lưu trữ riêng làm trước, rồi truyền kết quả vào đây.
+    /// </summary>
+    public interface ICVService
+    {
+        // Lấy các CV của sinh viên.
+        Task<List<CV>> GetByStudentAsync(Guid studentProfileId);
+
+        // Lấy một CV, chỉ khi nó thuộc về sinh viên. Trả về null nếu không có.
+        Task<CV?> GetForStudentAsync(Guid studentProfileId, Guid cvId);
+
+        // Ghi nhận một CV mới tải lên. CV đầu tiên tự động thành CV mặc định.
+        Task<CV> UploadAsync(Guid studentProfileId, CV fileInfo);
+
+        // Chọn CV mặc định (dùng sẵn khi ứng tuyển).
+        Task SetDefaultAsync(Guid studentProfileId, Guid cvId);
+
+        // Xóa mềm CV. Nếu là CV mặc định thì CV mới nhất còn lại trở thành mặc định.
+        Task DeleteAsync(Guid studentProfileId, Guid cvId);
+
+        // Lấy các CV đang chờ AI phân tích (cho tác vụ chạy nền).
+        Task<List<CV>> GetPendingParseAsync(int take);
+
+        // Lấy các kỹ năng AI đã trích xuất từ CV.
+        Task<List<CVParsedSkill>> GetParsedSkillsAsync(Guid cvId);
+
+        // Lưu kết quả AI phân tích thành công (thay toàn bộ kỹ năng trích xuất cũ).
+        Task SaveParseResultAsync(Guid cvId, string parsedText, string modelVersion, List<CVParsedSkill> parsedSkills);
+
+        // Ghi nhận AI phân tích thất bại.
+        Task MarkParseFailedAsync(Guid cvId, string modelVersion);
+    }
+}

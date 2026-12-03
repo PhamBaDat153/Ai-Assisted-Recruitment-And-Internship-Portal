@@ -1,0 +1,186 @@
+using Microsoft.EntityFrameworkCore;
+using Source.Constants;
+using Source.Data;
+using Source.Models.Entities;
+using Source.Repositories.Interfaces;
+
+namespace Source.Repositories
+{
+    /// <summary>
+    /// Cài đặt IJobPostingRepository.
+    /// </summary>
+    public class JobPostingRepository : Repository<JobPosting>, IJobPostingRepository
+    {
+        public JobPostingRepository(AppDbContext context) : base(context)
+        {
+        }
+
+        // Ghi đè hàm chung: tin đã xóa mềm được coi như không tồn tại.
+        public override async Task<JobPosting?> GetByIdAsync(object id)
+        {
+            JobPosting? posting = await _dbSet.FindAsync(id);
+            if (posting != null && posting.DeletedAt != null)
+            {
+                return null;
+            }
+            return posting;
+        }
+
+        // Ghi đè hàm chung: chỉ lấy tin chưa bị xóa.
+        public override async Task<List<JobPosting>> GetAllAsync()
+        {
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.DeletedAt == null
+                orderby posting.CreatedAt descending
+                select posting;
+
+            List<JobPosting> result = await query.AsNoTracking().ToListAsync();
+            return result;
+        }
+
+        // Lấy tin kèm toàn bộ dữ liệu liên quan để hiển thị trang chi tiết.
+        public async Task<JobPosting?> GetDetailAsync(Guid id)
+        {
+            // Bước 1: lọc theo Id và chưa bị xóa.
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.Id == id && posting.DeletedAt == null
+                select posting;
+
+            // Bước 2: nạp các bảng liên quan.
+            // "JobPostingSkills.Skill" nghĩa là nạp danh sách kỹ năng của tin, và với mỗi dòng nạp tiếp bảng Skill.
+            JobPosting? result = await query
+                .Include(nameof(JobPosting.Company))
+                .Include(nameof(JobPosting.Industry))
+                .Include(nameof(JobPosting.ProvinceCodeNavigation))
+                .Include(nameof(JobPosting.WardCodeNavigation))
+                .Include(nameof(JobPosting.JobPostingTranslations))
+                .Include(nameof(JobPosting.JobPostingSkills) + "." + nameof(JobPostingSkill.Skill))
+                .FirstOrDefaultAsync();
+            return result;
+        }
+
+        // Lấy tất cả tin của một công ty.
+        public async Task<List<JobPosting>> GetByCompanyAsync(Guid companyId)
+        {
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.CompanyId == companyId && posting.DeletedAt == null
+                orderby posting.CreatedAt descending
+                select posting;
+
+            List<JobPosting> result = await query
+                .Include(nameof(JobPosting.JobPostingTranslations))
+                .AsNoTracking()
+                .ToListAsync();
+            return result;
+        }
+
+        // Lấy các tin theo trạng thái.
+        public async Task<List<JobPosting>> GetByStatusAsync(byte status)
+        {
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.Status == status && posting.DeletedAt == null
+                orderby posting.UpdatedAt
+                select posting;
+
+            List<JobPosting> result = await query
+                .Include(nameof(JobPosting.Company))
+                .Include(nameof(JobPosting.JobPostingTranslations))
+                .AsNoTracking()
+                .ToListAsync();
+            return result;
+        }
+
+        // Tìm tin đang đăng theo bộ lọc.
+        public async Task<List<JobPosting>> SearchPublishedAsync(
+            string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
+            DateOnly today, int skip, int take)
+        {
+            // Bước 1: điều kiện bắt buộc: đang đăng, chưa xóa, còn hạn nộp.
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.Status == JobPostingStatuses.Published
+                   && posting.DeletedAt == null
+                   && posting.ApplicationDeadline >= today
+                select posting;
+
+            // Bước 2: thêm từng điều kiện lọc nếu người dùng có chọn.
+            // Truy vấn chưa chạy, mỗi lần gán lại chỉ là nối thêm điều kiện WHERE.
+            if (industryId != null)
+            {
+                query = from posting in query where posting.IndustryId == industryId.Value select posting;
+            }
+            if (provinceCode != null)
+            {
+                query = from posting in query where posting.ProvinceCode == provinceCode.Value select posting;
+            }
+            if (jobType != null)
+            {
+                query = from posting in query where posting.JobType == jobType.Value select posting;
+            }
+            if (workMode != null)
+            {
+                query = from posting in query where posting.WorkMode == workMode.Value select posting;
+            }
+
+            // Bước 3: lọc theo từ khóa trong tiêu đề (tiêu đề nằm ở bảng JobPostingTranslations).
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                // Danh sách Id các tin có tiêu đề chứa từ khóa (SQL: SELECT JobPostingId FROM JobPostingTranslations WHERE Title LIKE ...).
+                IQueryable<Guid> matchingIds =
+                    from translation in _context.JobPostingTranslations
+                    where translation.Title.Contains(keyword)
+                    select translation.JobPostingId;
+
+                // Giữ lại các tin có Id nằm trong danh sách trên (SQL: WHERE Id IN (...)).
+                query = from posting in query where matchingIds.Contains(posting.Id) select posting;
+            }
+
+            // Bước 4: sắp xếp mới đăng trước, rồi phân trang.
+            query = from posting in query orderby posting.PublishedAt descending select posting;
+
+            List<JobPosting> result = await query
+                .Skip(skip)
+                .Take(take)
+                .Include(nameof(JobPosting.Company))
+                .Include(nameof(JobPosting.ProvinceCodeNavigation))
+                .Include(nameof(JobPosting.JobPostingTranslations))
+                .AsNoTracking()
+                .ToListAsync();
+            return result;
+        }
+
+        // Lấy các tin đang đăng của một công ty.
+        public async Task<List<JobPosting>> GetPublishedByCompanyAsync(Guid companyId)
+        {
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.CompanyId == companyId
+                   && posting.Status == JobPostingStatuses.Published
+                   && posting.DeletedAt == null
+                select posting;
+
+            // Không dùng AsNoTracking vì service sẽ sửa trạng thái các tin này.
+            List<JobPosting> result = await query.ToListAsync();
+            return result;
+        }
+
+        // Lấy các tin đang đăng nhưng đã quá hạn nộp.
+        public async Task<List<JobPosting>> GetPublishedPastDeadlineAsync(DateOnly today)
+        {
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.Status == JobPostingStatuses.Published
+                   && posting.DeletedAt == null
+                   && posting.ApplicationDeadline < today
+                select posting;
+
+            // Không dùng AsNoTracking vì service sẽ sửa trạng thái các tin này.
+            List<JobPosting> result = await query.ToListAsync();
+            return result;
+        }
+    }
+}

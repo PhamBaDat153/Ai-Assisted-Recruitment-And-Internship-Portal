@@ -299,8 +299,8 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
                 .IsUnicode(false);
             entity.Property(e => e.Title).HasMaxLength(150);
 
-            entity.HasOne(d => d.StudentProfile).WithOne(p => p.CV)
-                .HasForeignKey<CV>(d => d.StudentProfileId)
+            entity.HasOne(d => d.StudentProfile).WithMany(p => p.CVs)
+                .HasForeignKey(d => d.StudentProfileId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CVs_StudentProfiles");
         });
@@ -408,13 +408,13 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
                 .HasForeignKey(d => d.ApprovedByEmployerProfileId)
                 .HasConstraintName("FK_CompanyRecruiters_ApprovedBy");
 
-            entity.HasOne(d => d.Company).WithOne(p => p.CompanyRecruiter)
-                .HasForeignKey<CompanyRecruiter>(d => d.CompanyId)
+            entity.HasOne(d => d.Company).WithMany(p => p.CompanyRecruiters)
+                .HasForeignKey(d => d.CompanyId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CompanyRecruiters_Companies");
 
-            entity.HasOne(d => d.EmployerProfile).WithOne(p => p.CompanyRecruiterEmployerProfile)
-                .HasForeignKey<CompanyRecruiter>(d => d.EmployerProfileId)
+            entity.HasOne(d => d.EmployerProfile).WithMany(p => p.CompanyRecruiterEmployerProfiles)
+                .HasForeignKey(d => d.EmployerProfileId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CompanyRecruiters_EmployerProfiles");
         });

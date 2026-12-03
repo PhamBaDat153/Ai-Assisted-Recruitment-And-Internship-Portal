@@ -1,0 +1,207 @@
+using Source.Constants;
+using Source.Models.Entities;
+using Source.Repositories.Interfaces;
+using Source.Services.Interfaces;
+
+namespace Source.Services
+{
+    /// <summary>
+    /// Cài đặt IApplicationService.
+    ///
+    /// Bảng Applications có cột RowVersion: nếu hai người cùng đổi trạng thái một hồ sơ cùng lúc,
+    /// người lưu sau sẽ nhận lỗi DbUpdateConcurrencyException thay vì ghi đè âm thầm.
+    /// </summary>
+    public class ApplicationService : IApplicationService
+    {
+        private readonly IApplicationRepository _applicationRepository;
+        private readonly IApplicationStatusHistoryRepository _historyRepository;
+        private readonly IApplicationStatusRepository _statusRepository;
+        private readonly IJobPostingRepository _jobPostingRepository;
+        private readonly ICVRepository _cvRepository;
+
+        public ApplicationService(
+            IApplicationRepository applicationRepository,
+            IApplicationStatusHistoryRepository historyRepository,
+            IApplicationStatusRepository statusRepository,
+            IJobPostingRepository jobPostingRepository,
+            ICVRepository cvRepository)
+        {
+            _applicationRepository = applicationRepository;
+            _historyRepository = historyRepository;
+            _statusRepository = statusRepository;
+            _jobPostingRepository = jobPostingRepository;
+            _cvRepository = cvRepository;
+        }
+
+        // Lấy danh sách trạng thái.
+        public async Task<List<ApplicationStatus>> GetStatusesAsync()
+        {
+            List<ApplicationStatus> statuses = await _statusRepository.GetAllOrderedAsync();
+            return statuses;
+        }
+
+        // Lấy các hồ sơ của sinh viên.
+        public async Task<List<Application>> GetByStudentAsync(Guid studentProfileId)
+        {
+            List<Application> applications = await _applicationRepository.GetByStudentAsync(studentProfileId);
+            return applications;
+        }
+
+        // Lấy các hồ sơ của một tin.
+        public async Task<List<Application>> GetByJobPostingAsync(Guid jobPostingId, byte? statusId)
+        {
+            List<Application> applications = await _applicationRepository.GetByJobPostingAsync(jobPostingId, statusId);
+            return applications;
+        }
+
+        // Lấy hồ sơ đầy đủ.
+        public async Task<Application?> GetDetailAsync(Guid applicationId)
+        {
+            Application? application = await _applicationRepository.GetDetailAsync(applicationId);
+            return application;
+        }
+
+        // Lấy lịch sử đổi trạng thái.
+        public async Task<List<ApplicationStatusHistory>> GetHistoryAsync(Guid applicationId)
+        {
+            List<ApplicationStatusHistory> history = await _historyRepository.GetByApplicationAsync(applicationId);
+            return history;
+        }
+
+        // Sinh viên nộp hồ sơ.
+        public async Task<Application> ApplyAsync(Guid studentProfileId, Guid studentUserId, Guid jobPostingId, Guid cvId, string? coverLetter)
+        {
+            // Bước 1: tin phải đang đăng và còn hạn nộp.
+            JobPosting? posting = await _jobPostingRepository.GetByIdAsync(jobPostingId);
+            if (posting == null || posting.Status != JobPostingStatuses.Published)
+            {
+                throw new InvalidOperationException("Tin tuyển dụng không còn nhận hồ sơ.");
+            }
+            DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (posting.ApplicationDeadline < today)
+            {
+                throw new InvalidOperationException("Tin tuyển dụng đã hết hạn nộp hồ sơ.");
+            }
+
+            // Bước 2: CV phải thuộc về sinh viên và chưa bị xóa.
+            CV? cv = await _cvRepository.GetByIdAsync(cvId);
+            if (cv == null || cv.StudentProfileId != studentProfileId)
+            {
+                throw new KeyNotFoundException("Không tìm thấy CV.");
+            }
+
+            // Bước 3: mỗi sinh viên chỉ ứng tuyển một lần cho mỗi tin.
+            Application? existing = await _applicationRepository.GetByStudentAndPostingAsync(studentProfileId, jobPostingId);
+            if (existing != null)
+            {
+                throw new InvalidOperationException("Bạn đã ứng tuyển tin này rồi.");
+            }
+
+            // Bước 4: tạo hồ sơ ở trạng thái "Đã nộp". Tự sinh Id để bảng lịch sử tham chiếu được.
+            DateTime now = DateTime.UtcNow;
+            Application newApplication = new Application();
+            newApplication.Id = Guid.CreateVersion7();
+            newApplication.StudentProfileId = studentProfileId;
+            newApplication.JobPostingId = jobPostingId;
+            newApplication.CVId = cvId;
+            newApplication.CoverLetter = TextHelper.TrimOrNull(coverLetter);
+            newApplication.CurrentStatusId = ApplicationStatusIds.Submitted;
+            newApplication.SubmittedAt = now;
+            newApplication.LastStatusChangedAt = now;
+            await _applicationRepository.AddAsync(newApplication);
+
+            // Bước 5: ghi dòng lịch sử đầu tiên: (chưa có) -> Đã nộp.
+            ApplicationStatusHistory firstHistory = new ApplicationStatusHistory();
+            firstHistory.ApplicationId = newApplication.Id;
+            firstHistory.FromStatusId = null;
+            firstHistory.ToStatusId = ApplicationStatusIds.Submitted;
+            firstHistory.ChangedByUserId = studentUserId;
+            firstHistory.ChangedAt = now;
+            await _historyRepository.AddAsync(firstHistory);
+
+            // Bước 6: lưu cả 2 bảng trong một transaction.
+            await _applicationRepository.SaveChangesAsync();
+            return newApplication;
+        }
+
+        // Nhà tuyển dụng đổi trạng thái hồ sơ.
+        public async Task ChangeStatusAsync(Guid applicationId, byte newStatusId, Guid changedByUserId, string? note)
+        {
+            // Rút hồ sơ là quyền của sinh viên, đi qua hàm WithdrawAsync.
+            if (newStatusId == ApplicationStatusIds.Withdrawn)
+            {
+                throw new InvalidOperationException("Chỉ sinh viên mới được rút hồ sơ.");
+            }
+
+            Application application = await GetApplicationOrThrowAsync(applicationId);
+            await MoveToStatusAsync(application, newStatusId, changedByUserId, note);
+        }
+
+        // Sinh viên rút hồ sơ.
+        public async Task WithdrawAsync(Guid applicationId, Guid studentProfileId, Guid studentUserId)
+        {
+            // Bước 1: hồ sơ phải thuộc về sinh viên.
+            Application application = await GetApplicationOrThrowAsync(applicationId);
+            if (application.StudentProfileId != studentProfileId)
+            {
+                throw new KeyNotFoundException("Không tìm thấy hồ sơ ứng tuyển.");
+            }
+
+            // Bước 2: chuyển sang "Đã rút hồ sơ".
+            await MoveToStatusAsync(application, ApplicationStatusIds.Withdrawn, studentUserId, null);
+        }
+
+        // ===== Các hàm phụ dùng nội bộ =====
+
+        // Tìm hồ sơ; báo lỗi nếu không có.
+        private async Task<Application> GetApplicationOrThrowAsync(Guid applicationId)
+        {
+            Application? application = await _applicationRepository.GetByIdAsync(applicationId);
+            if (application == null)
+            {
+                throw new KeyNotFoundException("Không tìm thấy hồ sơ ứng tuyển.");
+            }
+            return application;
+        }
+
+        // Đổi trạng thái hồ sơ và ghi lịch sử (dùng chung cho nhà tuyển dụng và sinh viên).
+        private async Task MoveToStatusAsync(Application application, byte newStatusId, Guid changedByUserId, string? note)
+        {
+            // Bước 1: hồ sơ đã ở trạng thái kết thúc (Đã tuyển / Từ chối / Đã rút) thì không đổi được nữa.
+            ApplicationStatus? currentStatus = await _statusRepository.GetByIdAsync(application.CurrentStatusId);
+            if (currentStatus != null && currentStatus.IsFinal)
+            {
+                throw new InvalidOperationException("Hồ sơ đã kết thúc, không thể đổi trạng thái.");
+            }
+
+            // Bước 2: trạng thái mới phải tồn tại và khác trạng thái hiện tại.
+            ApplicationStatus? newStatus = await _statusRepository.GetByIdAsync(newStatusId);
+            if (newStatus == null)
+            {
+                throw new ArgumentException("Trạng thái không hợp lệ.");
+            }
+            if (newStatusId == application.CurrentStatusId)
+            {
+                return;   // không thay đổi gì
+            }
+
+            // Bước 3: ghi dòng lịch sử (từ trạng thái cũ sang trạng thái mới).
+            DateTime now = DateTime.UtcNow;
+            ApplicationStatusHistory history = new ApplicationStatusHistory();
+            history.ApplicationId = application.Id;
+            history.FromStatusId = application.CurrentStatusId;
+            history.ToStatusId = newStatusId;
+            history.ChangedByUserId = changedByUserId;
+            history.ChangedAt = now;
+            history.Note = TextHelper.TrimOrNull(note);
+            await _historyRepository.AddAsync(history);
+
+            // Bước 4: cập nhật trạng thái hiện tại của hồ sơ (bản sao của dòng lịch sử mới nhất).
+            application.CurrentStatusId = newStatusId;
+            application.LastStatusChangedAt = now;
+
+            // Bước 5: lưu cả 2 thay đổi trong một transaction.
+            await _applicationRepository.SaveChangesAsync();
+        }
+    }
+}
