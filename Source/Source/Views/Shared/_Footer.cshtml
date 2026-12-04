@@ -1,0 +1,49 @@
+﻿<footer class="portal-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <a class="portal-brand mb-3" asp-controller="Home" asp-action="Index">
+                    <span class="portal-brand-icon"><i class="bi bi-briefcase-fill"></i></span>
+                    <span>Recruitment<span class="text-primary">Portal</span></span>
+                </a>
+                <p class="mb-3">
+                    Cổng thông tin tuyển dụng và thực tập ứng dụng AI, kết nối sinh viên với doanh nghiệp phù hợp dựa trên phân tích CV và kỹ năng thực tế.
+                </p>
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+                <h5>Dành cho Sinh viên</h5>
+                <ul>
+                    <li><a asp-controller="Jobs" asp-action="Index">Tìm việc làm & Thực tập</a></li>
+                    <li><a asp-controller="Companies" asp-action="Index">Danh sách công ty</a></li>
+                    <li><a asp-controller="CV" asp-action="Index">Quản lý CV</a></li>
+                    <li><a asp-controller="Applications" asp-action="MyApplications">Lịch sử ứng tuyển</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h5>Dành cho Nhà tuyển dụng</h5>
+                <ul>
+                    <li><a asp-controller="Company" asp-action="Index">Hồ sơ công ty</a></li>
+                    <li><a asp-controller="EmployerJobs" asp-action="Index">Đăng tin tuyển dụng</a></li>
+                    <li><a asp-controller="EmployerApplications" asp-action="Index">Quản lý ứng viên</a></li>
+                    <li><a asp-controller="EmployerInterviews" asp-action="Index">Lịch phỏng vấn</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h5>Liên hệ hỗ trợ</h5>
+                <ul class="small">
+                    <li><i class="bi bi-geo-alt text-primary me-2"></i>TP. Hồ Chí Minh, Việt Nam</li>
+                    <li><i class="bi bi-envelope text-primary me-2"></i>support@recruitmentportal.vn</li>
+                    <li><i class="bi bi-telephone text-primary me-2"></i>(028) 3899 1234</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="portal-footer-bottom d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.Now.Year RecruitmentPortal. Đồ án phát triển ứng dụng Web.</span>
+            <span>Hỗ trợ sinh viên &amp; doanh nghiệp tuyển dụng</span>
+        </div>
+    </div>
+</footer>

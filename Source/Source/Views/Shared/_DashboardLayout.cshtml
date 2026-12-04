@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Bảng điều khiển") - RecruitmentPortal</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-role="@(User.IsInRole("Admin") ? "admin" : "employer")">
+    <div class="admin-shell">
+        <partial name="_DashboardNavigation" />
+
+        <main class="dashboard-content">
+            <div class="container-fluid px-3 px-lg-4">
+                @RenderBody()
+            </div>
+        </main>
+
+        <footer class="admin-footer">
+            <div class="container-fluid px-3 px-lg-4">
+                <span>&copy; @DateTime.Now.Year RecruitmentPortal – Hệ thống tuyển dụng &amp; thực tập</span>
+                <span>Khu vực quản trị</span>
+            </div>
+        </footer>
+    </div> @* Đóng thẻ .admin-main mở ở cuối _DashboardNavigation.cshtml *@
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
