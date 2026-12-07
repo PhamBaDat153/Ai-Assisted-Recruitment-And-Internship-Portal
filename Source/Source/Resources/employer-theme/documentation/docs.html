@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tài liệu UEF Network">
+  <link rel="icon" href="../assets/images/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png">
+  <title>Tài liệu | UEF Network</title>
+
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/roboto.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-header">
+        <a class="brand-mark" href="../html/index.html" aria-label="UEF Network">
+          <img class="brand-logo" src="../assets/images/brand/uef-mark.png" alt="">
+          <span class="brand-copy">
+            <span class="brand-title">UEF Network</span>
+            <span class="brand-subtitle">Tài liệu</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link active" href="#introduction">
+          <span class="nav-icon"><i class="bi bi-info-circle" aria-hidden="true"></i></span>
+          <span class="nav-text">Giới thiệu</span>
+        </a>
+        <a class="nav-link" href="#installation">
+          <span class="nav-icon"><i class="bi bi-download" aria-hidden="true"></i></span>
+          <span class="nav-text">Cài đặt</span>
+        </a>
+        <a class="nav-link" href="#file-structure">
+          <span class="nav-icon"><i class="bi bi-folder" aria-hidden="true"></i></span>
+          <span class="nav-text">Cấu trúc thư mục</span>
+        </a>
+
+        <a class="nav-link" href="#colors">
+          <span class="nav-icon"><i class="bi bi-palette" aria-hidden="true"></i></span>
+          <span class="nav-text">Màu sắc &amp; chế độ</span>
+        </a>
+        
+        <a class="nav-link" href="../html/index.html">
+          <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+          <span class="nav-text">Xem giao diện</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text">Tài liệu v1.0</span>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <nav class="navbar admin-navbar navbar-expand bg-white border-bottom">
+        <div class="container-fluid px-3 px-lg-4">
+          <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true" aria-label="Thu gọn/mở thanh bên">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <div class="navbar-actions ms-auto">
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Đổi chế độ sáng/tối" title="Đổi chế độ sáng/tối">
+              <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+            </button>
+            <a class="btn btn-primary btn-sm ms-2" href="#!"><i class="bi bi-life-preserver me-1"></i> Hỗ trợ</a>
+          </div>
+        </div>
+      </nav>
+
+      <main class="dashboard-content">
+        <div class="container-fluid px-3 px-lg-4 py-4">
+          
+          <div class="page-heading mb-4">
+            <div class="page-heading-copy">
+              <span class="page-icon bg-primary text-white"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+              <div>
+                <p class="eyebrow mb-1">Tài liệu</p>
+                <h1 class="h3 mb-1">Bắt đầu</h1>
+                <p class="text-muted mb-0">Những điều cần biết để sử dụng giao diện quản trị UEF Network.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mb-4" id="introduction">
+            <div class="panel-header"><h2 class="h5 mb-0 section-title"><i class="bi bi-info-circle me-2"></i><span>Giới thiệu</span></h2></div>
+            <div class="p-3 p-lg-4">
+              <p><strong>UEF Network</strong> là giao diện quản trị của Cổng tuyển dụng &amp; thực tập ứng dụng AI, xây dựng bằng HTML5, CSS3 và <strong>Bootstrap 5</strong>. Giao diện dùng màu nhận diện UEF (đỏ <code>#EC1B30</code>, xanh <code>#1F6AA2</code>, trắng), font Roboto và không dùng hiệu ứng chuyển màu (gradient).</p>
+              <div class="alert alert-primary d-flex align-items-center mb-0 mt-3" role="alert">
+                <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                <div><h4 class="alert-heading h6 mb-1">Lưu ý</h4><p class="mb-0 small">Bootstrap 5 không cần jQuery. Mọi thành phần tương tác đều dùng JavaScript thuần.</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mb-4" id="installation">
+            <div class="panel-header"><h2 class="h5 mb-0 section-title"><i class="bi bi-download me-2"></i><span>Cài đặt &amp; chạy thử</span></h2></div>
+            <div class="p-3 p-lg-4">
+              <p>Bạn có thể mở trực tiếp các tệp HTML trong trình duyệt, hoặc chạy qua máy chủ cục bộ (khuyến nghị).</p>
+              <h4 class="h6 mt-4 fw-bold">1. Mở trong trình duyệt</h4>
+              <p class="text-muted small">Vào thư mục <code>html/</code> và mở <code>index.html</code>.</p>
+              <h4 class="h6 mt-4 fw-bold">2. Chạy bằng máy chủ cục bộ</h4>
+              <p class="text-muted small">Nếu đã cài Node.js, bạn có thể dùng <code>live-server</code>:</p>
+              <div class="bg-dark text-light p-3 rounded mt-2 overflow-auto" style="font-family: monospace; font-size: 0.875rem;">
+                <span class="text-secondary"># Cài live-server</span><br>
+                npm install -g live-server<br><br>
+                <span class="text-secondary"># Vào thư mục giao diện</span><br>
+                cd path/to/dashboard-theme<br><br>
+                <span class="text-secondary"># Chạy máy chủ</span><br>
+                live-server
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mb-4" id="file-structure">
+            <div class="panel-header"><h2 class="h5 mb-0 section-title"><i class="bi bi-folder me-2"></i><span>Cấu trúc thư mục</span></h2></div>
+            <div class="p-3 p-lg-4">
+              <div class="bg-dark text-light p-3 rounded mt-2 overflow-auto" style="font-family: monospace; font-size: 0.875rem;">
+                dashboard-theme/<br>
+                ├── assets/<br>
+                │&nbsp;&nbsp; ├── css/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Bootstrap, roboto.css, style.css</span><br>
+                │&nbsp;&nbsp; ├── fonts/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Font Roboto (có tiếng Việt)</span><br>
+                │&nbsp;&nbsp; ├── images/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Logo UEF (images/brand), ảnh đại diện</span><br>
+                │&nbsp;&nbsp; ├── js/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Bootstrap bundle &amp; main.js</span><br>
+                │&nbsp;&nbsp; └── vendors/&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Bootstrap Icons</span><br>
+                ├── documentation/<br>
+                │&nbsp;&nbsp; └── docs.html&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Trang tài liệu này</span><br>
+                └── html/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-secondary"># Các trang giao diện</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mb-4" id="colors">
+            <div class="panel-header"><h2 class="h5 mb-0 section-title"><i class="bi bi-palette me-2"></i><span>Màu sắc &amp; chế độ hiển thị</span></h2></div>
+            <div class="p-3 p-lg-4">
+              <p>Các biến màu nằm ở cuối tệp <code>assets/css/style.css</code>, phần “UEF brand colors”:</p>
+              <div class="bg-dark text-light p-3 rounded mt-2 overflow-auto mb-4" style="font-family: monospace; font-size: 0.875rem;">
+                :root {<br>
+                &nbsp;&nbsp;--uef-red: <span class="text-info">#ec1b30</span>;<br>
+                &nbsp;&nbsp;--uef-blue: <span class="text-info">#1f6aa2</span>;<br>
+                &nbsp;&nbsp;--uef-white: <span class="text-info">#ffffff</span>;<br>
+                }
+              </div>
+              <h4 class="h6 mt-4 fw-bold">Chế độ tối</h4>
+              <p class="text-muted small mb-0">Bấm biểu tượng mặt trăng trên thanh điều hướng để chuyển chế độ tối. Mã xử lý nằm trong <code>assets/js/main.js</code> và hoạt động bằng cách thêm thuộc tính <code>data-theme="dark"</code> vào thẻ <code>&lt;html&gt;</code>.</p>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+      <footer class="admin-footer">
+        <div class="container-fluid px-3 px-lg-4">
+          <span>Bản quyền 2026 UEF Network. <br> Dựa trên adminHMD của <a target="_blank" class="fw-bold text-primary" href="https://github.com/HasanMahmudDev">Md. Hasan Mahmud</a> • Phân phối bởi <a target="_blank" class="fw-bold text-primary" href="https://themewagon.com">ThemeWagon</a> </span>
+          <span>Trang quản trị tuyển dụng &amp; thực tập.</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    // Simple script to handle active state on docs sidebar based on scroll/click
+    document.addEventListener('DOMContentLoaded', () => {
+      const navLinks = document.querySelectorAll('.sidebar-nav .nav-link[href^="#"]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          navLinks.forEach(l => l.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,11 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "UuKrxhbzJa4=",
+  "dgSpecHash": "8hB4plX3wFM=",
   "success": true,
   "projectFilePath": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Source.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\phamb\\.nuget\\packages\\azure.core\\1.50.0\\azure.core.1.50.0.nupkg.sha512",
     "C:\\Users\\phamb\\.nuget\\packages\\azure.identity\\1.17.1\\azure.identity.1.17.1.nupkg.sha512",
+    "C:\\Users\\phamb\\.nuget\\packages\\cloudinarydotnet\\1.29.3\\cloudinarydotnet.1.29.3.nupkg.sha512",
     "C:\\Users\\phamb\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\phamb\\.nuget\\packages\\microsoft.aspnetcore.identity.entityframeworkcore\\10.0.15\\microsoft.aspnetcore.identity.entityframeworkcore.10.0.15.nupkg.sha512",
     "C:\\Users\\phamb\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\8.0.0\\microsoft.bcl.asyncinterfaces.8.0.0.nupkg.sha512",

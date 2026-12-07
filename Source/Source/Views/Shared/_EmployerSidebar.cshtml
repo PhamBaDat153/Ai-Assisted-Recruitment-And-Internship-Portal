@@ -1,0 +1,132 @@
+@using Microsoft.AspNetCore.Identity
+@using Source.Models.Entities
+@using Source.Services.Interfaces
+@inject UserManager<User> UserManager
+@inject IEmployerProfileService EmployerProfileService
+@inject ICompanyRecruiterService CompanyRecruiterService
+@inject ICompanyService CompanyService
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool IsCurrent(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+    string LinkClass(string controller) => IsCurrent(controller) ? "nav-link active" : "nav-link";
+    string? Current(string controller) => IsCurrent(controller) ? "page" : null;
+
+    var displayName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Nhà tuyển dụng";
+
+    // Chưa đăng nhập (đang phát triển, chưa bật [Authorize]) thì hiện đủ menu để xem trước.
+    // Nhà tuyển dụng đã đăng nhập: chỉ mở chức năng tuyển dụng khi đã gia nhập công ty và công ty đã được xác minh.
+    bool isEmployerApproved = true;
+    string employerStatusNote = "Công ty đang chờ Admin xác minh";
+
+    if (User.IsInRole("Employer"))
+    {
+        isEmployerApproved = false;
+        var currentUser = await UserManager.GetUserAsync(User);
+        var employerProfile = currentUser == null ? null : await EmployerProfileService.GetByUserIdAsync(currentUser.Id);
+        var membership = employerProfile == null ? null : await CompanyRecruiterService.GetCurrentMembershipAsync(employerProfile.Id);
+
+        if (membership == null)
+        {
+            employerStatusNote = "Bạn chưa thuộc công ty nào";
+        }
+        else
+        {
+            var company = membership.Company ?? await CompanyService.GetDetailAsync(membership.CompanyId);
+            if (membership.JoinStatus == 1 && company?.VerificationStatus == 1)
+            {
+                isEmployerApproved = true;
+            }
+            else if (membership.JoinStatus == 0)
+            {
+                employerStatusNote = "Đang chờ chủ công ty duyệt gia nhập";
+            }
+            else if (company?.VerificationStatus == 2)
+            {
+                employerStatusNote = "Hồ sơ công ty bị từ chối";
+            }
+            else if (company?.VerificationStatus == 3)
+            {
+                employerStatusNote = "Công ty đang bị đình chỉ";
+            }
+        }
+    }
+}
+
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng nhà tuyển dụng">
+    <div class="sidebar-header">
+        <a class="brand-mark" asp-controller="EmployerDashboard" asp-action="Index" aria-label="UEF Network – Nhà tuyển dụng">
+            <img class="brand-logo" src="~/themes/employer/images/brand/uef-mark.png" alt="" />
+            <span class="brand-copy">
+                <span class="brand-title">UEF Network</span>
+                <span class="brand-subtitle">Nhà tuyển dụng</span>
+            </span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        @if (isEmployerApproved)
+        {
+            <a class="@LinkClass("EmployerDashboard")" aria-current="@Current("EmployerDashboard")" asp-controller="EmployerDashboard" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                <span class="nav-text">Tổng quan tuyển dụng</span>
+            </a>
+            <a class="@LinkClass("EmployerJobs")" aria-current="@Current("EmployerJobs")" asp-controller="EmployerJobs" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+                <span class="nav-text">Tin tuyển dụng</span>
+            </a>
+            <a class="@LinkClass("EmployerApplications")" aria-current="@Current("EmployerApplications")" asp-controller="EmployerApplications" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                <span class="nav-text">Ứng viên &amp; Đơn nộp</span>
+            </a>
+            <a class="@LinkClass("EmployerInterviews")" aria-current="@Current("EmployerInterviews")" asp-controller="EmployerInterviews" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+                <span class="nav-text">Lịch phỏng vấn</span>
+            </a>
+            <a class="@LinkClass("Messages")" aria-current="@Current("Messages")" asp-controller="Messages" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+                <span class="nav-text">Tin nhắn ứng tuyển</span>
+            </a>
+        }
+
+        <a class="@LinkClass("Company")" aria-current="@Current("Company")" asp-controller="Company" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="nav-text">
+                Hồ sơ công ty
+                @if (!isEmployerApproved)
+                {
+                    <span class="badge text-bg-warning ms-1">Chờ duyệt</span>
+                }
+            </span>
+        </a>
+        <a class="@LinkClass("EmployerProfile")" aria-current="@Current("EmployerProfile")" asp-controller="EmployerProfile" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+            <span class="nav-text">Hồ sơ cá nhân</span>
+        </a>
+
+        @if (!isEmployerApproved)
+        {
+            <div class="alert alert-warning small mx-1 mt-2 mb-0 py-2 px-2">
+                <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                <strong>Giới hạn quyền:</strong> @employerStatusNote. Các chức năng tuyển dụng sẽ mở sau khi được duyệt.
+            </div>
+        }
+
+        <a class="nav-link" asp-controller="LandingPage" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-house-door" aria-hidden="true"></i></span>
+            <span class="nav-text">Về trang công khai</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-user">
+        <img class="avatar-img avatar-md sidebar-user-avatar" src="~/themes/employer/images/avatar/avatar.jpg" alt="@displayName" />
+        <strong>@displayName</strong>
+        <small>Nhà tuyển dụng</small>
+    </div>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text">@(isEmployerApproved ? "Tài khoản đã xác minh" : "Đang chờ xác minh")</span>
+    </div>
+</aside>

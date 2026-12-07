@@ -1,0 +1,170 @@
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Tổng quan tuyển dụng";
+
+    // Dữ liệu mẫu — sẽ thay bằng dữ liệu từ JobPostingService / ApplicationService / InterviewService.
+    var recentApplicants = new[]
+    {
+        new { Name = "Nguyễn Thị Mai", Avatar = "avatar-1.jpg", School = "UEF · Tài chính – Ngân hàng", Job = "Thực tập sinh Phân tích dữ liệu", Match = 92, Status = "Mới nộp", Badge = "text-bg-primary", Applied = "07/12/2026" },
+        new { Name = "Trần Minh Khang", Avatar = "avatar-2.jpg", School = "UEF · Công nghệ thông tin", Job = "Thực tập sinh Lập trình .NET", Match = 87, Status = "Hẹn phỏng vấn", Badge = "text-bg-success", Applied = "06/12/2026" },
+        new { Name = "Lê Ngọc Hân", Avatar = "avatar-3.jpg", School = "UEF · Marketing", Job = "Nhân viên Digital Marketing", Match = 78, Status = "Đang xem xét", Badge = "text-bg-warning", Applied = "05/12/2026" },
+        new { Name = "Phạm Thu Trang", Avatar = "avatar-4.jpg", School = "UEF · Kế toán", Job = "Thực tập sinh Phân tích dữ liệu", Match = 64, Status = "Không phù hợp", Badge = "text-bg-secondary", Applied = "03/12/2026" },
+    };
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Nhà tuyển dụng</p>
+            <h1 class="h3 mb-1">Tổng quan tuyển dụng</h1>
+            <p class="text-muted mb-0">Theo dõi tin đang đăng, ứng viên mới và lịch phỏng vấn sắp tới.</p>
+        </div>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="EmployerApplications" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i> Xem ứng viên</a>
+        <a class="btn btn-primary btn-sm" asp-controller="EmployerJobs" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Đăng tin mới</a>
+    </div>
+</div>
+
+<section class="row g-3 mt-1" aria-label="Số liệu tuyển dụng">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-primary">
+            <div class="metric-top">
+                <span class="metric-label">Tin đang đăng</span>
+                <span class="metric-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">8</div>
+            <div class="metric-meta">
+                <span class="text-warning">2</span>
+                <span>tin chờ Admin duyệt</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-success">
+            <div class="metric-top">
+                <span class="metric-label">Đơn ứng tuyển</span>
+                <span class="metric-icon"><i class="bi bi-file-earmark-person" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">146</div>
+            <div class="metric-meta">
+                <span class="text-success">+24</span>
+                <span>trong 7 ngày qua</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-warning">
+            <div class="metric-top">
+                <span class="metric-label">Phỏng vấn sắp tới</span>
+                <span class="metric-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">5</div>
+            <div class="metric-meta">
+                <span class="text-success">3</span>
+                <span>đã xác nhận lịch</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-danger">
+            <div class="metric-top">
+                <span class="metric-label">Chưa xử lý</span>
+                <span class="metric-icon"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">19</div>
+            <div class="metric-meta">
+                <span class="text-danger">6 quá 3 ngày</span>
+                <span>chưa phản hồi</span>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="row g-3 mt-1">
+    <div class="col-12 col-xl-8">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span>Đơn ứng tuyển theo tháng</span></h2>
+                    <p class="text-muted mb-0">Tổng số đơn nhận được trên tất cả tin tuyển dụng.</p>
+                </div>
+            </div>
+
+            <div class="chart-bars" aria-label="Biểu đồ đơn ứng tuyển theo tháng">
+                <div class="chart-column bar-42"><span></span><small>T7</small></div>
+                <div class="chart-column bar-58"><span></span><small>T8</small></div>
+                <div class="chart-column bar-51"><span></span><small>T9</small></div>
+                <div class="chart-column bar-72"><span></span><small>T10</small></div>
+                <div class="chart-column bar-66"><span></span><small>T11</small></div>
+                <div class="chart-column bar-83"><span></span><small>T12</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="h5 mb-1 section-title"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Lịch phỏng vấn</span></h2>
+                    <p class="text-muted mb-0">Các buổi phỏng vấn trong tuần này.</p>
+                </div>
+            </div>
+
+            <div class="activity-list">
+                <div class="activity-item"><span class="activity-dot bg-primary"></span><div><p class="mb-1 fw-semibold">Trần Minh Khang · Lập trình .NET</p><p class="text-muted small mb-0">Thứ Năm 10/12 · 09:30 · Trực tuyến</p></div></div>
+                <div class="activity-item"><span class="activity-dot bg-success"></span><div><p class="mb-1 fw-semibold">Nguyễn Thị Mai · Phân tích dữ liệu</p><p class="text-muted small mb-0">Thứ Sáu 11/12 · 14:00 · Tại văn phòng</p></div></div>
+                <div class="activity-item"><span class="activity-dot bg-warning"></span><div><p class="mb-1 fw-semibold">Lê Ngọc Hân · Digital Marketing</p><p class="text-muted small mb-0">Chờ ứng viên chọn khung giờ</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panel mt-3">
+    <div class="panel-header">
+        <div>
+            <h2 class="h5 mb-1 section-title"><i class="bi bi-people" aria-hidden="true"></i><span>Ứng viên gần đây</span></h2>
+            <p class="text-muted mb-0">Đơn mới nhất kèm mức độ phù hợp do AI đánh giá.</p>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="EmployerApplications" asp-action="Index">Quản lý ứng viên</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Ứng viên</th>
+                    <th scope="col">Vị trí</th>
+                    <th scope="col">Phù hợp (AI)</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col">Ngày nộp</th>
+                    <th scope="col" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in recentApplicants)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img class="avatar-img avatar-sm" src="~/themes/employer/images/avatar/@a.Avatar" alt="@a.Name" />
+                                <div>
+                                    <p class="fw-semibold mb-0">@a.Name</p>
+                                    <p class="text-muted small mb-0">@a.School</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@a.Job</td>
+                        <td><span class="fw-semibold">@a.Match%</span></td>
+                        <td><span class="badge @a.Badge">@a.Status</span></td>
+                        <td>@a.Applied</td>
+                        <td class="text-end"><a class="btn btn-light btn-sm" asp-controller="EmployerApplications" asp-action="Index">Xem</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,35 @@
+@* Layout trang công khai (khách / sinh viên) — dựa trên Resources/user-theme *@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="UEF Network – Cổng tuyển dụng &amp; thực tập ứng dụng AI" />
+    <meta name="theme-color" content="#1F6AA2" />
+    <title>@(ViewData["Title"] ?? "Trang chủ") | UEF Network</title>
+
+    <link rel="icon" href="~/themes/user/images/brand/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="~/themes/user/images/brand/apple-touch-icon.png" />
+    <link rel="stylesheet" href="~/themes/user/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/themes/user/vendors/bootstrap-icons/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/themes/user/css/roboto.css" />
+    <link rel="stylesheet" href="~/themes/user/css/user-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#main">Bỏ qua đến nội dung</a>
+
+    <partial name="_LandingHeader" />
+
+    <main class="ut-landing" id="main">
+        @RenderBody()
+    </main>
+
+    <partial name="_LandingFooter" />
+
+    <script src="~/themes/user/js/bootstrap.bundle.min.js"></script>
+    <script src="~/themes/user/js/user-theme.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

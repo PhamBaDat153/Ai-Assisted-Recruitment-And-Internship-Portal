@@ -1,0 +1,43 @@
+<footer class="ut-site-footer">
+    <div class="ut-site-footer-inner">
+        <div class="ut-site-footer-brand">
+            <a class="ut-brand" asp-controller="LandingPage" asp-action="Index">
+                <img class="ut-brand-logo" src="~/themes/user/images/brand/uef-mark.png" alt="UEF" />
+                <span class="ut-brand-text">UEF Network<small>Việc làm &amp; Thực tập</small></span>
+            </a>
+            <p class="ut-muted mt-3 mb-0">
+                Cổng tuyển dụng &amp; thực tập ứng dụng AI, kết nối sinh viên UEF với doanh nghiệp.
+            </p>
+        </div>
+
+        <div>
+            <h2 class="ut-site-footer-title">Sinh viên</h2>
+            <ul class="ut-site-footer-links">
+                <li><a asp-controller="Jobs" asp-action="Index">Tìm việc làm</a></li>
+                <li><a asp-controller="Companies" asp-action="Index">Khám phá công ty</a></li>
+                <li><a asp-controller="Account" asp-action="Register">Tạo hồ sơ &amp; CV</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="ut-site-footer-title">Nhà tuyển dụng</h2>
+            <ul class="ut-site-footer-links">
+                <li><a asp-controller="Account" asp-action="Register">Đăng ký doanh nghiệp</a></li>
+                <li><a asp-controller="EmployerDashboard" asp-action="Index">Đăng tin tuyển dụng</a></li>
+                <li><a href="#for-employers">Sàng lọc CV bằng AI</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="ut-site-footer-title">Liên hệ</h2>
+            <ul class="ut-site-footer-links">
+                <li><i class="bi bi-building" aria-hidden="true"></i>Trường Đại học Kinh tế – Tài chính TP.HCM (UEF)</li>
+                <li><i class="bi bi-geo-alt" aria-hidden="true"></i>TP. Hồ Chí Minh</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="ut-site-footer-bottom">
+        <span>&copy; @DateTime.Now.Year UEF Network. Bảo lưu mọi quyền.</span>
+    </div>
+</footer>
