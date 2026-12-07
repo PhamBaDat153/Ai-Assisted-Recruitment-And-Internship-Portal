@@ -96,6 +96,7 @@ builder.Services.AddScoped<IEmailOutboxService, EmailOutboxService>();
 builder.Services.AddScoped<IUserConsentService, UserConsentService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IExportLogService, ExportLogService>();
+builder.Services.AddScoped<IFileStorageService, FileStorageService>(); // dky dich vu luu file
 
 var app = builder.Build();   // sau dòng này không được đăng ký thêm service
 
@@ -126,6 +127,5 @@ app.MapGet("/dbtest", async (AppDbContext db) => new
     roles = await db.Roles.CountAsync(),
     industries = await db.Industries.CountAsync()
 });
-
 
 app.Run();

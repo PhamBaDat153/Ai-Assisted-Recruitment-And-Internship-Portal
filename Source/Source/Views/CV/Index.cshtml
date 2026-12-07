@@ -1,0 +1,216 @@
+﻿@using Source.Constants
+@model Source.Models.ViewModels.CVIndexViewModel
+@{
+    ViewData["Title"] = "Quản lý CV";
+
+    string FormatFileSize(int bytes)
+    {
+        if (bytes >= 1024 * 1024)
+            return $"{bytes / (1024.0 * 1024.0):0.##} MB";
+        return $"{Math.Max(1, bytes / 1024)} KB";
+    }
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Quản lý CV cá nhân</h1>
+            <p class="text-muted mb-0">
+                Xin chào <strong>@Model.StudentProfile.FullName</strong> — tải lên các phiên bản CV (PDF/DOCX), chọn CV mặc định khi ứng tuyển và xác nhận kỹ năng từ AI.
+            </p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+            <i class="bi bi-file-earmark-check me-1"></i> Đang lưu @Model.CVs.Count CV
+        </span>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Cột trái: Form tải lên CV mới -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Tải lên CV mới
+                    </h2>
+
+                    <form asp-controller="CV" asp-action="Upload" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="UploadForm.Title" class="form-label fw-medium">Tiêu đề CV <span class="text-danger">*</span></label>
+                            <input asp-for="UploadForm.Title" class="form-control" placeholder="VD: CV Backend .NET Intern" required maxlength="150" />
+                            <div class="form-text">Đặt tên theo vị trí ứng tuyển để dễ phân biệt các phiên bản.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="UploadForm.LanguageCode" class="form-label fw-medium">Ngôn ngữ CV <span class="text-danger">*</span></label>
+                            <select asp-for="UploadForm.LanguageCode" class="form-select">
+                                <option value="@LanguageCodes.Vietnamese">Tiếng Việt (VI)</option>
+                                <option value="@LanguageCodes.English">Tiếng Anh (EN)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="UploadForm.CvFile" class="form-label fw-medium">Chọn tệp CV <span class="text-danger">*</span></label>
+                            <input asp-for="UploadForm.CvFile" type="file" class="form-control" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required />
+                            <div class="form-text">Chỉ chấp nhận <strong>.PDF</strong> hoặc <strong>.DOCX</strong>, dung lượng tối đa <strong>5 MB</strong>.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-portal-primary w-100 py-2">
+                            <i class="bi bi-upload me-1"></i> Tải lên Cloudinary
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tóm tắt kỹ năng hiện có trong hồ sơ sinh viên -->
+            <div class="card border-0 shadow-sm rounded-4 mt-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="h6 fw-bold mb-0">
+                            <i class="bi bi-stars text-primary me-1"></i>Kỹ năng trên hồ sơ (@Model.ProfileSkills.Count)
+                        </h3>
+                    </div>
+                    <p class="text-muted small mb-3">Danh sách kỹ năng đã được xác nhận vào hồ sơ của bạn.</p>
+
+                    @if (Model.ProfileSkills.Count == 0)
+                    {
+                        <div class="text-muted small fst-italic">Chưa có kỹ năng nào trên hồ sơ. Hãy mở mục "Kỹ năng AI" ở từng CV để xác nhận.</div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var skill in Model.ProfileSkills)
+                            {
+                                <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                    @(skill.Skill?.Name ?? "Kỹ năng")
+                                    <span class="text-primary ms-1">Lv.@skill.ProficiencyLevel</span>
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Danh sách các phiên bản CV -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        <i class="bi bi-folder2-open text-primary me-2"></i>Danh sách CV của tôi
+                    </h2>
+
+                    @if (Model.CVs.Count == 0)
+                    {
+                        <div class="text-center py-5 px-3 border rounded-4 bg-light">
+                            <i class="bi bi-file-earmark-text display-4 text-secondary"></i>
+                            <h3 class="h6 fw-bold mt-3">Bạn chưa có CV nào</h3>
+                            <p class="text-muted small mb-0">Hãy tải lên CV đầu tiên ở biểu mẫu bên trái — CV đầu tiên sẽ tự động được đặt làm CV mặc định.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var cv in Model.CVs)
+                            {
+                                <div class="border rounded-4 p-3 @(cv.IsDefault ? "border-primary bg-primary-subtle bg-opacity-10" : "bg-white")">
+                                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+                                        <div>
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                <h3 class="h6 fw-bold mb-0">@cv.Title</h3>
+
+                                                @if (cv.IsDefault)
+                                                {
+                                                    <span class="badge bg-primary">
+                                                        <i class="bi bi-star-fill me-1"></i>CV mặc định
+                                                    </span>
+                                                }
+
+                                                <span class="badge bg-secondary-subtle text-secondary text-uppercase">
+                                                    @cv.LanguageCode
+                                                </span>
+
+                                                @if (cv.ParseStatus == CVParseStatuses.Parsed)
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                        <i class="bi bi-robot me-1"></i>AI đã phân tích
+                                                    </span>
+                                                }
+                                                else if (cv.ParseStatus == CVParseStatuses.Failed)
+                                                {
+                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                                        <i class="bi bi-exclamation-circle me-1"></i>AI lỗi phân tích
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                                        <i class="bi bi-hourglass-split me-1"></i>Chờ AI phân tích
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <div class="text-muted small">
+                                                <i class="bi @(cv.ContentType == "application/pdf" ? "bi-file-earmark-pdf text-danger" : "bi-file-earmark-word text-primary") me-1"></i>
+                                                <span>@cv.FileName</span>
+                                                <span class="mx-2">&bull;</span>
+                                                <span>@FormatFileSize(cv.FileSizeBytes)</span>
+                                                <span class="mx-2">&bull;</span>
+                                                <span>Tải lên: @cv.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            <a href="@cv.StoragePath" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="Xem / Tải tệp gốc">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i>Xem tệp
+                                            </a>
+
+                                            <a asp-controller="CV" asp-action="ReviewSkills" asp-route-id="@cv.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-cpu me-1"></i>Kỹ năng AI
+                                            </a>
+
+                                            @if (!cv.IsDefault)
+                                            {
+                                                <form asp-controller="CV" asp-action="SetDefault" asp-route-id="@cv.Id" method="post" class="m-0">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-check2-circle me-1"></i>Đặt mặc định
+                                                    </button>
+                                                </form>
+                                            }
+
+                                            <form asp-controller="CV" asp-action="Delete" asp-route-id="@cv.Id" method="post" class="m-0"
+                                                  onsubmit="return confirm('Bạn có chắc muốn xóa CV &quot;@cv.Title&quot; không?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa CV">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

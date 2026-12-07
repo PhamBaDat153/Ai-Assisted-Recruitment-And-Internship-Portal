@@ -1,0 +1,208 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Source.Models.Entities
+@using Source.Services.Interfaces
+@inject UserManager<User> UserManager
+@inject IEmployerProfileService EmployerProfileService
+@inject ICompanyRecruiterService CompanyRecruiterService
+@inject ICompanyService CompanyService
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string IsActive(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    bool isAdmin = User.IsInRole("Admin");
+    bool isEmployer = User.IsInRole("Employer");     
+    bool isEmployerApproved = false;  
+    string employerStatusNote = "Công ty đang chờ Admin xác minh";
+
+    if (User.IsInRole("Employer"))
+    {
+        isEmployer = true;
+        isEmployerApproved = false;
+        var currentUser = await UserManager.GetUserAsync(User);
+        if (currentUser != null)
+        {
+            var employerProfile = await EmployerProfileService.GetByUserIdAsync(currentUser.Id);
+            if (employerProfile != null)
+            {
+                var membership = await CompanyRecruiterService.GetCurrentMembershipAsync(employerProfile.Id);
+                if (membership != null)
+                {
+                    var company = membership.Company ?? await CompanyService.GetDetailAsync(membership.CompanyId);
+                    if (membership.JoinStatus == 1 && company != null && company.VerificationStatus == 1)
+                    {
+                        isEmployerApproved = true;
+                    }
+                    else if (membership.JoinStatus == 0)
+                    {
+                        employerStatusNote = "Đang chờ chủ công ty duyệt gia nhập";
+                    }
+                    else if (company != null && company.VerificationStatus == 0)
+                    {
+                        employerStatusNote = "Công ty đang chờ Admin xác minh";
+                    }
+                    else if (company != null && company.VerificationStatus == 2)
+                    {
+                        employerStatusNote = "Hồ sơ công ty bị từ chối";
+                    }
+                    else if (company != null && company.VerificationStatus == 3)
+                    {
+                        employerStatusNote = "Công ty đang bị đình chỉ";
+                    }
+                }
+            }
+        }
+    }
+
+    string roleSubtitle = isAdmin ? "Quản trị hệ thống" : (isEmployer ? "Nhà tuyển dụng" : "Bảng điều khiển");
+}
+
+<div class="sidebar-backdrop" data-sidebar-close></div>
+
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng quản trị">
+    <div class="sidebar-header">
+        <a class="brand-mark" asp-controller="Home" asp-action="Index">
+            <span class="brand-icon"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
+            <span class="brand-copy">
+                <span class="brand-title">Recruitment</span>
+                <span class="brand-subtitle">@roleSubtitle</span>
+            </span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        @if (isAdmin)
+        {
+            <a class="nav-link @IsActive("AdminDashboard")" asp-controller="AdminDashboard" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                <span class="nav-text">Tổng quan hệ thống</span>
+            </a>
+            <a class="nav-link @IsActive("AdminUsers")" asp-controller="AdminUsers" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+                <span class="nav-text">Quản lý người dùng</span>
+            </a>
+            <a class="nav-link @IsActive("AdminCompanies")" asp-controller="AdminCompanies" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+                <span class="nav-text">Duyệt công ty &amp; NTD</span>
+            </a>
+            <a class="nav-link @IsActive("AdminJobs")" asp-controller="AdminJobs" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span>
+                <span class="nav-text">Duyệt tin tuyển dụng</span>
+            </a>
+            <a class="nav-link @IsActive("AdminReference")" asp-controller="AdminReference" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-database-gear" aria-hidden="true"></i></span>
+                <span class="nav-text">Dữ liệu tham chiếu</span>
+            </a>
+            <a class="nav-link @IsActive("AdminAuditLogs")" asp-controller="AdminAuditLogs" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+                <span class="nav-text">Nhật ký hệ thống</span>
+            </a>
+        }
+        else if (isEmployer)
+        {
+            <a class="nav-link @IsActive("Company")" asp-controller="Company" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+                <span class="nav-text">
+                    Hồ sơ công ty
+                    @if (!isEmployerApproved)
+                    {
+                        <span class="badge bg-warning text-dark ms-1">Chờ duyệt</span>
+                    }
+                </span>
+            </a>
+
+            <a class="nav-link @IsActive("EmployerProfile")" asp-controller="EmployerProfile" asp-action="Index">
+                <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                <span class="nav-text">Hồ sơ cá nhân</span>
+            </a>
+
+            @if (isEmployerApproved)
+            {
+                <a class="nav-link @IsActive("EmployerDashboard")" asp-controller="EmployerDashboard" asp-action="Index">
+                    <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                    <span class="nav-text">Tổng quan tuyển dụng</span>
+                </a>
+                <a class="nav-link @IsActive("EmployerJobs")" asp-controller="EmployerJobs" asp-action="Index">
+                    <span class="nav-icon"><i class="bi bi-megaphone-fill" aria-hidden="true"></i></span>
+                    <span class="nav-text">Tin tuyển dụng</span>
+                </a>
+                <a class="nav-link @IsActive("EmployerApplications")" asp-controller="EmployerApplications" asp-action="Index">
+                    <span class="nav-icon"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+                    <span class="nav-text">Ứng viên &amp; Đơn nộp</span>
+                </a>
+                <a class="nav-link @IsActive("EmployerInterviews")" asp-controller="EmployerInterviews" asp-action="Index">
+                    <span class="nav-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+                    <span class="nav-text">Lịch phỏng vấn</span>
+                </a>
+                <a class="nav-link @IsActive("Messages")" asp-controller="Messages" asp-action="Index">
+                    <span class="nav-icon"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
+                    <span class="nav-text">Tin nhắn ứng tuyển</span>
+                </a>
+            }
+            else
+            {
+                <div class="alert alert-warning small mx-1 mt-2 mb-0 py-2 px-2">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <strong>Giới hạn quyền:</strong> @employerStatusNote. Các chức năng đăng tin sẽ mở sau khi được duyệt.
+                </div>
+            }
+        }
+
+        <hr class="my-2 opacity-25" />
+
+        <a class="nav-link" asp-controller="Home" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-house-door-fill" aria-hidden="true"></i></span>
+            <span class="nav-text">Về trang tuyển dụng</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text">@(User.Identity?.Name ?? "Nhà tuyển dụng (Preview)")</span>
+    </div>
+</aside>
+
+<div class="admin-main">
+    <nav class="navbar admin-navbar navbar-expand bg-white">
+        <div class="container-fluid px-3 px-lg-4">
+            <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true" aria-label="Thu gọn menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="navbar-actions ms-auto">
+                <a class="icon-button d-inline-grid place-items-center" asp-controller="Notifications" asp-action="Index" title="Thông báo">
+                    <i class="bi bi-bell"></i>
+                </a>
+
+                <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện Sáng/Tối">
+                    <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="profile-avatar"><i class="bi bi-person-fill"></i></span>
+                        <span class="d-none d-sm-inline">@(User.Identity?.Name ?? "Nhà tuyển dụng")</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li>
+                            <a class="dropdown-item" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-globe me-2 text-primary"></i>Trang công khai
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
