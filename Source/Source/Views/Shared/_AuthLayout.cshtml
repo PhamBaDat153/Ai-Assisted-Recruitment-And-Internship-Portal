@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | UEF Network</title>
+    <link rel="icon" href="~/themes/user/images/brand/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="~/themes/user/images/brand/apple-touch-icon.png" />
+    <link rel="stylesheet" href="~/themes/user/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/themes/user/vendors/bootstrap-icons/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/themes/user/css/roboto.css" />
+    <link rel="stylesheet" href="~/themes/user/css/user-theme.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="ut-auth">
+        <section class="ut-auth-side" aria-hidden="true">
+            <a class="ut-brand" asp-controller="LandingPage" asp-action="Index">
+                <img class="ut-brand-logo" src="~/themes/user/images/brand/uef-mark.png" alt="UEF" />
+                <span class="ut-brand-text">UEF Network<small>Việc làm &amp; Thực tập</small></span>
+            </a>
+            <div>
+                <div class="ut-auth-logo"><img src="~/themes/user/images/brand/uef-logo.png" alt="UEF" /></div>
+                <h2>Bắt đầu sự nghiệp với <span>kỳ thực tập phù hợp</span>.</h2>
+                <ul class="ut-auth-points">
+                    <li><i class="bi bi-stars"></i>AI đọc CV và gợi ý cách cải thiện</li>
+                    <li><i class="bi bi-bullseye"></i>Việc làm được xếp theo mức độ phù hợp với bạn</li>
+                    <li><i class="bi bi-calendar-check"></i>Theo dõi hồ sơ và lịch phỏng vấn ở một nơi</li>
+                </ul>
+            </div>
+            <small style="opacity:.8">&copy; @DateTime.Now.Year UEF Network</small>
+        </section>
+        <main class="ut-auth-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/themes/user/js/bootstrap.bundle.min.js"></script>
+    <script src="~/themes/user/js/user-theme.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

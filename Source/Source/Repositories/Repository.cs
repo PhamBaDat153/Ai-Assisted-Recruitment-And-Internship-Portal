@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Source.Data;
 using Source.Repositories.Interfaces;
 
@@ -78,6 +79,14 @@ namespace Source.Repositories
             // EF sinh các câu INSERT / UPDATE / DELETE và chạy trong cùng một transaction.
             int affectedRows = await _context.SaveChangesAsync();
             return affectedRows;
+        }
+
+        // Mở transaction. Mọi repository và UserManager trong cùng request dùng chung AppDbContext
+        // nên đều nằm trong transaction này.
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
+            return transaction;
         }
     }
 }

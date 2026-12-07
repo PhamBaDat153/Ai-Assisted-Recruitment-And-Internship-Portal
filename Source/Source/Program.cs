@@ -1,6 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authentication;   // ClaimActions.MapCustomJson
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Source.Authorization;
+using Source.Constants;
 using Source.Data;
 using Source.Models.Entities;
 using Source.Repositories;
@@ -46,8 +50,14 @@ builder.Services.AddIdentity<User, Role>(options =>
         options.Lockout.AllowedForNewUsers = true;
 
         // --- Chính sách mật khẩu (Identity kiểm tra khi tạo / đổi / đặt lại mật khẩu) ---
-        // Tối thiểu 8 ký tự.
+        // Chỉ kiểm tra độ dài: tối thiểu 8 ký tự.
         options.Password.RequiredLength = 8;
+        // Mặc định Identity còn bắt chữ hoa, chữ thường, số, ký tự đặc biệt -> tắt hết.
+        options.Password.RequireUppercase = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireDigit = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 1;   // không bắt số ký tự khác nhau (1 = mặc định, coi như tắt)
     })
     // Lưu user/role bằng EF Core qua AppDbContext (bảng Users, Roles, UserRoles, ...).
     .AddEntityFrameworkStores<AppDbContext>()
@@ -78,6 +88,68 @@ builder.Services.ConfigureApplicationCookie(options =>
     // Còn dùng thì tự gia hạn (khi đã qua nửa thời gian 8 giờ).
     options.SlidingExpiration = true;
 });
+
+// ===== Khóa tài khoản có hiệu lực gần như ngay lập tức =====
+// Cứ mỗi request, nếu cookie đã quá 1 phút kể từ lần kiểm tra trước, Identity so SecurityStamp
+// trong cookie với cột SecurityStamp trong DB. Khác nhau -> cookie bị hủy, phải đăng nhập lại.
+// Admin khóa tài khoản / đổi vai trò thì gọi userManager.UpdateSecurityStampAsync(user). (Mặc định 30 phút.)
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(1);   // ngắn hơn = khóa nhanh hơn, nhưng thêm truy vấn DB
+});
+
+// ===== Đăng nhập bằng Google (OAuth2 / OpenID Connect) =====
+// Đọc từ User Secrets. Dấu ":" trong khóa = cấp lồng nhau trong cấu hình.
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+// Chỉ bật Google khi máy này đã cấu hình secret.
+// Thành viên chưa có secret vẫn chạy app bình thường, chỉ không thấy nút Google ở trang đăng nhập.
+if (!string.IsNullOrEmpty(googleClientId) && !string.IsNullOrEmpty(googleClientSecret))
+{
+    // AddAuthentication() KHÔNG tham số: giữ nguyên scheme mặc định mà AddIdentity đã đặt
+    // (cookie Identity.Application), chỉ thêm một "nhà cung cấp ngoài" tên "Google".
+    builder.Services.AddAuthentication()
+        .AddGoogle(options =>
+        {
+            // Định danh ứng dụng của bạn với Google.
+            options.ClientId = googleClientId;
+            // Dùng ở phía server khi đổi "code" lấy access token; trình duyệt không bao giờ thấy.
+            options.ClientSecret = googleClientSecret;
+            // CallbackPath mặc định là "/signin-google" -> phải khai đúng trong Google Cloud Console.
+            // SignInScheme mặc định do AddIdentity đặt = IdentityConstants.ExternalScheme
+            // -> kết quả từ Google được ghi vào cookie tạm Identity.External, không phải cookie chính.
+            // Scope mặc định: openid, profile, email -> đủ để lấy email và họ tên.
+
+            // Google trả "email_verified" (true/false) nhưng mặc định ASP.NET không chuyển thành claim.
+            // Cần claim này để chỉ liên kết với tài khoản đăng ký thủ công khi Google ĐÃ xác minh email,
+            // nếu không ai đó có thể tạo tài khoản Google với email của bạn (chưa xác minh) để chiếm tài khoản.
+            options.ClaimActions.MapCustomJson("email_verified", json =>
+                json.TryGetProperty("email_verified", out var verified)
+                && verified.ValueKind == System.Text.Json.JsonValueKind.True ? "true" : "false");
+        });
+}
+
+// ===== Phân quyền: policy theo vai trò =====
+// Handler kiểm tra "NTD đã gia nhập công ty đã xác minh". Scoped vì dùng service -> repository -> AppDbContext.
+// Đăng ký Singleton sẽ lỗi "Cannot consume scoped service from singleton".
+builder.Services.AddScoped<IAuthorizationHandler, ApprovedEmployerHandler>();
+
+// Đặt tên policy một lần ở đây; controller chỉ ghi [Authorize(Policy = "...")].
+builder.Services.AddAuthorizationBuilder()
+    // Cookie phải có claim role = "Admin".
+    .AddPolicy("AdminOnly", p => p.RequireRole(AppRoles.Admin))
+    // Chỉ nhà tuyển dụng (kể cả NTD chưa được duyệt) -> dùng cho dashboard, hồ sơ công ty.
+    .AddPolicy("EmployerOnly", p => p.RequireRole(AppRoles.Employer))
+    // Chỉ sinh viên.
+    .AddPolicy("StudentOnly", p => p.RequireRole(AppRoles.Student))
+    // Employer VÀ qua được ApprovedEmployerHandler -> dùng cho đăng tin, xem ứng viên, phỏng vấn.
+    .AddPolicy("ApprovedEmployer", p => p
+        .RequireRole(AppRoles.Employer)
+        .AddRequirements(new ApprovedEmployerRequirement()));
+
+// ===== Gửi email nền: đọc bảng EmailOutbox và gửi qua SMTP (Services/EmailOutboxSender.cs) =====
+builder.Services.AddHostedService<EmailOutboxSender>();
 
 // ===== Dependency Injection: Repository & Service (phải đăng ký TRƯỚC builder.Build()) =====
 
@@ -149,8 +221,29 @@ builder.Services.AddScoped<IUserConsentService, UserConsentService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IExportLogService, ExportLogService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>(); // dky dich vu luu file
+// Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IAccountService, AccountService>();
 
 var app = builder.Build();   // sau dòng này không được đăng ký thêm service
+
+// ===== Seed dữ liệu xác thực: 3 vai trò + Admin đầu tiên (Data/IdentitySeeder.cs) =====
+// Tạo một scope tạm: UserManager/RoleManager/AppDbContext là Scoped,
+// không lấy trực tiếp từ app.Services (root) được.
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        // Chạy seeder một lần lúc khởi động; await để chắc chắn xong trước khi nhận request.
+        await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    }
+    catch (Exception ex)
+    {
+        // Không kết nối được DB (SQL Server chưa bật...) -> ghi log rồi vẫn cho app chạy,
+        // để thấy lỗi rõ ràng thay vì app tắt ngay khi khởi động.
+        app.Logger.LogError(ex, "Không seed được dữ liệu xác thực (vai trò / Admin đầu tiên)");
+    }
+}   // hết khối using -> scope (và DbContext bên trong) được giải phóng
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

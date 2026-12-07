@@ -21,5 +21,9 @@ namespace Source.Services.Interfaces
 
         // Xóa mềm hồ sơ (giữ lại dữ liệu cho lịch sử tin tuyển dụng, phỏng vấn).
         Task DeleteAsync(Guid id);
+
+        // Tài khoản có được dùng chức năng tuyển dụng không (policy "ApprovedEmployer"):
+        // có hồ sơ nhà tuyển dụng, đang là thành viên được duyệt của một công ty, và công ty đã được Admin xác minh.
+        Task<bool> IsApprovedEmployerAsync(Guid userId);
     }
 }

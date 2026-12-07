@@ -1,0 +1,8 @@
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info py-2 mb-0" role="status">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger py-2 mb-0" role="alert">@error</div>
+}

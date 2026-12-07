@@ -1,0 +1,77 @@
+@model Source.Models.ViewModels.RegisterViewModel
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Source.Models.Entities.User> SignInManager
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Đăng ký";
+    var externalSchemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
+}
+
+<form class="ut-auth-card ut-stack" asp-action="Register" method="post">
+    <div class="ut-auth-mobile-logo"><img src="~/themes/user/images/brand/uef-logo.png" alt="UEF" /></div>
+    <div><h1>Tạo tài khoản</h1><p class="ut-muted mb-0">Chỉ mất chưa đến một phút.</p></div>
+    <partial name="_AuthMessage" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-0"></div>
+
+    <fieldset class="ut-role">
+        <legend class="visually-hidden">Tôi là</legend>
+        <div>
+            <input type="radio" asp-for="AccountType" value="Student" id="roleStudent" />
+            <label for="roleStudent"><i class="bi bi-mortarboard"></i>Sinh viên<small>Tìm việc làm &amp; thực tập</small></label>
+        </div>
+        <div>
+            <input type="radio" asp-for="AccountType" value="Employer" id="roleEmployer" />
+            <label for="roleEmployer"><i class="bi bi-building"></i>Doanh nghiệp<small>Đăng tin &amp; tuyển dụng</small></label>
+        </div>
+    </fieldset>
+    <span asp-validation-for="AccountType" class="text-danger ut-small"></span>
+
+    <div class="ut-field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" class="ut-input ut-input-bordered form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="text-danger ut-small"></span>
+    </div>
+    <div class="ut-field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="ut-input ut-input-bordered form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger ut-small"></span>
+    </div>
+    <div class="ut-field">
+        <label asp-for="Password">Mật khẩu</label>
+        <div class="ut-pass">
+            <input asp-for="Password" class="ut-input ut-input-bordered form-control" autocomplete="new-password" />
+            <button type="button" data-toggle-password aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+        </div>
+        <span class="ut-small ut-muted">Ít nhất 8 ký tự.</span>
+        <span asp-validation-for="Password" class="text-danger ut-small"></span>
+    </div>
+    <div class="ut-field">
+        <label asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
+        <input asp-for="ConfirmPassword" class="ut-input ut-input-bordered form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger ut-small"></span>
+    </div>
+    <div class="form-check">
+        <input asp-for="AcceptTerms" class="form-check-input" />
+        <label asp-for="AcceptTerms" class="form-check-label">Tôi đồng ý với điều khoản và chính sách bảo mật</label>
+        <span asp-validation-for="AcceptTerms" class="text-danger ut-small d-block"></span>
+    </div>
+
+    <button class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" type="submit">Tạo tài khoản</button>
+
+    @if (externalSchemes.Any())
+    {
+        <div class="ut-divider">hoặc</div>
+        @foreach (var scheme in externalSchemes)
+        {
+            @* Nút nằm trong form đăng ký nhưng gửi sang ExternalLogin (formaction), mang theo ô "Tôi là"
+               và antiforgery token; formnovalidate: không bắt nhập email / mật khẩu khi chọn Google. *@
+            <button type="submit" formaction="@Url.Action("ExternalLogin", "Account", new { provider = scheme.Name })" formnovalidate
+                    class="ut-btn ut-btn-outline ut-btn-lg ut-btn-block">
+                <i class="bi bi-google"></i>Đăng ký bằng @scheme.DisplayName
+            </button>
+        }
+        <p class="text-center ut-small ut-muted mb-0">Đã đăng ký bằng email trước đó? Đăng nhập bằng Gmail cùng địa chỉ sẽ tự liên kết vào tài khoản cũ.</p>
+    }
+
+    <p class="text-center ut-small mb-0">Đã có tài khoản? <a asp-action="Login" class="fw-bold">Đăng nhập</a></p>
+</form>

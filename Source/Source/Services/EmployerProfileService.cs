@@ -1,3 +1,4 @@
+using Source.Constants;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
@@ -10,10 +11,17 @@ namespace Source.Services
     public class EmployerProfileService : IEmployerProfileService
     {
         private readonly IEmployerProfileRepository _employerProfileRepository;
+        private readonly ICompanyRecruiterRepository _recruiterRepository;
+        private readonly ICompanyRepository _companyRepository;
 
-        public EmployerProfileService(IEmployerProfileRepository employerProfileRepository)
+        public EmployerProfileService(
+            IEmployerProfileRepository employerProfileRepository,
+            ICompanyRecruiterRepository recruiterRepository,
+            ICompanyRepository companyRepository)
         {
             _employerProfileRepository = employerProfileRepository;
+            _recruiterRepository = recruiterRepository;
+            _companyRepository = companyRepository;
         }
 
         // Lấy hồ sơ theo tài khoản.
@@ -88,6 +96,34 @@ namespace Source.Services
             // Xóa mềm = chỉ ghi thời điểm xóa, không xóa dòng khỏi DB.
             profile.DeletedAt = DateTime.UtcNow;
             await _employerProfileRepository.SaveChangesAsync();
+        }
+
+        // Kiểm tra quyền tuyển dụng.
+        public async Task<bool> IsApprovedEmployerAsync(Guid userId)
+        {
+            // Phải có hồ sơ nhà tuyển dụng.
+            EmployerProfile? profile = await _employerProfileRepository.GetByUserIdAsync(userId);
+            if (profile == null)
+            {
+                return false;
+            }
+
+            // Phải là thành viên ĐANG HOẠT ĐỘNG (đã được chủ công ty duyệt), không phải đang chờ duyệt.
+            CompanyRecruiter? membership = await _recruiterRepository.GetCurrentByEmployerAsync(profile.Id);
+            if (membership == null || membership.JoinStatus != RecruiterJoinStatuses.Active)
+            {
+                return false;
+            }
+
+            // Công ty phải được Admin xác minh. Repository đã nạp sẵn Company; phòng khi thiếu thì tải riêng.
+            Company? company = membership.Company;
+            if (company == null)
+            {
+                company = await _companyRepository.GetByIdAsync(membership.CompanyId);
+            }
+            return company != null
+                && company.DeletedAt == null
+                && company.VerificationStatus == CompanyVerificationStatuses.Approved;
         }
     }
 }

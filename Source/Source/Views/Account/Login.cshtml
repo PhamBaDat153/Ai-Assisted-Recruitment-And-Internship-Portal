@@ -1,0 +1,62 @@
+@model Source.Models.ViewModels.LoginViewModel
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Source.Models.Entities.User> SignInManager
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Đăng nhập";
+    var externalSchemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
+}
+
+<div class="ut-auth-card ut-stack">
+    <div class="ut-auth-mobile-logo"><img src="~/themes/user/images/brand/uef-logo.png" alt="UEF" /></div>
+    <div><h1>Chào mừng trở lại</h1><p class="ut-muted mb-0">Đăng nhập để tìm việc làm, thực tập và theo dõi hồ sơ ứng tuyển.</p></div>
+
+    <partial name="_AuthMessage" />
+
+    <form class="ut-stack" asp-action="Login" method="post">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-0"></div>
+
+        <div class="ut-field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" class="ut-input ut-input-bordered form-control" placeholder="you@student.uef.edu.vn" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger ut-small"></span>
+        </div>
+
+        <div class="ut-field">
+            <div class="d-flex justify-content-between">
+                <label asp-for="Password"></label>
+                <a class="ut-small" asp-action="ForgotPassword">Quên mật khẩu?</a>
+            </div>
+            <div class="ut-pass">
+                <input asp-for="Password" class="ut-input ut-input-bordered form-control" autocomplete="current-password" />
+                <button type="button" data-toggle-password aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+            </div>
+            <span asp-validation-for="Password" class="text-danger ut-small"></span>
+        </div>
+
+        <div class="form-check">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <button class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" type="submit">Đăng nhập</button>
+    </form>
+
+    @if (externalSchemes.Any())
+    {
+        <div class="ut-divider">hoặc</div>
+        <form asp-action="ExternalLogin" method="post">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            @foreach (var scheme in externalSchemes)
+            {
+                <button type="submit" name="provider" value="@scheme.Name" class="ut-btn ut-btn-outline ut-btn-lg ut-btn-block">
+                    <i class="bi bi-google"></i>Đăng nhập bằng @scheme.DisplayName
+                </button>
+            }
+        </form>
+        <p class="text-center ut-small ut-muted mb-0">Chưa có tài khoản sẽ được tạo mới; đã đăng ký bằng cùng email thì tự liên kết.</p>
+    }
+
+    <p class="text-center ut-small mb-0">Chưa có tài khoản? <a asp-action="Register" class="fw-bold">Đăng ký ngay</a></p>
+</div>

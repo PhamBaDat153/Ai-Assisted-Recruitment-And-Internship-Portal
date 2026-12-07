@@ -1,0 +1,366 @@
+wwwroot\css\dashboard.css
+wwwroot\css\landing.css
+wwwroot\css\site.css
+wwwroot\css\user-portal.css
+wwwroot\favicon.ico
+wwwroot\js\dashboard.js
+wwwroot\js\site.js
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+wwwroot\lib\bootstrap\LICENSE
+wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
+wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
+wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+wwwroot\lib\jquery-validation\dist\additional-methods.js
+wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+wwwroot\lib\jquery-validation\dist\jquery.validate.js
+wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+wwwroot\lib\jquery-validation\LICENSE.md
+wwwroot\lib\jquery\dist\jquery.js
+wwwroot\lib\jquery\dist\jquery.min.js
+wwwroot\lib\jquery\dist\jquery.min.map
+wwwroot\lib\jquery\dist\jquery.slim.js
+wwwroot\lib\jquery\dist\jquery.slim.min.js
+wwwroot\lib\jquery\dist\jquery.slim.min.map
+wwwroot\lib\jquery\LICENSE.txt
+wwwroot\themes\admin\css\bootstrap.min.css
+wwwroot\themes\admin\css\roboto.css
+wwwroot\themes\admin\css\style.css
+wwwroot\themes\admin\fonts\roboto\LICENSE.txt
+wwwroot\themes\admin\fonts\roboto\roboto-latin-ext-wght-italic.woff2
+wwwroot\themes\admin\fonts\roboto\roboto-latin-ext-wght-normal.woff2
+wwwroot\themes\admin\fonts\roboto\roboto-latin-wght-italic.woff2
+wwwroot\themes\admin\fonts\roboto\roboto-latin-wght-normal.woff2
+wwwroot\themes\admin\fonts\roboto\roboto-vietnamese-wght-italic.woff2
+wwwroot\themes\admin\fonts\roboto\roboto-vietnamese-wght-normal.woff2
+wwwroot\themes\admin\images\avatar\avatar-1.jpg
+wwwroot\themes\admin\images\avatar\avatar-10.jpg
+wwwroot\themes\admin\images\avatar\avatar-11.jpg
+wwwroot\themes\admin\images\avatar\avatar-12.jpg
+wwwroot\themes\admin\images\avatar\avatar-13.jpg
+wwwroot\themes\admin\images\avatar\avatar-14.jpg
+wwwroot\themes\admin\images\avatar\avatar-15.jpg
+wwwroot\themes\admin\images\avatar\avatar-16.jpg
+wwwroot\themes\admin\images\avatar\avatar-17.jpg
+wwwroot\themes\admin\images\avatar\avatar-18.jpg
+wwwroot\themes\admin\images\avatar\avatar-19.jpg
+wwwroot\themes\admin\images\avatar\avatar-2.jpg
+wwwroot\themes\admin\images\avatar\avatar-20.jpg
+wwwroot\themes\admin\images\avatar\avatar-21.jpg
+wwwroot\themes\admin\images\avatar\avatar-3.jpg
+wwwroot\themes\admin\images\avatar\avatar-4.jpg
+wwwroot\themes\admin\images\avatar\avatar-5.jpg
+wwwroot\themes\admin\images\avatar\avatar-6.jpg
+wwwroot\themes\admin\images\avatar\avatar-7.jpg
+wwwroot\themes\admin\images\avatar\avatar-8.jpg
+wwwroot\themes\admin\images\avatar\avatar-9.jpg
+wwwroot\themes\admin\images\avatar\avatar-fallback.jpg
+wwwroot\themes\admin\images\avatar\avatar.jpg
+wwwroot\themes\admin\images\brand\apple-touch-icon.png
+wwwroot\themes\admin\images\brand\favicon.ico
+wwwroot\themes\admin\images\brand\icon-192.png
+wwwroot\themes\admin\images\brand\logo\dasher-logo.svg
+wwwroot\themes\admin\images\brand\logo\logo-icon.svg
+wwwroot\themes\admin\images\brand\uef-logo.png
+wwwroot\themes\admin\images\brand\uef-mark.png
+wwwroot\themes\admin\images\favicon\android-icon-144x144.png
+wwwroot\themes\admin\images\favicon\android-icon-192x192.png
+wwwroot\themes\admin\images\favicon\android-icon-36x36.png
+wwwroot\themes\admin\images\favicon\android-icon-48x48.png
+wwwroot\themes\admin\images\favicon\android-icon-72x72.png
+wwwroot\themes\admin\images\favicon\android-icon-96x96.png
+wwwroot\themes\admin\images\favicon\apple-icon-114x114.png
+wwwroot\themes\admin\images\favicon\apple-icon-120x120.png
+wwwroot\themes\admin\images\favicon\apple-icon-144x144.png
+wwwroot\themes\admin\images\favicon\apple-icon-152x152.png
+wwwroot\themes\admin\images\favicon\apple-icon-180x180.png
+wwwroot\themes\admin\images\favicon\apple-icon-57x57.png
+wwwroot\themes\admin\images\favicon\apple-icon-60x60.png
+wwwroot\themes\admin\images\favicon\apple-icon-72x72.png
+wwwroot\themes\admin\images\favicon\apple-icon-76x76.png
+wwwroot\themes\admin\images\favicon\apple-icon-precomposed.png
+wwwroot\themes\admin\images\favicon\apple-icon.png
+wwwroot\themes\admin\images\favicon\browserconfig.xml
+wwwroot\themes\admin\images\favicon\favicon-16x16.png
+wwwroot\themes\admin\images\favicon\favicon-32x32.png
+wwwroot\themes\admin\images\favicon\favicon-96x96.png
+wwwroot\themes\admin\images\favicon\favicon.ico
+wwwroot\themes\admin\images\favicon\manifest.json
+wwwroot\themes\admin\images\favicon\ms-icon-144x144.png
+wwwroot\themes\admin\images\favicon\ms-icon-150x150.png
+wwwroot\themes\admin\images\favicon\ms-icon-310x310.png
+wwwroot\themes\admin\images\favicon\ms-icon-70x70.png
+wwwroot\themes\admin\images\png\dasher-ai.png
+wwwroot\themes\admin\images\png\dasher-ui-bootstrap-5.jpg
+wwwroot\themes\admin\images\svg\404.svg
+wwwroot\themes\admin\images\svg\maintenance.svg
+wwwroot\themes\admin\js\bootstrap.bundle.min.js
+wwwroot\themes\admin\js\main.js
+wwwroot\themes\admin\vendors\bootstrap-icons\bootstrap-icons.css
+wwwroot\themes\admin\vendors\bootstrap-icons\fonts\bootstrap-icons.woff
+wwwroot\themes\admin\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
+wwwroot\themes\employer\css\bootstrap.min.css
+wwwroot\themes\employer\css\roboto.css
+wwwroot\themes\employer\css\style.css
+wwwroot\themes\employer\fonts\roboto\LICENSE.txt
+wwwroot\themes\employer\fonts\roboto\roboto-latin-ext-wght-italic.woff2
+wwwroot\themes\employer\fonts\roboto\roboto-latin-ext-wght-normal.woff2
+wwwroot\themes\employer\fonts\roboto\roboto-latin-wght-italic.woff2
+wwwroot\themes\employer\fonts\roboto\roboto-latin-wght-normal.woff2
+wwwroot\themes\employer\fonts\roboto\roboto-vietnamese-wght-italic.woff2
+wwwroot\themes\employer\fonts\roboto\roboto-vietnamese-wght-normal.woff2
+wwwroot\themes\employer\images\avatar\avatar-1.jpg
+wwwroot\themes\employer\images\avatar\avatar-10.jpg
+wwwroot\themes\employer\images\avatar\avatar-11.jpg
+wwwroot\themes\employer\images\avatar\avatar-12.jpg
+wwwroot\themes\employer\images\avatar\avatar-13.jpg
+wwwroot\themes\employer\images\avatar\avatar-14.jpg
+wwwroot\themes\employer\images\avatar\avatar-15.jpg
+wwwroot\themes\employer\images\avatar\avatar-16.jpg
+wwwroot\themes\employer\images\avatar\avatar-17.jpg
+wwwroot\themes\employer\images\avatar\avatar-18.jpg
+wwwroot\themes\employer\images\avatar\avatar-19.jpg
+wwwroot\themes\employer\images\avatar\avatar-2.jpg
+wwwroot\themes\employer\images\avatar\avatar-20.jpg
+wwwroot\themes\employer\images\avatar\avatar-21.jpg
+wwwroot\themes\employer\images\avatar\avatar-3.jpg
+wwwroot\themes\employer\images\avatar\avatar-4.jpg
+wwwroot\themes\employer\images\avatar\avatar-5.jpg
+wwwroot\themes\employer\images\avatar\avatar-6.jpg
+wwwroot\themes\employer\images\avatar\avatar-7.jpg
+wwwroot\themes\employer\images\avatar\avatar-8.jpg
+wwwroot\themes\employer\images\avatar\avatar-9.jpg
+wwwroot\themes\employer\images\avatar\avatar-fallback.jpg
+wwwroot\themes\employer\images\avatar\avatar.jpg
+wwwroot\themes\employer\images\brand\apple-touch-icon.png
+wwwroot\themes\employer\images\brand\favicon.ico
+wwwroot\themes\employer\images\brand\icon-192.png
+wwwroot\themes\employer\images\brand\logo\dasher-logo.svg
+wwwroot\themes\employer\images\brand\logo\logo-icon.svg
+wwwroot\themes\employer\images\brand\uef-logo.png
+wwwroot\themes\employer\images\brand\uef-mark.png
+wwwroot\themes\employer\images\favicon\android-icon-144x144.png
+wwwroot\themes\employer\images\favicon\android-icon-192x192.png
+wwwroot\themes\employer\images\favicon\android-icon-36x36.png
+wwwroot\themes\employer\images\favicon\android-icon-48x48.png
+wwwroot\themes\employer\images\favicon\android-icon-72x72.png
+wwwroot\themes\employer\images\favicon\android-icon-96x96.png
+wwwroot\themes\employer\images\favicon\apple-icon-114x114.png
+wwwroot\themes\employer\images\favicon\apple-icon-120x120.png
+wwwroot\themes\employer\images\favicon\apple-icon-144x144.png
+wwwroot\themes\employer\images\favicon\apple-icon-152x152.png
+wwwroot\themes\employer\images\favicon\apple-icon-180x180.png
+wwwroot\themes\employer\images\favicon\apple-icon-57x57.png
+wwwroot\themes\employer\images\favicon\apple-icon-60x60.png
+wwwroot\themes\employer\images\favicon\apple-icon-72x72.png
+wwwroot\themes\employer\images\favicon\apple-icon-76x76.png
+wwwroot\themes\employer\images\favicon\apple-icon-precomposed.png
+wwwroot\themes\employer\images\favicon\apple-icon.png
+wwwroot\themes\employer\images\favicon\browserconfig.xml
+wwwroot\themes\employer\images\favicon\favicon-16x16.png
+wwwroot\themes\employer\images\favicon\favicon-32x32.png
+wwwroot\themes\employer\images\favicon\favicon-96x96.png
+wwwroot\themes\employer\images\favicon\favicon.ico
+wwwroot\themes\employer\images\favicon\manifest.json
+wwwroot\themes\employer\images\favicon\ms-icon-144x144.png
+wwwroot\themes\employer\images\favicon\ms-icon-150x150.png
+wwwroot\themes\employer\images\favicon\ms-icon-310x310.png
+wwwroot\themes\employer\images\favicon\ms-icon-70x70.png
+wwwroot\themes\employer\images\png\dasher-ai.png
+wwwroot\themes\employer\images\png\dasher-ui-bootstrap-5.jpg
+wwwroot\themes\employer\images\svg\404.svg
+wwwroot\themes\employer\images\svg\maintenance.svg
+wwwroot\themes\employer\js\bootstrap.bundle.min.js
+wwwroot\themes\employer\js\main.js
+wwwroot\themes\employer\vendors\bootstrap-icons\bootstrap-icons.css
+wwwroot\themes\employer\vendors\bootstrap-icons\fonts\bootstrap-icons.woff
+wwwroot\themes\employer\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
+wwwroot\themes\user\css\bootstrap.min.css
+wwwroot\themes\user\css\roboto.css
+wwwroot\themes\user\css\user-theme.css
+wwwroot\themes\user\fonts\roboto\LICENSE.txt
+wwwroot\themes\user\fonts\roboto\roboto-latin-ext-wght-italic.woff2
+wwwroot\themes\user\fonts\roboto\roboto-latin-ext-wght-normal.woff2
+wwwroot\themes\user\fonts\roboto\roboto-latin-wght-italic.woff2
+wwwroot\themes\user\fonts\roboto\roboto-latin-wght-normal.woff2
+wwwroot\themes\user\fonts\roboto\roboto-vietnamese-wght-italic.woff2
+wwwroot\themes\user\fonts\roboto\roboto-vietnamese-wght-normal.woff2
+wwwroot\themes\user\images\avatar\avatar-1.jpg
+wwwroot\themes\user\images\avatar\avatar-10.jpg
+wwwroot\themes\user\images\avatar\avatar-11.jpg
+wwwroot\themes\user\images\avatar\avatar-12.jpg
+wwwroot\themes\user\images\avatar\avatar-13.jpg
+wwwroot\themes\user\images\avatar\avatar-14.jpg
+wwwroot\themes\user\images\avatar\avatar-15.jpg
+wwwroot\themes\user\images\avatar\avatar-16.jpg
+wwwroot\themes\user\images\avatar\avatar-17.jpg
+wwwroot\themes\user\images\avatar\avatar-18.jpg
+wwwroot\themes\user\images\avatar\avatar-19.jpg
+wwwroot\themes\user\images\avatar\avatar-2.jpg
+wwwroot\themes\user\images\avatar\avatar-20.jpg
+wwwroot\themes\user\images\avatar\avatar-21.jpg
+wwwroot\themes\user\images\avatar\avatar-3.jpg
+wwwroot\themes\user\images\avatar\avatar-4.jpg
+wwwroot\themes\user\images\avatar\avatar-5.jpg
+wwwroot\themes\user\images\avatar\avatar-6.jpg
+wwwroot\themes\user\images\avatar\avatar-7.jpg
+wwwroot\themes\user\images\avatar\avatar-8.jpg
+wwwroot\themes\user\images\avatar\avatar-9.jpg
+wwwroot\themes\user\images\avatar\avatar-fallback.jpg
+wwwroot\themes\user\images\avatar\avatar.jpg
+wwwroot\themes\user\images\brand\apple-touch-icon.png
+wwwroot\themes\user\images\brand\favicon.ico
+wwwroot\themes\user\images\brand\icon-192.png
+wwwroot\themes\user\images\brand\uef-logo.png
+wwwroot\themes\user\images\brand\uef-mark.png
+wwwroot\themes\user\js\bootstrap.bundle.min.js
+wwwroot\themes\user\js\user-theme.js
+wwwroot\themes\user\vendors\bootstrap-icons\bootstrap-icons.css
+wwwroot\themes\user\vendors\bootstrap-icons\fonts\bootstrap-icons.woff
+wwwroot\themes\user\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\site.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\site.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation\dist\additional-methods.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation\dist\jquery.validate.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery-validation\LICENSE.md
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.min.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.slim.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.slim.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.slim.min.map
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\vendors\bootstrap-icons\bootstrap-icons.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\bootstrap.bundle.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\images\brand\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\user-theme.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\fonts\roboto\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\roboto.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\vendors\bootstrap-icons\bootstrap-icons.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\js\main.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\js\bootstrap.bundle.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\svg\maintenance.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\svg\404.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\favicon\manifest.json
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\favicon\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\favicon\browserconfig.xml
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\brand\logo\logo-icon.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\brand\logo\dasher-logo.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\brand\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\fonts\roboto\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\style.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\roboto.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\vendors\bootstrap-icons\bootstrap-icons.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\js\main.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\js\bootstrap.bundle.min.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\svg\maintenance.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\svg\404.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\favicon\manifest.json
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\favicon\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\favicon\browserconfig.xml
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\brand\logo\logo-icon.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\brand\logo\dasher-logo.svg
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\brand\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\fonts\roboto\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\style.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\roboto.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\dashboard.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\user-portal.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\landing.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\dashboard.css

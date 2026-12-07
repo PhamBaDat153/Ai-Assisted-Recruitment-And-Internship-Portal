@@ -1,4 +1,6 @@
-﻿namespace Source.Repositories.Interfaces
+using Microsoft.EntityFrameworkCore.Storage;
+
+namespace Source.Repositories.Interfaces
 {
     /// <summary>
     /// Interface chung cho mọi repository.
@@ -28,5 +30,10 @@
 
         // Ghi tất cả thay đổi đã đánh dấu xuống DB. Trả về số dòng bị ảnh hưởng.
         Task<int> SaveChangesAsync();
+
+        // Mở transaction trên DbContext dùng chung của request.
+        // Dùng khi một nghiệp vụ gọi SaveChangesAsync nhiều lần (nhiều service, UserManager...)
+        // mà vẫn cần "tất cả hoặc không gì cả". Phải CommitAsync; dispose mà chưa Commit thì tự Rollback.
+        Task<IDbContextTransaction> BeginTransactionAsync();
     }
 }

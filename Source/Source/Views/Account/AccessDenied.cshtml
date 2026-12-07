@@ -1,0 +1,21 @@
+@model string?
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="ut-auth-card ut-stack text-center">
+    <div><i class="bi bi-shield-lock text-danger" style="font-size:2.5rem" aria-hidden="true"></i></div>
+    <div>
+        <h1>Không có quyền truy cập</h1>
+        <p class="ut-muted mb-0">Bạn không có quyền truy cập trang này. Nếu cần quyền, hãy đăng nhập bằng tài khoản khác.</p>
+    </div>
+    <partial name="_AuthMessage" />
+    <a class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" asp-controller="LandingPage" asp-action="Index">Về trang chủ</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-action="Logout" method="post" class="m-0">
+            <button type="submit" class="ut-btn ut-btn-outline ut-btn-lg ut-btn-block">Đăng xuất</button>
+        </form>
+    }
+</div>

@@ -6,6 +6,16 @@ namespace Source.Constants
     // Dùng hằng số có tên thay cho "số ma thuật" (0, 1, 2, ...) để code dễ đọc.
     // =====================================================================
 
+    // Roles.Name: tên vai trò, phải khớp CHÍNH XÁC cột Name trong bảng Roles (SeedData.sql).
+    // Dùng hằng số thay cho chuỗi gõ tay: gõ sai AppRoles.Admim thì compiler báo lỗi ngay,
+    // còn chuỗi "Admim" thì chỉ phát hiện khi chạy (và [Authorize] chặn nhầm mọi người).
+    public static class AppRoles
+    {
+        public const string Admin = "Admin";        // quản trị hệ thống
+        public const string Employer = "Employer";  // nhà tuyển dụng
+        public const string Student = "Student";    // sinh viên
+    }
+
     // Users.AccountStatus: trạng thái tài khoản.
     public static class AccountStatuses
     {

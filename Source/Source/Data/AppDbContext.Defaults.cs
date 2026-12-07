@@ -26,6 +26,11 @@ namespace Source.Data
             // Sinh viên có thể chọn không tìm việc / không cho AI xử lý ngay từ đầu.
             modelBuilder.Entity<StudentProfile>().Property(nameof(StudentProfile.IsOpenToWork)).ValueGeneratedNever();
             modelBuilder.Entity<StudentProfile>().Property(nameof(StudentProfile.AllowAIProcessing)).ValueGeneratedNever();
+
+            // Tài khoản tạo từ Google bắt đầu ở PendingRoleSelection (0). Không có dòng này EF bỏ qua giá trị 0
+            // (giá trị mặc định của byte) và DB tự điền DEFAULT 1 = Active -> người dùng không phải chọn vai trò.
+            // Hệ quả: mọi chỗ tạo User PHẢI tự gán AccountStatus (AccountController, IdentitySeeder đều đã gán).
+            modelBuilder.Entity<User>().Property(nameof(User.AccountStatus)).ValueGeneratedNever();
         }
     }
 }

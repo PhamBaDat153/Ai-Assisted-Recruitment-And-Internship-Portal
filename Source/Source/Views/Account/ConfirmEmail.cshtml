@@ -1,0 +1,25 @@
+@model bool
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Xác nhận email";
+}
+
+<div class="ut-auth-card ut-stack text-center">
+    @if (Model)
+    {
+        <div><i class="bi bi-check-circle" style="font-size:2.5rem;color:var(--ut-blue)" aria-hidden="true"></i></div>
+        <div>
+            <h1>Xác nhận email thành công</h1>
+            <p class="ut-muted mb-0">Tài khoản của bạn đã được kích hoạt. Hãy đăng nhập để bắt đầu.</p>
+        </div>
+    }
+    else
+    {
+        <div><i class="bi bi-x-circle text-danger" style="font-size:2.5rem" aria-hidden="true"></i></div>
+        <div>
+            <h1>Liên kết không hợp lệ</h1>
+            <p class="ut-muted mb-0">Liên kết không hợp lệ hoặc đã hết hạn. Hãy đăng ký lại hoặc liên hệ quản trị viên.</p>
+        </div>
+    }
+    <a class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" asp-action="Login">Đăng nhập</a>
+</div>

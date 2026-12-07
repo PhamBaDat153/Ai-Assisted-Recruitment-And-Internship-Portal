@@ -1,0 +1,16 @@
+@model string
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Kiểm tra email";
+}
+
+<div class="ut-auth-card ut-stack text-center">
+    <div><i class="bi bi-envelope-check" style="font-size:2.5rem;color:var(--ut-blue)" aria-hidden="true"></i></div>
+    <div>
+        <h1>Kiểm tra hộp thư</h1>
+        <p class="ut-muted mb-0">Đã gửi email xác nhận tới <strong>@Model</strong>. Mở email và bấm vào liên kết để kích hoạt tài khoản.</p>
+    </div>
+    <partial name="_AuthMessage" />
+    <p class="ut-small ut-muted mb-0">Không thấy email? Hãy xem thư mục Spam hoặc Quảng cáo.</p>
+    <a class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" asp-action="Login">Về trang đăng nhập</a>
+</div>

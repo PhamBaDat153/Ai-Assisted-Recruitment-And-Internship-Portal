@@ -1,0 +1,37 @@
+@model Source.Models.ViewModels.ChooseRoleViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Chọn vai trò";
+}
+
+<form class="ut-auth-card ut-stack" asp-action="ChooseRole" method="post">
+    <div><h1>Bạn là ai?</h1><p class="ut-muted mb-0">Chọn một lần để hoàn tất tài khoản.</p></div>
+    <partial name="_AuthMessage" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-0"></div>
+
+    <fieldset class="ut-role">
+        <legend class="visually-hidden">Tôi là</legend>
+        <div>
+            <input type="radio" asp-for="AccountType" value="Student" id="roleStudent" />
+            <label for="roleStudent"><i class="bi bi-mortarboard"></i>Sinh viên<small>Tìm việc làm &amp; thực tập</small></label>
+        </div>
+        <div>
+            <input type="radio" asp-for="AccountType" value="Employer" id="roleEmployer" />
+            <label for="roleEmployer"><i class="bi bi-building"></i>Doanh nghiệp<small>Đăng tin &amp; tuyển dụng</small></label>
+        </div>
+    </fieldset>
+    <span asp-validation-for="AccountType" class="text-danger ut-small"></span>
+
+    <div class="ut-field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" class="ut-input ut-input-bordered form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="text-danger ut-small"></span>
+    </div>
+    <div class="form-check">
+        <input asp-for="AcceptTerms" class="form-check-input" />
+        <label asp-for="AcceptTerms" class="form-check-label">Tôi đồng ý với điều khoản và chính sách bảo mật</label>
+        <span asp-validation-for="AcceptTerms" class="text-danger ut-small d-block"></span>
+    </div>
+
+    <button class="ut-btn ut-btn-primary ut-btn-lg ut-btn-block" type="submit">Hoàn tất</button>
+</form>
