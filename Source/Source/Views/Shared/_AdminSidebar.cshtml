@@ -1,0 +1,63 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool IsCurrent(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+    string LinkClass(string controller) => IsCurrent(controller) ? "nav-link active" : "nav-link";
+    string? Current(string controller) => IsCurrent(controller) ? "page" : null;
+
+    var displayName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Quản trị viên";
+}
+
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng quản trị">
+    <div class="sidebar-header">
+        <a class="brand-mark" asp-controller="AdminDashboard" asp-action="Index" aria-label="UEF Network – Trang quản trị">
+            <img class="brand-logo" src="~/themes/admin/images/brand/uef-mark.png" alt="" />
+            <span class="brand-copy">
+                <span class="brand-title">UEF Network</span>
+                <span class="brand-subtitle">Trang quản trị</span>
+            </span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a class="@LinkClass("AdminDashboard")" aria-current="@Current("AdminDashboard")" asp-controller="AdminDashboard" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+            <span class="nav-text">Tổng quan hệ thống</span>
+        </a>
+        <a class="@LinkClass("AdminUsers")" aria-current="@Current("AdminUsers")" asp-controller="AdminUsers" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="nav-text">Quản lý người dùng</span>
+        </a>
+        <a class="@LinkClass("AdminCompanies")" aria-current="@Current("AdminCompanies")" asp-controller="AdminCompanies" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+            <span class="nav-text">Duyệt công ty &amp; NTD</span>
+        </a>
+        <a class="@LinkClass("AdminJobs")" aria-current="@Current("AdminJobs")" asp-controller="AdminJobs" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span>
+            <span class="nav-text">Duyệt tin tuyển dụng</span>
+        </a>
+        <a class="@LinkClass("AdminReference")" aria-current="@Current("AdminReference")" asp-controller="AdminReference" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-database-gear" aria-hidden="true"></i></span>
+            <span class="nav-text">Dữ liệu tham chiếu</span>
+        </a>
+        <a class="@LinkClass("AdminAuditLogs")" aria-current="@Current("AdminAuditLogs")" asp-controller="AdminAuditLogs" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+            <span class="nav-text">Nhật ký hệ thống</span>
+        </a>
+        <a class="nav-link" asp-controller="LandingPage" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-house-door" aria-hidden="true"></i></span>
+            <span class="nav-text">Về trang công khai</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-user">
+        <img class="avatar-img avatar-md sidebar-user-avatar" src="~/themes/admin/images/avatar/avatar.jpg" alt="@displayName" />
+        <strong>@displayName</strong>
+        <small>Quản trị hệ thống</small>
+    </div>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text">Hệ thống hoạt động ổn định</span>
+    </div>
+</aside>

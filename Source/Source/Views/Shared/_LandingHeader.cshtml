@@ -1,0 +1,58 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string TabClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "ut-tab active" : "ut-tab";
+    string? Current(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+
+<header class="ut-topbar">
+    <div class="ut-topbar-inner">
+        <a class="ut-brand" asp-controller="LandingPage" asp-action="Index" aria-label="UEF Network – Trang chủ">
+            <img class="ut-brand-logo" src="~/themes/user/images/brand/uef-mark.png" alt="UEF" />
+            <span class="ut-brand-text">UEF Network<small>Việc làm &amp; Thực tập</small></span>
+        </a>
+
+        <nav aria-label="Điều hướng chính">
+            <ul class="ut-tabs">
+                <li>
+                    <a class="@TabClass("LandingPage")" aria-current="@Current("LandingPage")" asp-controller="LandingPage" asp-action="Index">
+                        <i class="bi bi-house-door" aria-hidden="true"></i><span>Trang chủ</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@TabClass("Jobs")" aria-current="@Current("Jobs")" asp-controller="Jobs" asp-action="Index">
+                        <i class="bi bi-briefcase" aria-hidden="true"></i><span>Việc làm</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@TabClass("Companies")" aria-current="@Current("Companies")" asp-controller="Companies" asp-action="Index">
+                        <i class="bi bi-buildings" aria-hidden="true"></i><span>Công ty</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="ut-tab" href="#for-employers">
+                        <i class="bi bi-person-workspace" aria-hidden="true"></i><span>Nhà tuyển dụng</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="ut-topbar-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="ut-user-name d-none d-md-inline">@User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    <button type="submit" class="ut-btn ut-btn-ghost ut-btn-sm">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Đăng xuất
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="ut-btn ut-btn-ghost ut-btn-sm" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                <a class="ut-btn ut-btn-primary ut-btn-sm" asp-controller="Account" asp-action="Register">Đăng ký</a>
+            }
+        </div>
+    </div>
+</header>

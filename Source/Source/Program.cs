@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Source.Data;
 using Source.Models.Entities;
@@ -9,23 +10,74 @@ using Source.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// ===== MVC: Controller + View =====
+// Đăng ký MVC (controller có view Razor) cho toàn bộ ứng dụng.
+builder.Services.AddControllersWithViews(options =>
+{
+    // Tự kiểm tra antiforgery token cho MỌI request POST/PUT/PATCH/DELETE (GET thì bỏ qua).
+    // Chặn tấn công CSRF: trang web lạ không thể gửi form thay người dùng đang đăng nhập.
+    // Form viết bằng tag helper <form asp-controller=...> tự chèn token nên không cần làm thêm gì.
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 
 // EF Core + SQL Server (connection string lưu trong User Secrets)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ASP.NET Core Identity dùng bảng Users / Roles trong database
+// ===== ASP.NET Core Identity: xác thực bằng bảng Users / Roles trong database =====
+// AddIdentity đăng ký UserManager, SignInManager, RoleManager, PasswordHasher (PBKDF2)
+// và cookie đăng nhập "Identity.Application". CHỈ được gọi MỘT lần trong toàn bộ Program.cs.
 builder.Services.AddIdentity<User, Role>(options =>
     {
+        // --- Tài khoản ---
+        // Mỗi email chỉ dùng cho một tài khoản (DB cũng có UNIQUE trên NormalizedEmail).
         options.User.RequireUniqueEmail = true;
+
+        // --- Đăng nhập ---
+        // Phải bấm link xác nhận trong email thì mới đăng nhập được (EmailConfirmed = 1).
         options.SignIn.RequireConfirmedEmail = true;
+
+        // --- Khóa tạm thời khi nhập sai mật khẩu (chống dò mật khẩu) ---
+        // Sai liên tiếp 5 lần thì tài khoản bị khóa (đếm ở cột AccessFailedCount).
         options.Lockout.MaxFailedAccessAttempts = 5;
+        // Thời gian khóa: 15 phút (ghi vào cột LockoutEnd).
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        // Tài khoản mới tạo cũng áp dụng khóa (LockoutEnabled = 1, khớp DEFAULT trong DB).
+        options.Lockout.AllowedForNewUsers = true;
+
+        // --- Chính sách mật khẩu (Identity kiểm tra khi tạo / đổi / đặt lại mật khẩu) ---
+        // Tối thiểu 8 ký tự.
+        options.Password.RequiredLength = 8;
     })
+    // Lưu user/role bằng EF Core qua AppDbContext (bảng Users, Roles, UserRoles, ...).
     .AddEntityFrameworkStores<AppDbContext>()
+    // Bộ sinh token cho link xác nhận email và đặt lại mật khẩu.
     .AddDefaultTokenProviders();
+
+// ===== Cookie đăng nhập (do AddIdentity tạo ra ở trên) =====
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    // Chưa đăng nhập mà vào trang có [Authorize] -> chuyển tới đây (kèm ?ReturnUrl=trang-cũ).
+    options.LoginPath = "/Account/Login";
+    // Đường dẫn đăng xuất.
+    options.LogoutPath = "/Account/Logout";
+    // Đã đăng nhập nhưng sai vai trò (vd. Student vào /AdminDashboard) -> chuyển tới đây.
+    options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // Tên cookie trong trình duyệt (mặc định là ".AspNetCore.Identity.Application").
+    options.Cookie.Name = "UefNetwork.Auth";
+    // JavaScript trên trang không đọc được cookie -> giảm thiệt hại nếu bị XSS.
+    options.Cookie.HttpOnly = true;
+    // Chỉ gửi cookie qua HTTPS (app đã bật UseHttpsRedirection).
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    // Không gửi cookie kèm request POST từ trang web khác (thêm một lớp chống CSRF).
+    options.Cookie.SameSite = SameSiteMode.Lax;
+
+    // Cookie hết hạn sau 8 giờ không hoạt động.
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    // Còn dùng thì tự gia hạn (khi đã qua nửa thời gian 8 giờ).
+    options.SlidingExpiration = true;
+});
 
 // ===== Dependency Injection: Repository & Service (phải đăng ký TRƯỚC builder.Build()) =====
 
@@ -103,14 +155,16 @@ var app = builder.Build();   // sau dòng này không được đăng ký thêm 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/LandingPage/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
-app.UseRouting();
+app.UseHttpsRedirection();   // chuyển http -> https (cookie đăng nhập chỉ đi qua HTTPS)
+app.UseRouting();            // xác định request thuộc controller/action nào
 
+// THỨ TỰ BẮT BUỘC: Authentication (đọc cookie -> biết bạn là ai)
+// rồi mới tới Authorization (kiểm tra [Authorize] -> bạn được làm gì).
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -118,7 +172,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=LandingPage}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.MapGet("/dbtest", async (AppDbContext db) => new

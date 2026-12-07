@@ -1,0 +1,165 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Tổng quan hệ thống";
+
+    // Dữ liệu mẫu — sẽ thay bằng số liệu từ các service (người dùng, công ty, tin tuyển dụng, đơn ứng tuyển).
+    var pendingCompanies = new[]
+    {
+        new { Name = "Lotus Fintech", Tax = "0316 245 781", Industry = "Tài chính – Công nghệ", Owner = "Nguyễn Thị Mai", Submitted = "05/12/2026", Status = "Chờ xác minh", Badge = "text-bg-warning" },
+        new { Name = "Orbit Software", Tax = "0315 902 114", Industry = "Phần mềm", Owner = "Trần Minh Khang", Submitted = "04/12/2026", Status = "Chờ xác minh", Badge = "text-bg-warning" },
+        new { Name = "Green Mart", Tax = "0109 556 203", Industry = "Bán lẻ", Owner = "Lê Ngọc Hân", Submitted = "02/12/2026", Status = "Bổ sung hồ sơ", Badge = "text-bg-secondary" },
+        new { Name = "Viet Logistics", Tax = "3702 118 940", Industry = "Vận tải – Kho bãi", Owner = "Võ Đức Anh", Submitted = "30/11/2026", Status = "Chờ xác minh", Badge = "text-bg-warning" },
+    };
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Quản trị</p>
+            <h1 class="h3 mb-1">Tổng quan hệ thống</h1>
+            <p class="text-muted mb-0">Theo dõi người dùng, doanh nghiệp, tin tuyển dụng và các việc cần duyệt.</p>
+        </div>
+    </div>
+    <div class="heading-actions">
+        <button class="btn btn-outline-secondary btn-sm" type="button"><i class="bi bi-download" aria-hidden="true"></i> Xuất báo cáo</button>
+        <a class="btn btn-primary btn-sm" asp-controller="AdminCompanies" asp-action="Index"><i class="bi bi-building-check" aria-hidden="true"></i> Duyệt công ty</a>
+    </div>
+</div>
+
+<section class="row g-3 mt-1" aria-label="Số liệu tổng quan">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-primary">
+            <div class="metric-top">
+                <span class="metric-label">Người dùng</span>
+                <span class="metric-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">8,742</div>
+            <div class="metric-meta">
+                <span class="text-success">+214</span>
+                <span>trong tháng này</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-success">
+            <div class="metric-top">
+                <span class="metric-label">Doanh nghiệp</span>
+                <span class="metric-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">356</div>
+            <div class="metric-meta">
+                <span class="text-success">+12</span>
+                <span>đã xác minh tháng này</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-warning">
+            <div class="metric-top">
+                <span class="metric-label">Tin tuyển dụng</span>
+                <span class="metric-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">1,284</div>
+            <div class="metric-meta">
+                <span class="text-warning">18</span>
+                <span>tin chờ duyệt</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-danger">
+            <div class="metric-top">
+                <span class="metric-label">Công ty chờ xác minh</span>
+                <span class="metric-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">7</div>
+            <div class="metric-meta">
+                <span class="text-danger">2 quá hạn</span>
+                <span>cần xử lý</span>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="row g-3 mt-1">
+    <div class="col-12 col-xl-8">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span>Đơn ứng tuyển theo tháng</span></h2>
+                    <p class="text-muted mb-0">Số đơn sinh viên nộp trong 6 tháng gần nhất.</p>
+                </div>
+            </div>
+
+            <div class="chart-bars" aria-label="Biểu đồ đơn ứng tuyển theo tháng">
+                <div class="chart-column bar-42"><span></span><small>T7</small></div>
+                <div class="chart-column bar-58"><span></span><small>T8</small></div>
+                <div class="chart-column bar-51"><span></span><small>T9</small></div>
+                <div class="chart-column bar-72"><span></span><small>T10</small></div>
+                <div class="chart-column bar-66"><span></span><small>T11</small></div>
+                <div class="chart-column bar-83"><span></span><small>T12</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="h5 mb-1 section-title"><i class="bi bi-activity" aria-hidden="true"></i><span>Hoạt động gần đây</span></h2>
+                    <p class="text-muted mb-0">Các thay đổi mới nhất trong hệ thống.</p>
+                </div>
+            </div>
+
+            <div class="activity-list">
+                <div class="activity-item"><span class="activity-dot bg-primary"></span><div><p class="mb-1 fw-semibold">Orbit Software gửi hồ sơ xác minh</p><p class="text-muted small mb-0">Kèm giấy phép kinh doanh và mã số thuế.</p></div></div>
+                <div class="activity-item"><span class="activity-dot bg-success"></span><div><p class="mb-1 fw-semibold">Đã duyệt 6 tin tuyển dụng</p><p class="text-muted small mb-0">Tất cả đã hiển thị trên trang việc làm.</p></div></div>
+                <div class="activity-item"><span class="activity-dot bg-warning"></span><div><p class="mb-1 fw-semibold">2 hồ sơ công ty quá hạn duyệt</p><p class="text-muted small mb-0">Đã chờ hơn 5 ngày làm việc.</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panel mt-3">
+    <div class="panel-header">
+        <div>
+            <h2 class="h5 mb-1 section-title"><i class="bi bi-building-check" aria-hidden="true"></i><span>Công ty chờ xác minh</span></h2>
+            <p class="text-muted mb-0">Hồ sơ doanh nghiệp mới gửi, sắp xếp theo ngày gửi.</p>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="AdminCompanies" asp-action="Index">Xem tất cả</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Công ty</th>
+                    <th scope="col">Ngành</th>
+                    <th scope="col">Người đại diện</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col">Ngày gửi</th>
+                    <th scope="col" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var company in pendingCompanies)
+                {
+                    <tr>
+                        <td>
+                            <p class="fw-semibold mb-0">@company.Name</p>
+                            <p class="text-muted small mb-0">MST: @company.Tax</p>
+                        </td>
+                        <td>@company.Industry</td>
+                        <td>@company.Owner</td>
+                        <td><span class="badge @company.Badge">@company.Status</span></td>
+                        <td>@company.Submitted</td>
+                        <td class="text-end"><a class="btn btn-light btn-sm" asp-controller="AdminCompanies" asp-action="Index">Xem</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

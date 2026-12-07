@@ -1,0 +1,201 @@
+@{
+    Layout = "_LandingLayout";
+    ViewData["Title"] = "Trang chủ";
+
+    // Dữ liệu mẫu — sẽ thay bằng dữ liệu từ JobPostingService / CompanyService.
+    var featuredJobs = new[]
+    {
+        new { Initials = "LF", Tile = "ut-tile-solid", Title = "Thực tập sinh Phân tích dữ liệu", Company = "Lotus Fintech", Type = "Thực tập", Area = "TP. Hồ Chí Minh", Salary = "8–10 triệu", Deadline = "18/12/2026" },
+        new { Initials = "OS", Tile = "ut-tile-red", Title = "Thực tập sinh Lập trình .NET", Company = "Orbit Software", Type = "Thực tập", Area = "TP. Hồ Chí Minh", Salary = "6–8 triệu", Deadline = "22/12/2026" },
+        new { Initials = "GM", Tile = "", Title = "Nhân viên Digital Marketing", Company = "Green Mart", Type = "Toàn thời gian", Area = "Hà Nội", Salary = "12–15 triệu", Deadline = "05/01/2027" },
+        new { Initials = "SB", Tile = "ut-tile-gray", Title = "Thực tập sinh Kế toán", Company = "Sun Bank", Type = "Thực tập", Area = "TP. Hồ Chí Minh", Salary = "5–7 triệu", Deadline = "10/01/2027" },
+        new { Initials = "VL", Tile = "ut-tile-solid", Title = "Trợ lý Nhân sự", Company = "Viet Logistics", Type = "Bán thời gian", Area = "Bình Dương", Salary = "7–9 triệu", Deadline = "15/01/2027" },
+        new { Initials = "NC", Tile = "ut-tile-red", Title = "Thực tập sinh Thiết kế UI/UX", Company = "Nova Creative", Type = "Thực tập", Area = "Làm từ xa", Salary = "Thỏa thuận", Deadline = "20/01/2027" },
+    };
+
+    var companies = new[]
+    {
+        new { Initials = "LF", Tile = "ut-tile-solid", Name = "Lotus Fintech", Industry = "Tài chính – Công nghệ", Jobs = 8 },
+        new { Initials = "OS", Tile = "ut-tile-red", Name = "Orbit Software", Industry = "Phần mềm", Jobs = 12 },
+        new { Initials = "GM", Tile = "", Name = "Green Mart", Industry = "Bán lẻ", Jobs = 5 },
+        new { Initials = "SB", Tile = "ut-tile-gray", Name = "Sun Bank", Industry = "Ngân hàng", Jobs = 6 },
+    };
+}
+
+<section class="ut-hero">
+    <div class="ut-hero-inner">
+        <div>
+            <span class="ut-eyebrow">Cổng tuyển dụng &amp; thực tập ứng dụng AI</span>
+            <h1 class="ut-hero-title">Tìm việc làm và thực tập <span>phù hợp với bạn</span></h1>
+            <p class="ut-hero-lead">
+                UEF Network kết nối sinh viên với doanh nghiệp. AI đọc CV của bạn, gợi ý việc làm phù hợp
+                và giúp nhà tuyển dụng tìm đúng ứng viên nhanh hơn.
+            </p>
+
+            <form class="ut-hero-search" role="search" asp-controller="Jobs" asp-action="Index" method="get">
+                <label>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" name="q" placeholder="Vị trí, kỹ năng, công ty..." aria-label="Từ khóa" />
+                </label>
+                <label>
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    <select name="area" aria-label="Khu vực">
+                        <option value="">Tất cả khu vực</option>
+                        <option value="hcm">TP. Hồ Chí Minh</option>
+                        <option value="hn">Hà Nội</option>
+                        <option value="remote">Làm từ xa</option>
+                    </select>
+                </label>
+                <button class="ut-btn ut-btn-primary ut-btn-lg" type="submit">Tìm việc</button>
+            </form>
+
+            <div class="ut-hero-tags">
+                <span>Tìm nhiều:</span>
+                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Thực tập">Thực tập</a>
+                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Marketing">Marketing</a>
+                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Kế toán">Kế toán</a>
+                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Lập trình">Lập trình</a>
+            </div>
+        </div>
+
+        <aside class="ut-hero-panel" aria-label="Gợi ý từ AI">
+            <h2 class="ut-hero-panel-title"><i class="bi bi-stars me-1" aria-hidden="true"></i>AI gợi ý cho bạn</h2>
+            <div class="ut-stack">
+                <article class="ut-card">
+                    <div class="d-flex gap-3 align-items-center">
+                        <span class="ut-tile ut-tile-solid" aria-hidden="true">LF</span>
+                        <div class="flex-grow-1">
+                            <strong class="d-block">Thực tập sinh Phân tích dữ liệu</strong>
+                            <small class="ut-muted">Lotus Fintech · TP. Hồ Chí Minh</small>
+                        </div>
+                        <span class="ut-badge ut-badge-solid">92%</span>
+                    </div>
+                </article>
+                <article class="ut-card">
+                    <div class="d-flex gap-3 align-items-center">
+                        <span class="ut-tile ut-tile-red" aria-hidden="true">OS</span>
+                        <div class="flex-grow-1">
+                            <strong class="d-block">Thực tập sinh Lập trình .NET</strong>
+                            <small class="ut-muted">Orbit Software · TP. Hồ Chí Minh</small>
+                        </div>
+                        <span class="ut-badge ut-badge-solid">87%</span>
+                    </div>
+                </article>
+                <p class="mb-0 small">Tải CV lên để nhận gợi ý dành riêng cho bạn.</p>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="ut-section" aria-label="Số liệu nổi bật">
+    <div class="ut-stat-strip">
+        <div class="ut-card"><strong>1.200+</strong><span>Việc làm &amp; thực tập</span></div>
+        <div class="ut-card"><strong>350+</strong><span>Doanh nghiệp đối tác</span></div>
+        <div class="ut-card"><strong>8.000+</strong><span>Sinh viên tham gia</span></div>
+        <div class="ut-card"><strong>24/7</strong><span>Trợ lý nghề nghiệp AI</span></div>
+    </div>
+</section>
+
+<section class="ut-section pt-0" aria-labelledby="featuredJobsTitle">
+    <div class="ut-section-head">
+        <div>
+            <span class="ut-eyebrow">Mới cập nhật</span>
+            <h2 class="ut-section-title" id="featuredJobsTitle">Việc làm nổi bật</h2>
+        </div>
+        <a class="ut-link" asp-controller="Jobs" asp-action="Index">Xem tất cả việc làm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="ut-grid-3">
+        @foreach (var job in featuredJobs)
+        {
+            <article class="ut-job">
+                <div class="ut-job-head">
+                    <span class="ut-tile @job.Tile" aria-hidden="true">@job.Initials</span>
+                    <div class="flex-grow-1">
+                        <h3 class="ut-job-title"><a asp-controller="Jobs" asp-action="Index">@job.Title</a></h3>
+                        <span class="ut-job-company">@job.Company</span>
+                    </div>
+                </div>
+                <ul class="ut-job-facts">
+                    <li><i class="bi bi-briefcase" aria-hidden="true"></i>@job.Type</li>
+                    <li><i class="bi bi-geo-alt" aria-hidden="true"></i>@job.Area</li>
+                    <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>@job.Salary</li>
+                </ul>
+                <div class="ut-job-foot">
+                    <span class="ut-deadline"><small>Hạn nộp</small>@job.Deadline</span>
+                    <a class="ut-btn ut-btn-primary ut-btn-sm" asp-controller="Jobs" asp-action="Index">Xem chi tiết</a>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="ut-section pt-0" aria-labelledby="howTitle">
+    <div class="ut-section-head">
+        <div>
+            <span class="ut-eyebrow">Cách hoạt động</span>
+            <h2 class="ut-section-title" id="howTitle">Từ CV đến lời mời phỏng vấn</h2>
+        </div>
+    </div>
+    <div class="ut-grid-3">
+        <article class="ut-card ut-feature">
+            <span class="ut-tile ut-tile-solid" aria-hidden="true"><i class="bi bi-file-earmark-person"></i></span>
+            <h3>1. Tạo hồ sơ &amp; tải CV</h3>
+            <p>AI đọc CV, nhận diện kỹ năng và gợi ý cách cải thiện để hồ sơ nổi bật hơn.</p>
+        </article>
+        <article class="ut-card ut-feature">
+            <span class="ut-tile ut-tile-solid-red" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+            <h3>2. Nhận việc làm phù hợp</h3>
+            <p>Mỗi tin tuyển dụng có điểm phù hợp với CV của bạn, kèm lý do và kỹ năng còn thiếu.</p>
+        </article>
+        <article class="ut-card ut-feature">
+            <span class="ut-tile" aria-hidden="true"><i class="bi bi-calendar-check"></i></span>
+            <h3>3. Ứng tuyển &amp; phỏng vấn</h3>
+            <p>Theo dõi trạng thái hồ sơ, nhắn tin với nhà tuyển dụng và chọn lịch phỏng vấn ngay trên cổng.</p>
+        </article>
+    </div>
+</section>
+
+<section class="ut-section pt-0" aria-labelledby="companiesTitle">
+    <div class="ut-section-head">
+        <div>
+            <span class="ut-eyebrow">Doanh nghiệp</span>
+            <h2 class="ut-section-title" id="companiesTitle">Công ty đang tuyển</h2>
+        </div>
+        <a class="ut-link" asp-controller="Companies" asp-action="Index">Xem tất cả công ty <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="ut-grid-2">
+        @foreach (var company in companies)
+        {
+            <article class="ut-card ut-company">
+                <span class="ut-tile @company.Tile" aria-hidden="true">@company.Initials</span>
+                <div class="flex-grow-1">
+                    <strong>@company.Name</strong>
+                    <small>@company.Industry</small>
+                </div>
+                <span class="ut-badge ut-badge-blue">@company.Jobs việc làm</span>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="ut-section pt-0" id="for-employers" aria-label="Bắt đầu">
+    <div class="ut-cta">
+        <article class="ut-card ut-card-blue">
+            <span class="ut-label">Dành cho sinh viên</span>
+            <h3>Sẵn sàng cho công việc đầu tiên?</h3>
+            <p class="mb-3" style="opacity:.9">Tạo hồ sơ miễn phí, tải CV và nhận gợi ý việc làm từ AI.</p>
+            <a class="ut-btn" style="background:#fff;color:var(--ut-blue)" asp-controller="Account" asp-action="Register">
+                Tạo tài khoản sinh viên <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </article>
+        <article class="ut-card ut-card-red">
+            <span class="ut-label">Dành cho nhà tuyển dụng</span>
+            <h3>Tuyển đúng người, nhanh hơn</h3>
+            <p class="mb-3" style="opacity:.9">Đăng tin, sàng lọc CV bằng AI và quản lý lịch phỏng vấn trên một bảng điều khiển.</p>
+            <a class="ut-btn" style="background:#fff;color:var(--ut-red)" asp-controller="EmployerDashboard" asp-action="Index">
+                Bắt đầu tuyển dụng <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </article>
+    </div>
+</section>
