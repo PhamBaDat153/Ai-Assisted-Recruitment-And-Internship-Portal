@@ -1,0 +1,312 @@
+﻿@using Source.Constants
+@model Source.Models.ViewModels.CVReviewSkillsViewModel
+@{
+    ViewData["Title"] = "Xác nhận kỹ năng từ CV";
+}
+
+<div class="ut-shell ut-shell--single">
+    <div class="ut-main">
+        <nav class="ut-breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="LandingPage" asp-action="Index">Trang chủ</a>
+            <span>/</span>
+            <a asp-controller="CV" asp-action="Index">Quản lý CV</a>
+            <span>/</span>
+            <span>Xác nhận kỹ năng</span>
+        </nav>
+
+        <div class="ut-page-head">
+            <div>
+                <span class="ut-eyebrow">Phân tích CV bằng AI</span>
+                <h1 class="ut-page-title">Xác nhận kỹ năng: @Model.CV.Title</h1>
+                <p class="ut-page-sub">Rà soát kỹ năng AI trích xuất, điều chỉnh mức thành thạo (1–5) hoặc bổ sung thủ công vào hồ sơ.</p>
+            </div>
+
+            <a asp-controller="CV" asp-action="Index" class="ut-btn ut-btn-outline">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>Quay lại danh sách CV
+            </a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show rounded-4 mb-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        @if (Model.CV.ParseStatus == CVParseStatuses.Failed)
+        {
+            <div class="ut-suggestion is-warn mb-4">
+                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                <div>
+                    <strong>AI phân tích CV không thành công</strong>
+                    <p>Tệp CV của bạn vẫn được lưu trữ an toàn. Bạn có thể tự thêm và cập nhật kỹ năng ở khung <em>"Bổ sung kỹ năng thủ công"</em> bên dưới.</p>
+                </div>
+            </div>
+        }
+        else if (Model.CV.ParseStatus == CVParseStatuses.Pending)
+        {
+            <div class="ut-suggestion mb-4">
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                <div>
+                    <strong>CV đang chờ AI phân tích</strong>
+                    <p>Hệ thống chưa hoàn tất trích xuất tự động cho CV này. Bạn có thể quay lại sau hoặc tự bổ sung kỹ năng thủ công ngay bên dưới.</p>
+                </div>
+            </div>
+        }
+
+        <form asp-controller="CV" asp-action="ConfirmSkills" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CVId" value="@Model.CV.Id" />
+
+            <div class="ut-detail-grid">
+                <!-- Cột chính bên trái -->
+                <div class="ut-stack">
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">
+                                <i class="bi bi-robot ut-text-blue me-2" aria-hidden="true"></i>Kỹ năng AI trích xuất từ CV
+                            </h2>
+                            <span class="ut-badge ut-badge-blue">@Model.ParsedSkills.Count kỹ năng</span>
+                        </div>
+                        <p class="ut-muted ut-small mb-3">Bỏ chọn kỹ năng không chính xác, điều chỉnh mức thành thạo và số năm kinh nghiệm trước khi lưu.</p>
+
+                        @if (Model.ParsedSkills.Count == 0)
+                        {
+                            <div class="ut-empty py-4" style="background: var(--ut-surface-muted);">
+                                <i class="bi bi-inbox" aria-hidden="true"></i>
+                                <p class="mb-0">Chưa có dữ liệu kỹ năng trích xuất tự động cho CV này. Hãy sử dụng khung bên dưới để thêm thủ công.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="ut-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 48px;">Chọn</th>
+                                            <th>Kỹ năng &amp; Bằng chứng trong CV</th>
+                                            <th style="width: 170px;">Mức thành thạo</th>
+                                            <th style="width: 130px;">Số năm KN</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < Model.ParsedSkills.Count; i++)
+                                        {
+                                            var item = Model.ParsedSkills[i];
+                                            int confidencePercent = (int)Math.Round(item.Confidence * 100);
+                                            <tr>
+                                                <td>
+                                                    <input type="hidden" name="ParsedSkills[@i].SkillId" value="@item.SkillId" />
+                                                    <input type="hidden" name="ParsedSkills[@i].SkillName" value="@item.SkillName" />
+                                                    <input class="form-check-input" type="checkbox" name="ParsedSkills[@i].IsSelected" value="true" checked />
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <strong>@item.SkillName</strong>
+                                                        <span class="ut-badge ut-badge-blue" title="Độ tin cậy của AI">@confidencePercent%</span>
+                                                        @if (item.AlreadyInProfile)
+                                                        {
+                                                            <span class="ut-badge ut-badge-solid">Đã có trên hồ sơ</span>
+                                                        }
+                                                    </div>
+                                                    @if (!string.IsNullOrWhiteSpace(item.EvidenceText))
+                                                    {
+                                                        <div class="ut-muted ut-small fst-italic mt-1">"@item.EvidenceText"</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <select name="ParsedSkills[@i].ProficiencyLevel" class="ut-select" style="height: 36px;">
+                                                        <option value="1" selected="@(item.ProficiencyLevel == 1)">1 - Cơ bản</option>
+                                                        <option value="2" selected="@(item.ProficiencyLevel == 2)">2 - Sơ cấp</option>
+                                                        <option value="3" selected="@(item.ProficiencyLevel == 3)">3 - Khá</option>
+                                                        <option value="4" selected="@(item.ProficiencyLevel == 4)">4 - Thành thạo</option>
+                                                        <option value="5" selected="@(item.ProficiencyLevel == 5)">5 - Chuyên gia</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="number" step="0.5" min="0" max="30"
+                                                           name="ParsedSkills[@i].YearsOfExperience"
+                                                           value="@(item.YearsOfExperience?.ToString("0.#"))"
+                                                           class="ut-input" style="height: 36px;" placeholder="VD: 1.5" />
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </section>
+
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <div>
+                                <h2 class="ut-card-title">
+                                    <i class="bi bi-plus-circle ut-text-blue me-2" aria-hidden="true"></i>Bổ sung kỹ năng thủ công
+                                </h2>
+                                <p class="ut-muted ut-small mb-0">Thêm các kỹ năng còn thiếu hoặc tự nhập khi AI chưa trích xuất được.</p>
+                            </div>
+                            <button type="button" class="ut-btn ut-btn-soft ut-btn-sm" id="btnAddManualSkill">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>Thêm dòng kỹ năng
+                            </button>
+                        </div>
+
+                        <datalist id="skillSuggestions"></datalist>
+
+                        <div id="manualSkillsContainer" class="d-flex flex-column gap-2 mt-3">
+                            <div class="row g-2 align-items-center manual-skill-row">
+                                <div class="col-md-5">
+                                    <input type="text" name="ManualSkills[0].SkillName" list="skillSuggestions"
+                                           class="ut-input skill-autocomplete"
+                                           placeholder="Nhập tên kỹ năng (VD: C#, SQL Server...)" />
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="ManualSkills[0].ProficiencyLevel" class="ut-select">
+                                        <option value="1">1 - Cơ bản</option>
+                                        <option value="2">2 - Sơ cấp</option>
+                                        <option value="3" selected>3 - Khá</option>
+                                        <option value="4">4 - Thành thạo</option>
+                                        <option value="5">5 - Chuyên gia</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" step="0.5" min="0" max="30"
+                                           name="ManualSkills[0].YearsOfExperience"
+                                           class="ut-input" placeholder="Số năm KN" />
+                                </div>
+                                <div class="col-md-1 text-end">
+                                    <button type="button" class="ut-btn ut-btn-ghost ut-btn-sm ut-text-red btn-remove-skill" title="Xóa dòng">
+                                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                            <a asp-controller="CV" asp-action="Index" class="ut-btn ut-btn-outline">Hủy</a>
+                            <button type="submit" class="ut-btn ut-btn-primary">
+                                <i class="bi bi-check2-all" aria-hidden="true"></i>Xác nhận &amp; Cập nhật vào hồ sơ
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Cột phải: Kỹ năng hiện có trên hồ sơ -->
+                <aside class="ut-card">
+                    <div class="ut-card-head">
+                        <h3 class="ut-card-title">
+                            <i class="bi bi-person-check ut-text-blue me-1" aria-hidden="true"></i>Kỹ năng trên hồ sơ
+                        </h3>
+                        <span class="ut-badge ut-badge-blue">@Model.ExistingProfileSkills.Count</span>
+                    </div>
+                    <p class="ut-muted ut-small mb-3">Các kỹ năng bạn xác nhận sẽ được thêm mới hoặc cập nhật mức độ tại đây.</p>
+
+                    @if (Model.ExistingProfileSkills.Count == 0)
+                    {
+                        <p class="ut-muted ut-small fst-italic mb-0">Hồ sơ chưa có kỹ năng nào.</p>
+                    }
+                    else
+                    {
+                        <div class="ut-stack" style="gap: 8px;">
+                            @foreach (var s in Model.ExistingProfileSkills)
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <strong class="ut-small">@(s.Skill?.Name ?? "Kỹ năng")</strong>
+                                    <span class="ut-badge ut-badge-blue">
+                                        Mức @s.ProficiencyLevel @(s.YearsOfExperience.HasValue ? $"· {s.YearsOfExperience:0.#} năm" : "")
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </aside>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const container = document.getElementById('manualSkillsContainer');
+            const addBtn = document.getElementById('btnAddManualSkill');
+            const dataList = document.getElementById('skillSuggestions');
+            if (!container || !addBtn || !dataList) return;
+
+            let rowIndex = 1;
+
+            addBtn.addEventListener('click', function () {
+                const row = document.createElement('div');
+                row.className = 'row g-2 align-items-center manual-skill-row';
+                row.innerHTML = `
+                            <div class="col-md-5">
+                                <input type="text" name="ManualSkills[${rowIndex}].SkillName" list="skillSuggestions"
+                                       class="ut-input skill-autocomplete"
+                                       placeholder="Nhập tên kỹ năng..." />
+                            </div>
+                            <div class="col-md-3">
+                                <select name="ManualSkills[${rowIndex}].ProficiencyLevel" class="ut-select">
+                                    <option value="1">1 - Cơ bản</option>
+                                    <option value="2">2 - Sơ cấp</option>
+                                    <option value="3" selected>3 - Khá</option>
+                                    <option value="4">4 - Thành thạo</option>
+                                    <option value="5">5 - Chuyên gia</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" step="0.5" min="0" max="30"
+                                       name="ManualSkills[${rowIndex}].YearsOfExperience"
+                                       class="ut-input" placeholder="Số năm KN" />
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <button type="button" class="ut-btn ut-btn-ghost ut-btn-sm ut-text-red btn-remove-skill" title="Xóa dòng">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </div>`;
+                container.appendChild(row);
+                rowIndex++;
+            });
+
+            container.addEventListener('click', function (e) {
+                const target = e.target;
+                if (!(target instanceof HTMLElement)) return;
+                const removeBtn = target.closest('.btn-remove-skill');
+                if (removeBtn && container.querySelectorAll('.manual-skill-row').length > 1) {
+                    const row = removeBtn.closest('.manual-skill-row');
+                    if (row) row.remove();
+                }
+            });
+
+            let debounceTimer = 0;
+            container.addEventListener('input', function (e) {
+                const target = e.target;
+                if (!(target instanceof HTMLInputElement) || !target.classList.contains('skill-autocomplete')) return;
+                const keyword = target.value.trim();
+                window.clearTimeout(debounceTimer);
+                if (keyword.length < 1) return;
+
+                debounceTimer = window.setTimeout(async () => {
+                    try {
+                        const res = await fetch(`/CV/SearchSkills?term=${encodeURIComponent(keyword)}`);
+                        if (!res.ok) return;
+                        const items = await res.json();
+                        let optionsHtml = '';
+                        for (let i = 0; i < items.length; i++) {
+                            const skillName = String(items[i].name || '').replace(/"/g, '&quot;');
+                            optionsHtml += `<option value="${skillName}"></option>`;
+                        }
+                        dataList.innerHTML = optionsHtml;
+                    } catch { }
+                }, 250);
+            });
+        })();
+    </script>
+}

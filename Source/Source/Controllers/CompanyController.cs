@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Source.Data;
@@ -8,6 +9,7 @@ using Source.Services.Interfaces;
 
 namespace Source.Controllers
 {
+    [Authorize(Policy = "EmployerOnly")]
     public class CompanyController : Controller
     {
         private readonly ICompanyService _companyService;

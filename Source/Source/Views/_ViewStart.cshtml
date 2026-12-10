@@ -1,10 +1,12 @@
-﻿@{
-    if (User.IsInRole("Admin") || User.IsInRole("Employer"))
-    {
-        Layout = "_DashboardLayout";
-    }
-    else
-    {
-        Layout = "_Layout";
-    }
+﻿@if (User.IsInRole("Admin"))
+{
+    Layout = "_DashboardLayout";
+}
+else if (User.IsInRole("Employer"))
+{
+    Layout = "_EmployerLayout";
+}
+else
+{
+    Layout = "_Layout";
 }

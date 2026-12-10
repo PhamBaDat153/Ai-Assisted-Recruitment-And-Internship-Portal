@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Source.Constants;
@@ -9,6 +11,7 @@ using Source.Services.Interfaces;
 
 namespace Source.Controllers
 {
+    [Authorize(Roles = "Student")]
     public class CVController : Controller
     {
         private readonly ICVService _cvService;
