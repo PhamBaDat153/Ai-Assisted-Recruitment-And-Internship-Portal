@@ -12,5 +12,8 @@ namespace Source.Repositories.Interfaces
 
         // Lấy hồ sơ kèm học vấn, kinh nghiệm, kỹ năng, địa chỉ (dùng cho trang hồ sơ đầy đủ).
         Task<StudentProfile?> GetDetailAsync(Guid id);
+
+        // Lấy riêng email tài khoản theo danh sách Id, không tải các trường xác thực của Identity.
+        Task<Dictionary<Guid, string?>> GetEmailsByUserIdsAsync(IEnumerable<Guid> userIds);
     }
 }

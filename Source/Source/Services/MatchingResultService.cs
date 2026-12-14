@@ -11,11 +11,19 @@ namespace Source.Services
     {
         private readonly IMatchingResultRepository _resultRepository;
         private readonly IMatchingResultSkillRepository _resultSkillRepository;
+        private readonly ICVRepository _cvRepository;
+        private readonly IStudentProfileRepository _studentProfileRepository;
 
-        public MatchingResultService(IMatchingResultRepository resultRepository, IMatchingResultSkillRepository resultSkillRepository)
+        public MatchingResultService(
+            IMatchingResultRepository resultRepository,
+            IMatchingResultSkillRepository resultSkillRepository,
+            ICVRepository cvRepository,
+            IStudentProfileRepository studentProfileRepository)
         {
             _resultRepository = resultRepository;
             _resultSkillRepository = resultSkillRepository;
+            _cvRepository = cvRepository;
+            _studentProfileRepository = studentProfileRepository;
         }
 
         // Lấy kết quả mới nhất của một cặp CV - tin.
@@ -29,6 +37,19 @@ namespace Source.Services
         public async Task<List<MatchingResult>> GetTopCandidatesAsync(Guid jobPostingId, int take)
         {
             List<MatchingResult> results = await _resultRepository.GetLatestByJobPostingAsync(jobPostingId, take);
+            Dictionary<Guid, string?> emails = await _studentProfileRepository.GetEmailsByUserIdsAsync(
+                results
+                    .Where(result => result.CV?.StudentProfile?.ShowEmailToEmployers == true)
+                    .Select(result => result.CV!.StudentProfile!.UserId));
+            foreach (MatchingResult result in results)
+            {
+                if (result.CV?.StudentProfile is not null)
+                {
+                    StudentProfile studentProfile = result.CV.StudentProfile;
+                    emails.TryGetValue(studentProfile.UserId, out string? email);
+                    StudentProfilePrivacyHelper.ApplyEmployerContactPreferences(studentProfile, email);
+                }
+            }
             return results;
         }
 
@@ -49,6 +70,15 @@ namespace Source.Services
         // Lưu kết quả chấm mới.
         public async Task<MatchingResult> SaveResultAsync(MatchingResult resultData, List<MatchingResultSkill> skillDetails)
         {
+            CV? cv = await _cvRepository.GetByIdAsync(resultData.CVId);
+            StudentProfile? studentProfile = cv is null
+                ? null
+                : await _studentProfileRepository.GetByIdAsync(cv.StudentProfileId);
+            if (studentProfile is null || !studentProfile.AllowAIProcessing)
+            {
+                throw new InvalidOperationException("Sinh viên chưa cho phép AI xử lý hồ sơ này.");
+            }
+
             // Bước 1: kiểm tra điểm và các giá trị theo ràng buộc của DB.
             ValidateScore(resultData.Score, "Điểm tổng");
             ValidateOptionalScore(resultData.SkillScore, "Điểm kỹ năng");

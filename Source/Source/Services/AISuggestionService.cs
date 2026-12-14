@@ -10,10 +10,14 @@ namespace Source.Services
     public class AISuggestionService : IAISuggestionService
     {
         private readonly IAISuggestionRepository _suggestionRepository;
+        private readonly IStudentProfileRepository _studentProfileRepository;
 
-        public AISuggestionService(IAISuggestionRepository suggestionRepository)
+        public AISuggestionService(
+            IAISuggestionRepository suggestionRepository,
+            IStudentProfileRepository studentProfileRepository)
         {
             _suggestionRepository = suggestionRepository;
+            _studentProfileRepository = studentProfileRepository;
         }
 
         // Lấy các gợi ý của sinh viên.
@@ -39,6 +43,12 @@ namespace Source.Services
             if (string.IsNullOrWhiteSpace(suggestionData.SuggestionText))
             {
                 throw new ArgumentException("Nội dung gợi ý không được để trống.");
+            }
+
+            StudentProfile? studentProfile = await _studentProfileRepository.GetByIdAsync(suggestionData.StudentProfileId);
+            if (studentProfile is null || !studentProfile.AllowAIProcessing)
+            {
+                throw new InvalidOperationException("Sinh viên chưa cho phép AI xử lý hồ sơ này.");
             }
 
             // Bước 2: tạo và lưu. CreatedAt do DB tự gán.

@@ -1,0 +1,321 @@
+@model Source.Models.ViewModels.StudentCareerPageViewModel
+@using Source.Constants
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Kinh nghiệm & kỹ năng";
+    bool isEditing = Model.ExperienceInput.Id.HasValue;
+}
+
+<div class="ut-shell py-4">
+    <div class="w-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <p class="ut-muted mb-1">Hồ sơ sinh viên</p>
+                <h1 class="h3 mb-1">Kinh nghiệm &amp; kỹ năng</h1>
+                <p class="ut-muted mb-0">Quản lý kinh nghiệm làm việc, dự án và kỹ năng của bạn.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Index">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Thông tin cá nhân
+                </a>
+                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Education">
+                    <i class="bi bi-mortarboard" aria-hidden="true"></i> Học vấn
+                </a>
+                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Privacy">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i> Quyền riêng tư
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="status">@successMessage</div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
+        }
+
+        <section class="ut-card mb-4">
+            <div class="ut-card-head mb-3">
+                <h2 class="ut-card-title mb-0">
+                    <i class="bi bi-briefcase ut-text-blue me-2" aria-hidden="true"></i>
+                    @(isEditing ? "Sửa kinh nghiệm" : "Thêm kinh nghiệm")
+                </h2>
+            </div>
+
+            <form asp-controller="StudentProfile" asp-action="SaveExperience" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input asp-for="ExperienceInput.Id" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="ExperienceInput.ExperienceType"></label>
+                            <select asp-for="ExperienceInput.ExperienceType" class="ut-select">
+                                <option value="@ExperienceTypes.Job">Công việc</option>
+                                <option value="@ExperienceTypes.Internship">Thực tập</option>
+                                <option value="@ExperienceTypes.Project">Dự án</option>
+                                <option value="@ExperienceTypes.Activity">Hoạt động</option>
+                            </select>
+                            <span asp-validation-for="ExperienceInput.ExperienceType" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <div class="ut-field">
+                            <label asp-for="ExperienceInput.Title">Vị trí / Tên dự án <span class="ut-text-red">*</span></label>
+                            <input asp-for="ExperienceInput.Title" class="ut-input" maxlength="200" placeholder="Ví dụ: Thực tập sinh Backend" />
+                            <span asp-validation-for="ExperienceInput.Title" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="ExperienceInput.Organization">Công ty / Tổ chức</label>
+                            <input asp-for="ExperienceInput.Organization" class="ut-input" maxlength="200" placeholder="Tên công ty hoặc tổ chức" />
+                            <span asp-validation-for="ExperienceInput.Organization" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="ExperienceInput.StartDate"></label>
+                            <input asp-for="ExperienceInput.StartDate" type="date" class="ut-input" />
+                            <span asp-validation-for="ExperienceInput.StartDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="ExperienceInput.EndDate"></label>
+                            <input asp-for="ExperienceInput.EndDate" type="date" class="ut-input" />
+                            <small class="ut-muted d-block mt-1">Để trống nếu bạn vẫn đang làm.</small>
+                            <span asp-validation-for="ExperienceInput.EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="ExperienceInput.Description"></label>
+                            <textarea asp-for="ExperienceInput.Description" class="ut-input" rows="4" maxlength="2000" placeholder="Mô tả trách nhiệm, đóng góp hoặc kết quả đạt được"></textarea>
+                            <span asp-validation-for="ExperienceInput.Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    @if (isEditing)
+                    {
+                        <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Experience">Hủy sửa</a>
+                    }
+                    <button type="submit" class="ut-btn ut-btn-primary">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> @(isEditing ? "Lưu thay đổi" : "Thêm kinh nghiệm")
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="ut-card mb-4">
+            <div class="ut-card-head mb-3">
+                <div>
+                    <h2 class="ut-card-title mb-1"><i class="bi bi-list-check ut-text-blue me-2" aria-hidden="true"></i>Kinh nghiệm đã lưu</h2>
+                    <p class="ut-muted ut-small mb-0">Ngày bắt đầu không được ở tương lai; ngày kết thúc phải sau ngày bắt đầu.</p>
+                </div>
+                <span class="ut-badge ut-badge-blue">@Model.Experiences.Count</span>
+            </div>
+
+            @if (Model.Experiences.Count == 0)
+            {
+                <p class="ut-muted mb-0">Bạn chưa thêm kinh nghiệm nào.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="ut-table">
+                        <thead>
+                            <tr>
+                                <th>Vị trí / Công ty</th>
+                                <th>Loại</th>
+                                <th>Thời gian</th>
+                                <th>Mô tả</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var experience in Model.Experiences)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@experience.Title</strong>
+                                        @if (!string.IsNullOrWhiteSpace(experience.Organization))
+                                        {
+                                            <small class="d-block">@experience.Organization</small>
+                                        }
+                                    </td>
+                                    <td>@(experience.ExperienceType switch
+                                    {
+                                        ExperienceTypes.Job => "Công việc",
+                                        ExperienceTypes.Internship => "Thực tập",
+                                        ExperienceTypes.Project => "Dự án",
+                                        _ => "Hoạt động"
+                                    })</td>
+                                    <td class="text-nowrap">
+                                        @experience.StartDate.ToString("dd/MM/yyyy") – @(experience.EndDate?.ToString("dd/MM/yyyy") ?? "Hiện tại")
+                                    </td>
+                                    <td class="text-break">@experience.Description</td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="ut-btn ut-btn-soft ut-btn-sm" asp-controller="StudentProfile" asp-action="Experience" asp-route-id="@experience.Id">Sửa</a>
+                                        <form asp-controller="StudentProfile" asp-action="DeleteExperience" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa kinh nghiệm này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@experience.Id" />
+                                            <button class="ut-btn ut-btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="ut-card">
+            <div class="ut-card-head mb-3">
+                <div>
+                    <h2 class="ut-card-title mb-1"><i class="bi bi-stars ut-text-blue me-2" aria-hidden="true"></i>Kỹ năng</h2>
+                    <p class="ut-muted ut-small mb-0">Chọn kỹ năng đã được duyệt trong danh mục.</p>
+                </div>
+                <span class="ut-badge ut-badge-blue">@Model.Skills.Count</span>
+            </div>
+
+            <form asp-controller="StudentProfile" asp-action="AddSkill" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-lg-5">
+                        <div class="ut-field position-relative">
+                            <label asp-for="SkillInput.SkillId">Tìm kỹ năng</label>
+                            <input id="skillSearch" class="ut-input" type="search" autocomplete="off" maxlength="100" value="@Model.SelectedSkillName" placeholder="Nhập tên kỹ năng..." />
+                            <input asp-for="SkillInput.SkillId" type="hidden" />
+                            <div id="skillResults" class="list-group position-absolute w-100 shadow-sm" style="z-index: 5; display: none;"></div>
+                            <span asp-validation-for="SkillInput.SkillId" class="text-danger small"></span>
+                            <small id="selectedSkillName" class="ut-muted d-block mt-1">@(Model.SelectedSkillName is null ? "" : $"Đã chọn: {Model.SelectedSkillName}")</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="ut-field">
+                            <label asp-for="SkillInput.ProficiencyLevel"></label>
+                            <select asp-for="SkillInput.ProficiencyLevel" class="ut-select">
+                                <option value="1">1 - Cơ bản</option>
+                                <option value="2">2 - Sơ cấp</option>
+                                <option value="3">3 - Khá</option>
+                                <option value="4">4 - Thành thạo</option>
+                                <option value="5">5 - Chuyên gia</option>
+                            </select>
+                            <span asp-validation-for="SkillInput.ProficiencyLevel" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <div class="ut-field">
+                            <label asp-for="SkillInput.YearsOfExperience"></label>
+                            <input asp-for="SkillInput.YearsOfExperience" class="ut-input" type="number" min="0" max="99.9" step="0.1" placeholder="Ví dụ: 1.5" />
+                            <span asp-validation-for="SkillInput.YearsOfExperience" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-2">
+                        <button type="submit" class="ut-btn ut-btn-primary w-100">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm kỹ năng
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <hr class="my-4" />
+            @if (Model.Skills.Count == 0)
+            {
+                <p class="ut-muted mb-0">Bạn chưa thêm kỹ năng nào.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var studentSkill in Model.Skills)
+                    {
+                        <div class="ut-badge ut-badge-blue d-inline-flex align-items-center gap-2">
+                            <span>@(studentSkill.Skill?.Name ?? "Kỹ năng") · Mức @studentSkill.ProficiencyLevel@(studentSkill.YearsOfExperience.HasValue ? $" · {studentSkill.YearsOfExperience:0.#} năm" : "")</span>
+                            <form asp-controller="StudentProfile" asp-action="RemoveSkill" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa kỹ năng này?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="skillId" value="@studentSkill.SkillId" />
+                                <button class="btn btn-link p-0 text-danger" type="submit" aria-label="Xóa kỹ năng @(studentSkill.Skill?.Name ?? "")">
+                                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const searchInput = document.getElementById("skillSearch");
+            const skillIdInput = document.getElementById("SkillInput_SkillId");
+            const results = document.getElementById("skillResults");
+            const selectedName = document.getElementById("selectedSkillName");
+            const searchUrl = '@Url.Action("SearchSkills", "StudentProfile")';
+            let debounceTimer;
+
+            searchInput.addEventListener("input", () => {
+                skillIdInput.value = "";
+                selectedName.textContent = "";
+                clearTimeout(debounceTimer);
+                const term = searchInput.value.trim();
+                if (term.length < 2) {
+                    results.replaceChildren();
+                    results.style.display = "none";
+                    return;
+                }
+
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`${searchUrl}?term=${encodeURIComponent(term)}`);
+                        if (!response.ok) throw new Error("Search failed");
+                        const skills = await response.json();
+                        results.replaceChildren();
+                        if (skills.length === 0) {
+                            const empty = document.createElement("div");
+                            empty.className = "list-group-item text-muted";
+                            empty.textContent = "Không tìm thấy kỹ năng phù hợp.";
+                            results.append(empty);
+                        } else {
+                            for (const skill of skills) {
+                                const option = document.createElement("button");
+                                option.type = "button";
+                                option.className = "list-group-item list-group-item-action";
+                                option.textContent = skill.name;
+                                option.addEventListener("click", () => {
+                                    skillIdInput.value = skill.id;
+                                    searchInput.value = skill.name;
+                                    selectedName.textContent = `Đã chọn: ${skill.name}`;
+                                    results.style.display = "none";
+                                });
+                                results.append(option);
+                            }
+                        }
+                        results.style.display = "block";
+                    } catch {
+                        results.replaceChildren();
+                        results.style.display = "none";
+                    }
+                }, 250);
+            });
+
+            document.addEventListener("click", event => {
+                if (!results.contains(event.target) && event.target !== searchInput) {
+                    results.style.display = "none";
+                }
+            });
+        })();
+    </script>
+}

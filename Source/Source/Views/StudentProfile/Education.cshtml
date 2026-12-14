@@ -1,0 +1,215 @@
+@model Source.Models.ViewModels.StudentEducationPageViewModel
+@using Source.Constants
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Quá trình học vấn";
+    bool isEditing = Model.Input.Id.HasValue;
+}
+
+<div class="ut-shell py-4">
+    <div class="w-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <p class="ut-muted mb-1">Hồ sơ sinh viên</p>
+                <h1 class="h3 mb-1">Quá trình học vấn</h1>
+                <p class="ut-muted mb-0">Thêm trường, chuyên ngành, thời gian học và điểm trung bình.</p>
+            </div>
+            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Index">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Thông tin cá nhân
+            </a>
+            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Experience">
+                <i class="bi bi-briefcase" aria-hidden="true"></i> Kinh nghiệm &amp; kỹ năng
+            </a>
+            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Privacy">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i> Quyền riêng tư
+            </a>
+        </div>
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="status">@successMessage</div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
+        }
+
+        <section class="ut-card mb-4">
+            <div class="ut-card-head mb-3">
+                <h2 class="ut-card-title mb-0">
+                    <i class="bi bi-mortarboard ut-text-blue me-2" aria-hidden="true"></i>
+                    @(isEditing ? "Sửa thông tin học vấn" : "Thêm quá trình học")
+                </h2>
+            </div>
+
+            <form asp-controller="StudentProfile" asp-action="SaveEducation" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input asp-for="Input.Id" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.UniversityId">Trường <span class="ut-text-red">*</span></label>
+                            <select asp-for="Input.UniversityId" class="ut-select">
+                                <option value="">Chọn trường</option>
+                                @foreach (var university in Model.Universities.OrderBy(item => item.NameVi))
+                                {
+                                    <option value="@university.Id">@university.NameVi@(university.IsActive ? "" : " (ngừng hoạt động)")</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.UniversityId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.MajorId"></label>
+                            <select asp-for="Input.MajorId" class="ut-select">
+                                <option value="">Chưa chọn chuyên ngành</option>
+                                @foreach (var major in Model.Majors.OrderBy(item => item.NameVi))
+                                {
+                                    <option value="@major.Id">@major.NameVi@(major.IsActive ? "" : " (ngừng hoạt động)")</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.MajorId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="Input.Degree"></label>
+                            <select asp-for="Input.Degree" class="ut-select">
+                                <option value="@Degrees.College">Cao đẳng</option>
+                                <option value="@Degrees.Bachelor">Đại học</option>
+                                <option value="@Degrees.Master">Thạc sĩ</option>
+                                <option value="@Degrees.Other">Khác</option>
+                            </select>
+                            <span asp-validation-for="Input.Degree" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="Input.StartYear"></label>
+                            <input asp-for="Input.StartYear" class="ut-input" type="number" min="1900" max="@DateTime.Now.Year" />
+                            <span asp-validation-for="Input.StartYear" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="Input.ExpectedGraduationYear"></label>
+                            <input asp-for="Input.ExpectedGraduationYear" class="ut-input" type="number" min="1900" max="@(DateTime.Now.Year + 10)" placeholder="Để trống nếu chưa biết" />
+                            <span asp-validation-for="Input.ExpectedGraduationYear" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.GPA"></label>
+                            <input asp-for="Input.GPA" class="ut-input" type="number" min="0" max="10" step="0.01" placeholder="Ví dụ: 3.25" />
+                            <span asp-validation-for="Input.GPA" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.GPAScale"></label>
+                            <select asp-for="Input.GPAScale" class="ut-select">
+                                <option value="">Chọn thang điểm</option>
+                                <option value="4.00">Thang 4</option>
+                                <option value="10.00">Thang 10</option>
+                            </select>
+                            <span asp-validation-for="Input.GPAScale" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="Input.Description"></label>
+                            <textarea asp-for="Input.Description" class="ut-input" rows="3" maxlength="1000" placeholder="Thông tin bổ sung nếu cần"></textarea>
+                            <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    @if (isEditing)
+                    {
+                        <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Education">Hủy sửa</a>
+                    }
+                    <button type="submit" class="ut-btn ut-btn-primary">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> @(isEditing ? "Lưu thay đổi" : "Thêm học vấn")
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="ut-card">
+            <div class="ut-card-head mb-3">
+                <h2 class="ut-card-title mb-0"><i class="bi bi-list-check ut-text-blue me-2" aria-hidden="true"></i>Thông tin đã lưu</h2>
+                <span class="ut-badge ut-badge-blue">@Model.Educations.Count</span>
+            </div>
+
+            @if (Model.Educations.Count == 0)
+            {
+                <p class="ut-muted mb-0">Bạn chưa thêm quá trình học nào.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="ut-table">
+                        <thead>
+                            <tr>
+                                <th>Trường / Chuyên ngành</th>
+                                <th>Bậc học</th>
+                                <th>Thời gian</th>
+                                <th>GPA</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var education in Model.Educations)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@education.University?.NameVi</strong>
+                                        @if (!string.IsNullOrWhiteSpace(education.Major?.NameVi))
+                                        {
+                                            <small class="d-block">@education.Major.NameVi</small>
+                                        }
+                                    </td>
+                                    <td>@(education.Degree switch
+                                    {
+                                        Degrees.College => "Cao đẳng",
+                                        Degrees.Bachelor => "Đại học",
+                                        Degrees.Master => "Thạc sĩ",
+                                        _ => "Khác"
+                                    })</td>
+                                    <td>@education.StartYear – @(education.ExpectedGraduationYear?.ToString() ?? "Đang học")</td>
+                                    <td>
+                                        @if (education.GPA.HasValue)
+                                        {
+                                            @education.GPA.Value.ToString("0.##")<span> / @education.GPAScale?.ToString("0.##")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ut-muted">—</span>
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="ut-btn ut-btn-soft ut-btn-sm" asp-controller="StudentProfile" asp-action="Education" asp-route-id="@education.Id">Sửa</a>
+                                        <form asp-controller="StudentProfile" asp-action="DeleteEducation" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa quá trình học này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@education.Id" />
+                                            <button class="ut-btn ut-btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

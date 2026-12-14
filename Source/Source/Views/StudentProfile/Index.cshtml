@@ -1,0 +1,196 @@
+@model Source.Models.ViewModels.StudentProfilePageViewModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Hồ sơ sinh viên";
+}
+
+<div class="ut-shell py-4">
+    <div class="w-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <p class="ut-muted mb-1">Tài khoản sinh viên</p>
+                <h1 class="h3 mb-1">Thông tin cá nhân</h1>
+                <p class="ut-muted mb-0">Cập nhật hồ sơ để nhà tuyển dụng hiểu rõ hơn về bạn.</p>
+            </div>
+            <a class="ut-btn ut-btn-soft" asp-controller="CV" asp-action="Index">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Quản lý CV
+            </a>
+            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Education">
+                <i class="bi bi-mortarboard" aria-hidden="true"></i> Học vấn
+            </a>
+            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Experience">
+                <i class="bi bi-briefcase" aria-hidden="true"></i> Kinh nghiệm &amp; kỹ năng
+            </a>
+            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Privacy">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i> Quyền riêng tư
+            </a>
+        </div>
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="status">@successMessage</div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
+        }
+
+        <section class="ut-card">
+            <div class="ut-card-head mb-3">
+                <div>
+                    <h2 class="ut-card-title mb-1"><i class="bi bi-person-vcard ut-text-blue me-2" aria-hidden="true"></i>Hồ sơ cá nhân</h2>
+                    <p class="ut-muted ut-small mb-0">Email đăng nhập và cài đặt quyền riêng tư được quản lý riêng.</p>
+                </div>
+            </div>
+
+            <form asp-controller="StudentProfile" asp-action="Update" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.FullName">Họ và tên <span class="ut-text-red">*</span></label>
+                            <input asp-for="Input.FullName" class="ut-input" autocomplete="name" maxlength="150" />
+                            <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="ut-field">
+                            <label asp-for="Input.FamilyName"></label>
+                            <input asp-for="Input.FamilyName" class="ut-input" maxlength="50" />
+                            <span asp-validation-for="Input.FamilyName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="ut-field">
+                            <label asp-for="Input.GivenName"></label>
+                            <input asp-for="Input.GivenName" class="ut-input" maxlength="50" />
+                            <span asp-validation-for="Input.GivenName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="Input.DateOfBirth"></label>
+                            <input asp-for="Input.DateOfBirth" type="date" class="ut-input" />
+                            <span asp-validation-for="Input.DateOfBirth" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="Input.Gender"></label>
+                            <select asp-for="Input.Gender" class="ut-select">
+                                <option value="">Không muốn nêu</option>
+                                <option value="1">Nam</option>
+                                <option value="2">Nữ</option>
+                                <option value="3">Khác</option>
+                            </select>
+                            <span asp-validation-for="Input.Gender" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="ut-field">
+                            <label asp-for="Input.PhoneNumber"></label>
+                            <input asp-for="Input.PhoneNumber" class="ut-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0912 345 678" />
+                            <small class="ut-muted d-block mt-1">Số sẽ được chuẩn hóa về dạng +84 khi lưu.</small>
+                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.ProvinceCode"></label>
+                            <select asp-for="Input.ProvinceCode" class="ut-select" id="provinceSelect">
+                                <option value="">Chọn Tỉnh/Thành phố</option>
+                                @foreach (var province in Model.Provinces)
+                                {
+                                    <option value="@province.Code">@province.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.ProvinceCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="ut-field">
+                            <label asp-for="Input.WardCode"></label>
+                            <select asp-for="Input.WardCode" class="ut-select" id="wardSelect" disabled="@(Model.Input.ProvinceCode is null)">
+                                <option value="">Chọn Phường/Xã</option>
+                                @foreach (var ward in Model.Wards)
+                                {
+                                    <option value="@ward.Code">@ward.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.WardCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="Input.StreetAddress"></label>
+                            <input asp-for="Input.StreetAddress" class="ut-input" autocomplete="street-address" maxlength="255" placeholder="Số nhà, tên đường" />
+                            <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="Input.Headline"></label>
+                            <input asp-for="Input.Headline" class="ut-input" maxlength="200" placeholder="Ví dụ: Sinh viên năm cuối ngành Công nghệ thông tin" />
+                            <span asp-validation-for="Input.Headline" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="Input.Summary"></label>
+                            <textarea asp-for="Input.Summary" class="ut-input" rows="5" maxlength="2000" placeholder="Giới thiệu ngắn gọn về mục tiêu và thế mạnh của bạn"></textarea>
+                            <span asp-validation-for="Input.Summary" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ut-field">
+                            <label asp-for="Input.AvatarUrl"></label>
+                            <input asp-for="Input.AvatarUrl" class="ut-input" type="url" maxlength="500" placeholder="https://..." />
+                            <span asp-validation-for="Input.AvatarUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="ut-btn ut-btn-primary">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thông tin
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const provinceSelect = document.getElementById("provinceSelect");
+            const wardSelect = document.getElementById("wardSelect");
+            const wardsUrl = '@Url.Action("GetWards", "StudentProfile")';
+
+            provinceSelect.addEventListener("change", async () => {
+                const provinceCode = provinceSelect.value;
+                wardSelect.replaceChildren(new Option("Chọn Phường/Xã", ""));
+                wardSelect.disabled = !provinceCode;
+                if (!provinceCode) return;
+
+                try {
+                    const response = await fetch(`${wardsUrl}?provinceCode=${encodeURIComponent(provinceCode)}`);
+                    if (!response.ok) throw new Error("Không tải được danh sách phường/xã.");
+                    const wards = await response.json();
+                    for (const ward of wards) {
+                        wardSelect.add(new Option(ward.name, ward.code));
+                    }
+                } catch {
+                    wardSelect.add(new Option("Không tải được danh sách. Vui lòng thử lại.", ""));
+                }
+            });
+        })();
+    </script>
+}

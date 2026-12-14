@@ -32,7 +32,10 @@ namespace Source.Repositories
         {
             IQueryable<MatchingResult> query =
                 from result in _dbSet
-                where result.JobPostingId == jobPostingId && result.IsLatest
+                where result.JobPostingId == jobPostingId
+                   && result.IsLatest
+                   && result.CV.StudentProfile.DeletedAt == null
+                   && result.CV.StudentProfile.IsOpenToWork
                 orderby result.Score descending
                 select result;
 

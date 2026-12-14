@@ -1,6 +1,7 @@
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Services
 {
@@ -14,19 +15,22 @@ namespace Source.Services
         private readonly IStudentExperienceRepository _experienceRepository;
         private readonly IStudentSkillRepository _studentSkillRepository;
         private readonly ISkillRepository _skillRepository;
+        private readonly ILocationService _locationService;
 
         public StudentProfileService(
             IStudentProfileRepository profileRepository,
             IStudentEducationRepository educationRepository,
             IStudentExperienceRepository experienceRepository,
             IStudentSkillRepository studentSkillRepository,
-            ISkillRepository skillRepository)
+            ISkillRepository skillRepository,
+            ILocationService locationService)
         {
             _profileRepository = profileRepository;
             _educationRepository = educationRepository;
             _experienceRepository = experienceRepository;
             _studentSkillRepository = studentSkillRepository;
             _skillRepository = skillRepository;
+            _locationService = locationService;
         }
 
         // =============================== Hồ sơ ===============================
@@ -79,28 +83,73 @@ namespace Source.Services
             StudentProfile profile = await GetProfileOrThrowAsync(studentProfileId);
 
             // Bước 2: kiểm tra dữ liệu theo ràng buộc của DB.
-            if (string.IsNullOrWhiteSpace(profileData.FullName))
+            string? fullName = TextHelper.TrimOrNull(profileData.FullName);
+            if (fullName == null)
             {
                 throw new ArgumentException("Họ tên không được để trống.");
+            }
+            ValidateMaxLength(fullName, 150, "Họ và tên");
+            ValidateMaxLength(profileData.FamilyName, 50, "Họ");
+            ValidateMaxLength(profileData.GivenName, 50, "Tên");
+            ValidateMaxLength(profileData.StreetAddress, 255, "Địa chỉ");
+            ValidateMaxLength(profileData.Headline, 200, "Tiêu đề hồ sơ");
+            ValidateMaxLength(profileData.Summary, 2000, "Giới thiệu bản thân");
+            ValidateMaxLength(profileData.AvatarUrl, 500, "Đường dẫn ảnh đại diện");
+
+            string? avatarUrl = TextHelper.TrimOrNull(profileData.AvatarUrl);
+            if (avatarUrl != null
+                && (!Uri.TryCreate(avatarUrl, UriKind.Absolute, out Uri? parsedAvatarUrl)
+                    || (parsedAvatarUrl.Scheme != Uri.UriSchemeHttp && parsedAvatarUrl.Scheme != Uri.UriSchemeHttps)))
+            {
+                throw new ArgumentException("Đường dẫn ảnh đại diện phải bắt đầu bằng http:// hoặc https://.");
+            }
+
+            if (profileData.DateOfBirth is DateOnly birthDate
+                && birthDate > DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow)))
+            {
+                throw new ArgumentException("Ngày sinh không được ở tương lai.");
             }
             if (profileData.Gender != null && (profileData.Gender < 1 || profileData.Gender > 3))
             {
                 throw new ArgumentException("Giới tính không hợp lệ.");
             }
 
+            string? normalizedPhone = PhoneNumberHelper.NormalizeOptional(profileData.PhoneNumber);
+            if (profileData.ProvinceCode is int provinceCode)
+            {
+                List<Province> provinces = await _locationService.GetProvincesAsync();
+                if (!provinces.Any(province => province.Code == provinceCode))
+                {
+                    throw new ArgumentException("Tỉnh/Thành phố đã chọn không hợp lệ.");
+                }
+            }
+            if (profileData.WardCode is int wardCode)
+            {
+                if (profileData.ProvinceCode is not int selectedProvinceCode)
+                {
+                    throw new ArgumentException("Vui lòng chọn Tỉnh/Thành phố trước khi chọn Phường/Xã.");
+                }
+
+                List<Ward> wards = await _locationService.GetWardsAsync(selectedProvinceCode);
+                if (!wards.Any(ward => ward.Code == wardCode))
+                {
+                    throw new ArgumentException("Phường/Xã không thuộc Tỉnh/Thành phố đã chọn.");
+                }
+            }
+
             // Bước 3: chép dữ liệu mới.
-            profile.FullName = profileData.FullName.Trim();
+            profile.FullName = fullName;
             profile.FamilyName = TextHelper.TrimOrNull(profileData.FamilyName);
             profile.GivenName = TextHelper.TrimOrNull(profileData.GivenName);
             profile.DateOfBirth = profileData.DateOfBirth;
             profile.Gender = profileData.Gender;
-            profile.PhoneNumber = PhoneNumberHelper.NormalizeOptional(profileData.PhoneNumber);
+            profile.PhoneNumber = normalizedPhone;
             profile.ProvinceCode = profileData.ProvinceCode;
             profile.WardCode = profileData.WardCode;
             profile.StreetAddress = TextHelper.TrimOrNull(profileData.StreetAddress);
             profile.Headline = TextHelper.TrimOrNull(profileData.Headline);
             profile.Summary = TextHelper.TrimOrNull(profileData.Summary);
-            profile.AvatarUrl = TextHelper.TrimOrNull(profileData.AvatarUrl);
+            profile.AvatarUrl = avatarUrl;
             profile.UpdatedAt = DateTime.UtcNow;
 
             // Bước 4: lưu.
@@ -244,6 +293,11 @@ namespace Source.Services
             {
                 throw new ArgumentException("Số năm kinh nghiệm không được âm.");
             }
+            if (yearsOfExperience > 99.9m
+                || (yearsOfExperience.HasValue && decimal.Round(yearsOfExperience.Value, 1) != yearsOfExperience.Value))
+            {
+                throw new ArgumentException("Số năm kinh nghiệm tối đa 99,9 và chỉ có một chữ số thập phân.");
+            }
 
             // Bước 2: hồ sơ và kỹ năng phải tồn tại.
             await GetProfileOrThrowAsync(studentProfileId);
@@ -325,13 +379,26 @@ namespace Source.Services
         // Kiểm tra học vấn theo các ràng buộc CHECK trong DB.
         private static void ValidateEducation(StudentEducation data)
         {
+            int currentYear = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow)).Year;
+            if (data.UniversityId == Guid.Empty)
+            {
+                throw new ArgumentException("Vui lòng chọn trường.");
+            }
             if (data.Degree < 1 || data.Degree > 4)
             {
                 throw new ArgumentException("Bậc học không hợp lệ.");
             }
+            if (data.StartYear < 1900 || data.StartYear > currentYear)
+            {
+                throw new ArgumentException($"Năm bắt đầu phải từ 1900 đến {currentYear}.");
+            }
             if (data.ExpectedGraduationYear != null && data.ExpectedGraduationYear < data.StartYear)
             {
-                throw new ArgumentException("Năm tốt nghiệp phải sau năm bắt đầu.");
+                throw new ArgumentException("Năm tốt nghiệp dự kiến phải bằng hoặc sau năm bắt đầu.");
+            }
+            if (data.ExpectedGraduationYear > currentYear + 10)
+            {
+                throw new ArgumentException($"Năm tốt nghiệp dự kiến không được vượt quá {currentYear + 10}.");
             }
             if (data.GPAScale != null && data.GPAScale != 4 && data.GPAScale != 10)
             {
@@ -349,13 +416,14 @@ namespace Source.Services
                     throw new ArgumentException("GPA không hợp lệ so với thang điểm.");
                 }
             }
+            ValidateMaxLength(data.Description, 1000, "Mô tả học vấn");
         }
 
         // Chép dữ liệu học vấn.
         private static void CopyEducation(StudentEducation source, StudentEducation target)
         {
             target.UniversityId = source.UniversityId;
-            target.MajorId = source.MajorId;
+            target.MajorId = source.MajorId == Guid.Empty ? null : source.MajorId;
             target.Degree = source.Degree;
             target.StartYear = source.StartYear;
             target.ExpectedGraduationYear = source.ExpectedGraduationYear;
@@ -375,9 +443,30 @@ namespace Source.Services
             {
                 throw new ArgumentException("Tiêu đề không được để trống.");
             }
+            ValidateMaxLength(data.Title.Trim(), 200, "Vị trí hoặc tên dự án");
+            ValidateMaxLength(data.Organization, 200, "Công ty/Tổ chức");
+            ValidateMaxLength(data.Description, 2000, "Mô tả kinh nghiệm");
+
+            DateOnly today = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow));
+            if (data.StartDate < new DateOnly(1900, 1, 1))
+            {
+                throw new ArgumentException("Ngày bắt đầu không hợp lệ.");
+            }
+            if (data.StartDate > today)
+            {
+                throw new ArgumentException("Ngày bắt đầu không được ở tương lai.");
+            }
             if (data.EndDate != null && data.EndDate < data.StartDate)
             {
-                throw new ArgumentException("Ngày kết thúc phải sau ngày bắt đầu.");
+                throw new ArgumentException("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.");
+            }
+            if (data.EndDate > today)
+            {
+                throw new ArgumentException("Ngày kết thúc không được ở tương lai.");
+            }
+            if (data.EndDate < new DateOnly(1900, 1, 1))
+            {
+                throw new ArgumentException("Ngày kết thúc không hợp lệ.");
             }
         }
 
@@ -390,6 +479,14 @@ namespace Source.Services
             target.StartDate = source.StartDate;
             target.EndDate = source.EndDate;
             target.Description = TextHelper.TrimOrNull(source.Description);
+        }
+
+        private static void ValidateMaxLength(string? value, int maxLength, string fieldName)
+        {
+            if (value?.Length > maxLength)
+            {
+                throw new ArgumentException($"{fieldName} tối đa {maxLength} ký tự.");
+            }
         }
     }
 }

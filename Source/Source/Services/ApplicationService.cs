@@ -18,19 +18,22 @@ namespace Source.Services
         private readonly IApplicationStatusRepository _statusRepository;
         private readonly IJobPostingRepository _jobPostingRepository;
         private readonly ICVRepository _cvRepository;
+        private readonly IStudentProfileRepository _studentProfileRepository;
 
         public ApplicationService(
             IApplicationRepository applicationRepository,
             IApplicationStatusHistoryRepository historyRepository,
             IApplicationStatusRepository statusRepository,
             IJobPostingRepository jobPostingRepository,
-            ICVRepository cvRepository)
+            ICVRepository cvRepository,
+            IStudentProfileRepository studentProfileRepository)
         {
             _applicationRepository = applicationRepository;
             _historyRepository = historyRepository;
             _statusRepository = statusRepository;
             _jobPostingRepository = jobPostingRepository;
             _cvRepository = cvRepository;
+            _studentProfileRepository = studentProfileRepository;
         }
 
         // Lấy danh sách trạng thái.
@@ -51,6 +54,18 @@ namespace Source.Services
         public async Task<List<Application>> GetByJobPostingAsync(Guid jobPostingId, byte? statusId)
         {
             List<Application> applications = await _applicationRepository.GetByJobPostingAsync(jobPostingId, statusId);
+            Dictionary<Guid, string?> emails = await _studentProfileRepository.GetEmailsByUserIdsAsync(
+                applications
+                    .Where(application => application.StudentProfile?.ShowEmailToEmployers == true)
+                    .Select(application => application.StudentProfile!.UserId));
+            foreach (Application application in applications)
+            {
+                if (application.StudentProfile is not null)
+                {
+                    emails.TryGetValue(application.StudentProfile.UserId, out string? email);
+                    StudentProfilePrivacyHelper.ApplyEmployerContactPreferences(application.StudentProfile, email);
+                }
+            }
             return applications;
         }
 

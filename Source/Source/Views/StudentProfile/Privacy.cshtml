@@ -1,0 +1,70 @@
+@model Source.Models.ViewModels.StudentPrivacyViewModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Cài đặt quyền riêng tư";
+}
+
+<div class="ut-shell py-4">
+    <div class="w-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <p class="ut-muted mb-1">Hồ sơ sinh viên</p>
+                <h1 class="h3 mb-1">Cài đặt quyền riêng tư</h1>
+                <p class="ut-muted mb-0">Chọn khả năng được nhà tuyển dụng tìm thấy và thông tin liên hệ được chia sẻ.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Index">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Thông tin cá nhân
+                </a>
+                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Education">
+                    <i class="bi bi-mortarboard" aria-hidden="true"></i> Học vấn
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="status">@successMessage</div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
+        }
+
+        <section class="ut-card">
+            <div class="ut-card-head mb-3">
+                <h2 class="ut-card-title mb-0"><i class="bi bi-shield-lock ut-text-blue me-2" aria-hidden="true"></i>Ai có thể xem hồ sơ?</h2>
+            </div>
+
+            <form asp-controller="StudentProfile" asp-action="UpdatePrivacy" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="form-check form-switch border rounded-3 p-3 ps-5 mb-3">
+                    <input asp-for="IsOpenToWork" class="form-check-input" />
+                    <label asp-for="IsOpenToWork" class="form-check-label fw-semibold">Cho phép nhà tuyển dụng tìm thấy hồ sơ</label>
+                    <small class="ut-muted d-block mt-1">Tắt để hồ sơ không được xem là đang mở tìm việc trong các luồng tuyển dụng có hỗ trợ cài đặt này.</small>
+                </div>
+
+                <div class="form-check form-switch border rounded-3 p-3 ps-5 mb-3">
+                    <input asp-for="ShowPhoneToEmployers" class="form-check-input" />
+                    <label asp-for="ShowPhoneToEmployers" class="form-check-label fw-semibold">Hiển thị số điện thoại với nhà tuyển dụng</label>
+                    <small class="ut-muted d-block mt-1">Tắt để giữ số điện thoại riêng tư.</small>
+                </div>
+
+                <div class="form-check form-switch border rounded-3 p-3 ps-5 mb-3">
+                    <input asp-for="ShowEmailToEmployers" class="form-check-input" />
+                    <label asp-for="ShowEmailToEmployers" class="form-check-label fw-semibold">Hiển thị email với nhà tuyển dụng</label>
+                    <small class="ut-muted d-block mt-1">Tắt để giữ email đăng nhập riêng tư.</small>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="ut-btn ut-btn-primary">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu cài đặt
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

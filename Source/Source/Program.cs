@@ -25,8 +25,13 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 // EF Core + SQL Server (connection string lưu trong User Secrets)
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<AuditLogSaveChangesInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.AddInterceptors(serviceProvider.GetRequiredService<AuditLogSaveChangesInterceptor>());
+});
 
 // ===== ASP.NET Core Identity: xác thực bằng bảng Users / Roles trong database =====
 // AddIdentity đăng ký UserManager, SignInManager, RoleManager, PasswordHasher (PBKDF2)
@@ -222,7 +227,6 @@ builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IExportLogService, ExportLogService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>(); // dky dich vu luu file
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
-builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAccountService, AccountService>();
 
 var app = builder.Build();   // sau dòng này không được đăng ký thêm service

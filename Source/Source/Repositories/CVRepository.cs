@@ -83,7 +83,9 @@ namespace Source.Repositories
         {
             IQueryable<CV> query =
                 from cv in _dbSet
-                where cv.ParseStatus == CVParseStatuses.Pending && cv.DeletedAt == null
+                where cv.ParseStatus == CVParseStatuses.Pending
+                   && cv.DeletedAt == null
+                   && cv.StudentProfile.AllowAIProcessing
                 orderby cv.CreatedAt
                 select cv;
 

@@ -33,6 +33,11 @@
                 @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Student"))
                 {
                     <li>
+                        <a class="@TabClass("StudentProfile")" aria-current="@Current("StudentProfile")" asp-controller="StudentProfile" asp-action="Index">
+                            <i class="bi bi-person-vcard" aria-hidden="true"></i><span>Hồ sơ cá nhân</span>
+                        </a>
+                    </li>
+                    <li>
                         <a class="@TabClass("CV")" aria-current="@Current("CV")" asp-controller="CV" asp-action="Index">
                             <i class="bi bi-file-earmark-person" aria-hidden="true"></i><span>Quản lý CV</span>
                         </a>

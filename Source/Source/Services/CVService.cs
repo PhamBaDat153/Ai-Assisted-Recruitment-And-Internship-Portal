@@ -19,11 +19,16 @@ namespace Source.Services
 
         private readonly ICVRepository _cvRepository;
         private readonly ICVParsedSkillRepository _parsedSkillRepository;
+        private readonly IStudentProfileRepository _studentProfileRepository;
 
-        public CVService(ICVRepository cvRepository, ICVParsedSkillRepository parsedSkillRepository)
+        public CVService(
+            ICVRepository cvRepository,
+            ICVParsedSkillRepository parsedSkillRepository,
+            IStudentProfileRepository studentProfileRepository)
         {
             _cvRepository = cvRepository;
             _parsedSkillRepository = parsedSkillRepository;
+            _studentProfileRepository = studentProfileRepository;
         }
 
         // Lấy các CV của sinh viên.
@@ -172,6 +177,12 @@ namespace Source.Services
             if (cv == null)
             {
                 throw new KeyNotFoundException("Không tìm thấy CV.");
+            }
+
+            StudentProfile? studentProfile = await _studentProfileRepository.GetByIdAsync(cv.StudentProfileId);
+            if (studentProfile is null || !studentProfile.AllowAIProcessing)
+            {
+                throw new InvalidOperationException("Sinh viên chưa cho phép AI xử lý hồ sơ này.");
             }
 
             // Bước 2: xóa các kỹ năng trích xuất của lần phân tích trước (nếu có).

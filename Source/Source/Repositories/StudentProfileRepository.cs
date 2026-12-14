@@ -70,5 +70,19 @@ namespace Source.Repositories
                 .FirstOrDefaultAsync();
             return result;
         }
+
+        public async Task<Dictionary<Guid, string?>> GetEmailsByUserIdsAsync(IEnumerable<Guid> userIds)
+        {
+            Guid[] ids = userIds.Distinct().ToArray();
+            if (ids.Length == 0)
+            {
+                return [];
+            }
+
+            return await _context.Users
+                .AsNoTracking()
+                .Where(user => ids.Contains(user.Id))
+                .ToDictionaryAsync(user => user.Id, user => user.Email);
+        }
     }
 }
