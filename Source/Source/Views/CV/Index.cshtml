@@ -1,4 +1,5 @@
 ﻿@using Source.Constants
+@using Source.Services.Interfaces
 @model Source.Models.ViewModels.CVIndexViewModel
 @{
     ViewData["Title"] = "Quản lý CV";
@@ -74,6 +75,20 @@
                         <i class="bi bi-upload" aria-hidden="true"></i>Tải lên CV
                     </button>
                 </div>
+
+                <fieldset class="ws-tags-field">
+                    <legend>Ngành ứng tuyển của CV</legend>
+                    <p class="ws-hint">CV chỉ nộp được vào tin tuyển dụng có ngành trùng. Chọn tối đa @IRecruitmentTagService.MaxTagsPerItem ngành.</p>
+                    <div class="ws-tag-picker" data-tag-limit="@IRecruitmentTagService.MaxTagsPerItem">
+                        @foreach (var tag in Model.AvailableTags)
+                        {
+                            <label class="ws-tag-option">
+                                <input type="checkbox" name="UploadForm.TagIds" value="@tag.Id" @(Model.UploadForm.TagIds.Contains(tag.Id) ? "checked" : null) />
+                                <span>@tag.NameVi</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
             </form>
         </section>
 
@@ -110,6 +125,33 @@
                                         <span class="ut-badge ut-badge-solid"><i class="bi bi-star-fill" aria-hidden="true"></i>Mặc định</span>
                                     }
                                 </div>
+                                @{ var tagsOfCv = Model.CVTags.TryGetValue(cv.Id, out var found) ? found : new List<Source.Models.Entities.RecruitmentTag>(); }
+                                <div class="ws-cv-tags">
+                                    @if (tagsOfCv.Count == 0)
+                                    {
+                                        <span class="ws-cv-notag"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Chưa gắn ngành, chỉ nộp được vào tin không yêu cầu ngành</span>
+                                    }
+                                    @foreach (var tag in tagsOfCv)
+                                    {
+                                        <span class="ut-badge ut-badge-blue">@tag.NameVi</span>
+                                    }
+                                    <details class="ws-tag-edit">
+                                        <summary>@(tagsOfCv.Count == 0 ? "Gắn ngành" : "Sửa ngành")</summary>
+                                        <form asp-controller="CV" asp-action="UpdateTags" asp-route-id="@cv.Id" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <div class="ws-tag-picker" data-tag-limit="@IRecruitmentTagService.MaxTagsPerItem">
+                                                @foreach (var tag in Model.AvailableTags)
+                                                {
+                                                    <label class="ws-tag-option">
+                                                        <input type="checkbox" name="tagIds" value="@tag.Id" @(tagsOfCv.Any(t => t.Id == tag.Id) ? "checked" : null) />
+                                                        <span>@tag.NameVi</span>
+                                                    </label>
+                                                }
+                                            </div>
+                                            <button type="submit" class="ut-btn ut-btn-primary ut-btn-sm">Lưu ngành</button>
+                                        </form>
+                                    </details>
+                                </div>
                                 <p class="ws-cv-meta">
                                     <span>@cv.FileName</span>
                                     <span>@FormatFileSize(cv.FileSizeBytes)</span>
@@ -124,9 +166,13 @@
                                 {
                                     <p class="ws-cv-status is-failed"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>AI không đọc được tệp này, bạn có thể thêm kỹ năng thủ công</p>
                                 }
+                                else if (string.IsNullOrWhiteSpace(cv.ParsedText))
+                                {
+                                    <p class="ws-cv-status is-failed"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>Không đọc được chữ trong tệp (có thể là ảnh scan). Hãy tải bản PDF xuất từ Word/Canva để AI phân tích được.</p>
+                                }
                                 else
                                 {
-                                    <p class="ws-cv-status"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Đang chờ AI đọc CV</p>
+                                    <p class="ws-cv-status"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Đã đọc nội dung CV, đang chờ AI phân tích kỹ năng</p>
                                 }
                             </div>
 

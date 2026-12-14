@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Source.Authorization;
 using Source.Constants;
 using Source.Data;
+using Source.Utilities;
 using Source.Models.Entities;
 using Source.Repositories;
 using Source.Repositories.Interfaces;
@@ -22,6 +23,20 @@ builder.Services.AddControllersWithViews(options =>
     // Chặn tấn công CSRF: trang web lạ không thể gửi form thay người dùng đang đăng nhập.
     // Form viết bằng tag helper <form asp-controller=...> tự chèn token nên không cần làm thêm gì.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+    // Thông báo mặc định của model binding (khi giá trị gửi lên sai kiểu, bỏ trống...) bằng tiếng Việt
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustNotBeNullAccessor(_ => "Vui lòng nhập thông tin này.");
+    messages.SetMissingBindRequiredValueAccessor(field => $"Vui lòng nhập {field}.");
+    messages.SetMissingKeyOrValueAccessor(() => "Vui lòng nhập thông tin này.");
+    messages.SetMissingRequestBodyRequiredValueAccessor(() => "Thiếu dữ liệu gửi lên.");
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"Giá trị \"{value}\" không hợp lệ cho {field}.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"Giá trị \"{value}\" không hợp lệ.");
+    messages.SetUnknownValueIsInvalidAccessor(field => $"Giá trị của {field} không hợp lệ.");
+    messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Giá trị không hợp lệ.");
+    messages.SetValueIsInvalidAccessor(value => $"Giá trị \"{value}\" không hợp lệ.");
+    messages.SetValueMustBeANumberAccessor(field => $"{field} phải là số.");
+    messages.SetNonPropertyValueMustBeANumberAccessor(() => "Giá trị phải là số.");
 });
 
 // EF Core + SQL Server (connection string lưu trong User Secrets)
@@ -66,6 +81,8 @@ builder.Services.AddIdentity<User, Role>(options =>
     })
     // Lưu user/role bằng EF Core qua AppDbContext (bảng Users, Roles, UserRoles, ...).
     .AddEntityFrameworkStores<AppDbContext>()
+    // Thông báo lỗi của Identity (mật khẩu quá ngắn, email trùng...) bằng tiếng Việt
+    .AddErrorDescriber<VietnameseIdentityErrorDescriber>()
     // Bộ sinh token cho link xác nhận email và đặt lại mật khẩu.
     .AddDefaultTokenProviders();
 
@@ -186,6 +203,7 @@ builder.Services.AddScoped<IStudentEducationRepository, StudentEducationReposito
 builder.Services.AddScoped<IStudentExperienceRepository, StudentExperienceRepository>();
 builder.Services.AddScoped<IStudentSkillRepository, StudentSkillRepository>();
 builder.Services.AddScoped<ICVRepository, CVRepository>();
+builder.Services.AddScoped<IRecruitmentTagRepository, RecruitmentTagRepository>();
 builder.Services.AddScoped<ICVParsedSkillRepository, CVParsedSkillRepository>();
 // Ứng tuyển, phỏng vấn, tin nhắn, AI so khớp
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
@@ -215,6 +233,7 @@ builder.Services.AddScoped<ICompanyRecruiterService, CompanyRecruiterService>();
 builder.Services.AddScoped<IJobPostingService, JobPostingService>();
 builder.Services.AddScoped<IStudentProfileService, StudentProfileService>();
 builder.Services.AddScoped<ICVService, CVService>();
+builder.Services.AddScoped<IRecruitmentTagService, RecruitmentTagService>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddScoped<IInterviewService, InterviewService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
@@ -226,6 +245,7 @@ builder.Services.AddScoped<IUserConsentService, UserConsentService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IExportLogService, ExportLogService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>(); // dky dich vu luu file
+builder.Services.AddScoped<ICvTextExtractor, CvTextExtractor>(); // đọc chữ từ CV PDF/DOCX
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
 builder.Services.AddScoped<IAccountService, AccountService>();
 

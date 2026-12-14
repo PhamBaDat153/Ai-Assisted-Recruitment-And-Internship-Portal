@@ -14,7 +14,8 @@ namespace Source.Services.Interfaces
 
         // Tìm tin đang đăng theo bộ lọc, có phân trang (page bắt đầu từ 1). Tham số null = không lọc.
         Task<List<JobPosting>> SearchAsync(
-            string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode, int page, int pageSize);
+            string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode, int page, int pageSize,
+            IReadOnlyCollection<Guid>? tagIds = null);   // tagIds: tin có ít nhất một tag trong danh sách
 
         // Lấy tất cả tin của một công ty (trang quản lý của nhà tuyển dụng).
         Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
@@ -39,6 +40,9 @@ namespace Source.Services.Interfaces
 
         // Bỏ một kỹ năng khỏi tin.
         Task RemoveSkillAsync(Guid jobPostingId, Guid skillId, Guid employerProfileId);
+
+        // Gắn tag tuyển dụng cho tin (thay toàn bộ tag cũ, tối đa 5).
+        Task SetTagsAsync(Guid jobPostingId, IEnumerable<Guid>? tagIds, Guid employerProfileId);
 
         // Gửi tin cho quản trị viên kiểm duyệt.
         Task SubmitForReviewAsync(Guid jobPostingId, Guid employerProfileId);

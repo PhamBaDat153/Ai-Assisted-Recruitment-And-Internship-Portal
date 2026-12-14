@@ -10,6 +10,10 @@ namespace Source.Models.ViewModels
         public List<CV> CVs { get; set; } = new();
         public List<StudentSkill> ProfileSkills { get; set; } = new();
         public CVUploadInputModel UploadForm { get; set; } = new();
+
+        // Tag tuyển dụng: danh mục để chọn và tag đang gắn của từng CV (khóa là CVId)
+        public List<RecruitmentTag> AvailableTags { get; set; } = new();
+        public Dictionary<Guid, List<RecruitmentTag>> CVTags { get; set; } = new();
     }
 
     public class CVUploadInputModel
@@ -23,6 +27,9 @@ namespace Source.Models.ViewModels
 
         [Required(ErrorMessage = "Vui lòng chọn tệp CV (.pdf hoặc .docx).")]
         public IFormFile? CvFile { get; set; }
+
+        // Tag tuyển dụng của CV: CV chỉ nộp được vào tin có tag trùng
+        public List<Guid> TagIds { get; set; } = new();
     }
 
     public class CVReviewSkillsViewModel

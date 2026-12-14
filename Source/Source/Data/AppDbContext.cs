@@ -29,6 +29,8 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     public virtual DbSet<CVParsedSkill> CVParsedSkills { get; set; }
 
+    public virtual DbSet<CVTag> CVTags { get; set; }
+
     public virtual DbSet<Company> Companies { get; set; }
 
     public virtual DbSet<CompanyRecruiter> CompanyRecruiters { get; set; }
@@ -53,6 +55,8 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     public virtual DbSet<JobPostingSkill> JobPostingSkills { get; set; }
 
+    public virtual DbSet<JobPostingTag> JobPostingTags { get; set; }
+
     public virtual DbSet<JobPostingTranslation> JobPostingTranslations { get; set; }
 
     public virtual DbSet<Major> Majors { get; set; }
@@ -66,6 +70,8 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
     public virtual DbSet<Notification> Notifications { get; set; }
 
     public virtual DbSet<Province> Provinces { get; set; }
+
+    public virtual DbSet<RecruitmentTag> RecruitmentTags { get; set; }
 
     public virtual DbSet<Skill> Skills { get; set; }
 
@@ -322,6 +328,22 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
                 .HasForeignKey(d => d.SkillId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CVParsedSkills_Skills");
+        });
+
+        modelBuilder.Entity<CVTag>(entity =>
+        {
+            entity.HasKey(e => new { e.CVId, e.TagId });
+
+            entity.HasIndex(e => e.TagId, "IX_CVTags_TagId");
+
+            entity.HasOne(d => d.CV).WithMany(p => p.CVTags)
+                .HasForeignKey(d => d.CVId)
+                .HasConstraintName("FK_CVTags_CVs");
+
+            entity.HasOne(d => d.Tag).WithMany(p => p.CVTags)
+                .HasForeignKey(d => d.TagId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CVTags_RecruitmentTags");
         });
 
         modelBuilder.Entity<Company>(entity =>
@@ -693,6 +715,38 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
                 .HasForeignKey(d => d.SkillId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_JobPostingSkills_Skills");
+        });
+
+        modelBuilder.Entity<JobPostingTag>(entity =>
+        {
+            entity.HasKey(e => new { e.JobPostingId, e.TagId });
+
+            entity.HasIndex(e => e.TagId, "IX_JobPostingTags_TagId");
+
+            entity.HasOne(d => d.JobPosting).WithMany(p => p.JobPostingTags)
+                .HasForeignKey(d => d.JobPostingId)
+                .HasConstraintName("FK_JobPostingTags_JobPostings");
+
+            entity.HasOne(d => d.Tag).WithMany(p => p.JobPostingTags)
+                .HasForeignKey(d => d.TagId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_JobPostingTags_RecruitmentTags");
+        });
+
+        modelBuilder.Entity<RecruitmentTag>(entity =>
+        {
+            entity.HasIndex(e => e.Code, "UQ_RecruitmentTags_Code").IsUnique();
+
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.Code)
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.CreatedAt)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())", "DF_RecruitmentTags_CreatedAt");
+            entity.Property(e => e.IsActive).HasDefaultValue(true, "DF_RecruitmentTags_IsActive");
+            entity.Property(e => e.NameEn).HasMaxLength(100);
+            entity.Property(e => e.NameVi).HasMaxLength(100);
         });
 
         modelBuilder.Entity<JobPostingTranslation>(entity =>

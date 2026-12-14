@@ -4,6 +4,7 @@
    Script khởi tạo cơ sở dữ liệu - Microsoft SQL Server 2019+
    Nguồn: "Database Design - AI-Assisted Recruitment & Internship Portal"
           và ERD.drawio (39 bảng, 67 mối quan hệ)
+          + tag tuyển dụng (RecruitmentTags, JobPostingTags, CVTags): 42 bảng, 71 mối quan hệ
 
    Quy ước
    - Khóa chính: UNIQUEIDENTIFIER lưu giá trị UUIDv7 do ứng dụng tạo
@@ -120,6 +121,21 @@ CREATE TABLE dbo.Skills (
     CONSTRAINT PK_Skills PRIMARY KEY (Id),
     CONSTRAINT UQ_Skills_NormalizedName UNIQUE (NormalizedName),
     CONSTRAINT CK_Skills_Category CHECK (Category BETWEEN 1 AND 4)
+);
+
+-- RecruitmentTags: Danh mục tag tuyển dụng (nhóm ngành nghề). Gắn cho tin tuyển dụng và CV:
+-- CV chỉ nộp được vào tin có ít nhất một tag trùng với CV (tin chưa gắn tag thì nhận mọi CV). Ứng dụng kiểm tra luật này.
+CREATE TABLE dbo.RecruitmentTags (
+    Id              UNIQUEIDENTIFIER NOT NULL,  -- Khóa chính (UUIDv7 do ứng dụng sinh)
+    Code            VARCHAR(30)    NOT NULL,  -- Mã định danh (viết hoa, không dấu), dùng trong URL bộ lọc
+    NameVi          NVARCHAR(100)  NOT NULL,  -- Tên tiếng Việt
+    NameEn          NVARCHAR(100)  NOT NULL,  -- Tên tiếng Anh
+    SortOrder       SMALLINT       NOT NULL CONSTRAINT DF_RecruitmentTags_SortOrder DEFAULT (0),  -- Thứ tự hiển thị trong bộ lọc
+    IsActive        BIT            NOT NULL CONSTRAINT DF_RecruitmentTags_IsActive DEFAULT (1),  -- Còn dùng để gắn mới hay không
+    CreatedAt       DATETIME2(0)   NOT NULL CONSTRAINT DF_RecruitmentTags_CreatedAt DEFAULT (SYSUTCDATETIME()),  -- Thời điểm tạo (UTC)
+    CONSTRAINT PK_RecruitmentTags PRIMARY KEY (Id),
+    CONSTRAINT UQ_RecruitmentTags_Code UNIQUE (Code),
+    CONSTRAINT CK_RecruitmentTags_Code CHECK (Code NOT LIKE '%[^A-Z0-9_]%' COLLATE Latin1_General_BIN)
 );
 
 -- ApplicationStatuses: Các trạng thái của hồ sơ ứng tuyển (phễu tuyển dụng), có thứ tự hiển thị.
@@ -542,6 +558,16 @@ CREATE TABLE dbo.JobPostingSkills (
 );
 CREATE INDEX IX_JobPostingSkills_SkillId ON dbo.JobPostingSkills (SkillId);
 
+-- JobPostingTags: Tag tuyển dụng của tin (bảng trung gian nhiều-nhiều JobPostings - RecruitmentTags).
+CREATE TABLE dbo.JobPostingTags (
+    JobPostingId  UNIQUEIDENTIFIER NOT NULL,  -- Tin tuyển dụng
+    TagId         UNIQUEIDENTIFIER NOT NULL,  -- Tag tuyển dụng
+    CONSTRAINT PK_JobPostingTags PRIMARY KEY (JobPostingId, TagId),
+    CONSTRAINT FK_JobPostingTags_JobPostings FOREIGN KEY (JobPostingId) REFERENCES dbo.JobPostings (Id) ON DELETE CASCADE,
+    CONSTRAINT FK_JobPostingTags_RecruitmentTags FOREIGN KEY (TagId) REFERENCES dbo.RecruitmentTags (Id)
+);
+CREATE INDEX IX_JobPostingTags_TagId ON dbo.JobPostingTags (TagId);   -- lọc tin theo tag
+
 -- JobPostingReviews: Lịch sử kiểm duyệt tin tuyển dụng của quản trị viên. Chỉ thêm, không sửa.
 CREATE TABLE dbo.JobPostingReviews (
     Id                UNIQUEIDENTIFIER NOT NULL,  -- Khóa chính (UUIDv7 do ứng dụng sinh)
@@ -724,6 +750,16 @@ CREATE TABLE dbo.CVParsedSkills (
     CONSTRAINT CK_CVParsedSkills_Confidence CHECK (Confidence BETWEEN 0 AND 1)
 );
 CREATE INDEX IX_CVParsedSkills_SkillId ON dbo.CVParsedSkills (SkillId);
+
+-- CVTags: Tag tuyển dụng sinh viên chọn cho từng phiên bản CV (bảng trung gian nhiều-nhiều CVs - RecruitmentTags).
+CREATE TABLE dbo.CVTags (
+    CVId    UNIQUEIDENTIFIER NOT NULL,  -- Phiên bản CV
+    TagId   UNIQUEIDENTIFIER NOT NULL,  -- Tag tuyển dụng
+    CONSTRAINT PK_CVTags PRIMARY KEY (CVId, TagId),
+    CONSTRAINT FK_CVTags_CVs FOREIGN KEY (CVId) REFERENCES dbo.CVs (Id) ON DELETE CASCADE,
+    CONSTRAINT FK_CVTags_RecruitmentTags FOREIGN KEY (TagId) REFERENCES dbo.RecruitmentTags (Id)
+);
+CREATE INDEX IX_CVTags_TagId ON dbo.CVTags (TagId);   -- lọc CV theo tag
 GO
 
 /* =====================================================================

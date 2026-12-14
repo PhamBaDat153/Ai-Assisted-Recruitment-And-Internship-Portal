@@ -97,7 +97,7 @@ namespace Source.Repositories
         // Tìm tin đang đăng theo bộ lọc.
         public async Task<List<JobPosting>> SearchPublishedAsync(
             string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
-            DateOnly today, int skip, int take)
+            DateOnly today, int skip, int take, IReadOnlyCollection<Guid>? tagIds = null)
         {
             // Bước 1: điều kiện bắt buộc: đang đăng, chưa xóa, còn hạn nộp.
             IQueryable<JobPosting> query =
@@ -124,6 +124,11 @@ namespace Source.Repositories
             if (workMode != null)
             {
                 query = from posting in query where posting.WorkMode == workMode.Value select posting;
+            }
+            if (tagIds != null && tagIds.Count > 0)
+            {
+                // Tin có ít nhất một tag được chọn (SQL: EXISTS (SELECT 1 FROM JobPostingTags WHERE ... TagId IN (...)))
+                query = from posting in query where posting.JobPostingTags.Any(link => tagIds.Contains(link.TagId)) select posting;
             }
 
             // Bước 3: lọc theo từ khóa trong tiêu đề (tiêu đề nằm ở bảng JobPostingTranslations).

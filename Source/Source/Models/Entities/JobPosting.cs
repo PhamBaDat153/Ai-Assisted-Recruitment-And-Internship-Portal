@@ -73,6 +73,8 @@ public partial class JobPosting
 
     public virtual ICollection<JobPostingSkill> JobPostingSkills { get; set; } = new List<JobPostingSkill>();
 
+    public virtual ICollection<JobPostingTag> JobPostingTags { get; set; } = new List<JobPostingTag>();
+
     public virtual ICollection<JobPostingTranslation> JobPostingTranslations { get; set; } = new List<JobPostingTranslation>();
 
     public virtual ICollection<MatchingResult> MatchingResults { get; set; } = new List<MatchingResult>();

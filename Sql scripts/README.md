@@ -4,6 +4,11 @@
 |---|---|
 | `InitDatabase.sql` | **Xóa và tạo lại** database `RecruitmentPortal`: bảng, khóa, index, ràng buộc, quyền. Không chứa dữ liệu. |
 | `SeedData.sql` | Toàn bộ dữ liệu mẫu: tỉnh / phường, danh mục, và dữ liệu demo. |
+| `2026-12-14_AddStudentProfileCoverUrl.sql` | Cập nhật CSDL cũ: thêm cột ảnh bìa `StudentProfiles.CoverUrl`. |
+| `2026-12-14_AddRecruitmentTags.sql` | Cập nhật CSDL cũ: thêm tag tuyển dụng (`RecruitmentTags`, `JobPostingTags`, `CVTags`), danh mục 14 tag và gắn tag cho dữ liệu demo đang có. |
+
+CSDL tạo mới từ `InitDatabase.sql` + `SeedData.sql` đã có sẵn mọi thay đổi; chỉ chạy các file cập nhật
+(theo thứ tự ngày trong tên) cho CSDL tạo **trước** khi có thay đổi đó. Các file cập nhật chạy lại được.
 
 ## Cách chạy
 
@@ -25,7 +30,7 @@ sqlcmd -S localhost\SQLEXPRESS -E -I -f 65001 -b -i SeedData.sql
 
 1. **Tỉnh / thành phố và phường / xã**: mô hình 2 cấp sau sáp nhập 07/2025, ảnh chụp từ
    provinces.open-api.vn API v2 (34 tỉnh, 3.321 phường / xã). MERGE theo mã; mã không còn thì đặt `IsActive = 0`.
-2. **Danh mục**: vai trò, trạng thái hồ sơ, lĩnh vực, trường đại học, ngành (mã Bộ GD&ĐT), kỹ năng.
+2. **Danh mục**: vai trò, trạng thái hồ sơ, lĩnh vực, trường đại học, ngành (mã Bộ GD&ĐT), kỹ năng, tag tuyển dụng.
    MERGE theo khóa tự nhiên, Id cố định nên chạy lại không đổi Id.
 3. **Dữ liệu demo**: khoảng 50 dòng mỗi bảng nghiệp vụ, sinh ngẫu nhiên nhưng **cố định theo `@Seed`**
    (cùng seed cho cùng dữ liệu; thời gian tính tương đối so với lúc chạy).
@@ -69,6 +74,11 @@ Công ty 41-43 đang chờ duyệt, 44 bị từ chối, 45 bị đình chỉ (t
 | StudentSkills | 264 | CVs / CVParsedSkills | 50 / 187 |
 
 Bảng con (lịch sử, kỹ năng, khung giờ...) nhiều hơn 50 vì đi theo bảng cha.
+
+**Tag tuyển dụng**: 14 tag (`RecruitmentTags`), 53 dòng `JobPostingTags` (mỗi tin 1-2 tag theo mẫu tin),
+100 dòng `CVTags` (mỗi CV 1-4 tag theo định hướng nghề của sinh viên). Hồ sơ ứng tuyển chỉ được ghép khi CV có
+ít nhất một tag trùng với tin, nên còn **49** hồ sơ (16 buổi phỏng vấn); các bảng đi theo hồ sơ
+(lịch sử trạng thái, tin nhắn, kết quả so khớp...) có thể lệch vài dòng so với bảng trên.
 Lịch sử duyệt công ty / tin là append-only: một dòng "gửi duyệt" rồi một dòng quyết định.
 
 Phân bố trạng thái: tin 30 đang đăng / 6 đã đóng / 4 hết hạn / 4 chờ duyệt / 3 nháp / 3 bị từ chối;

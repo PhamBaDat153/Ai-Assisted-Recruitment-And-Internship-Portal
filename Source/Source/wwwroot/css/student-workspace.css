@@ -1221,3 +1221,138 @@
     flex-direction: column;
   }
 }
+
+/* ---------- Tag ngành của CV ---------- */
+.ws-tags-field {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--ut-border);
+  min-width: 0;
+}
+
+.ws-tags-field legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: var(--ut-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ws-tags-field .ws-hint {
+  margin: 2px 0 10px;
+}
+
+.ws-tag-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ws-tag-option {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.ws-tag-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ws-tag-option span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ut-border);
+  border-radius: 999px;
+  background: var(--ut-surface);
+  color: var(--ut-text-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ws-tag-option span::before {
+  content: "+";
+  color: var(--ut-muted);
+  font-weight: 600;
+}
+
+.ws-tag-option:hover span {
+  border-color: var(--ut-blue-line);
+  color: var(--ut-blue);
+}
+
+.ws-tag-option input:checked + span {
+  border-color: var(--ut-blue);
+  background: var(--ut-blue);
+  color: #ffffff;
+}
+
+.ws-tag-option input:checked + span::before {
+  content: "✓";
+  color: #ffffff;
+}
+
+.ws-tag-option input:focus-visible + span {
+  outline: 2px solid var(--ut-blue);
+  outline-offset: 2px;
+}
+
+.ws-tag-option input:disabled + span {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ws-cv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ws-cv-notag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ut-red);
+  font-size: 0.8125rem;
+}
+
+.ws-tag-edit {
+  flex-basis: 100%;
+}
+
+.ws-tag-edit summary {
+  display: inline-block;
+  color: var(--ut-blue);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ws-tag-edit summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-tag-edit[open] summary {
+  margin-bottom: 10px;
+}
+
+.ws-tag-edit form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 14px;
+  border-radius: var(--ut-radius);
+  background: var(--ut-surface-muted);
+}

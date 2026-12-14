@@ -1,6 +1,23 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
 <script>
+    // Thông báo mặc định của jQuery Validate bằng tiếng Việt (dùng khi thuộc tính không tự đặt ErrorMessage).
+    $.extend($.validator.messages, {
+        required: "Vui lòng nhập thông tin này.",
+        email: "Email không hợp lệ.",
+        url: "Đường dẫn không hợp lệ.",
+        date: "Ngày không hợp lệ.",
+        number: "Vui lòng nhập số.",
+        digits: "Chỉ được nhập chữ số.",
+        equalTo: "Giá trị nhập lại không khớp.",
+        maxlength: $.validator.format("Tối đa {0} ký tự."),
+        minlength: $.validator.format("Ít nhất {0} ký tự."),
+        rangelength: $.validator.format("Độ dài từ {0} đến {1} ký tự."),
+        range: $.validator.format("Giá trị từ {0} đến {1}."),
+        max: $.validator.format("Giá trị tối đa là {0}."),
+        min: $.validator.format("Giá trị tối thiểu là {0}.")
+    });
+
     // Luật cho [MustBeTrue] (Models/Validation/MustBeTrueAttribute.cs): checkbox phải được tick.
     $.validator.addMethod("mustbetrue", function (value, element) {
         return element.checked;

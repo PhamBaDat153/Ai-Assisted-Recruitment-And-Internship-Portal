@@ -373,3 +373,105 @@ body.ut-auth-page .ut-auth-card {
         animation: none !important;
     }
 }
+
+/* --------------------------------------------------------------------------
+   Trang đăng ký: đánh dấu mục bắt buộc và trạng thái lỗi
+   (chỉ áp dụng cho form .ut-register-form, các trang đăng nhập khác giữ nguyên)
+   -------------------------------------------------------------------------- */
+.ut-register-form .ut-required {
+    margin-left: 2px;
+    color: var(--ut-red);
+    font-weight: 700;
+}
+
+.ut-register-form .ut-field-legend {
+    float: none;
+    grid-column: 1 / -1;
+    width: auto;
+    margin: 0 0 2px;
+    padding: 0;
+    color: var(--ut-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ut-register-form .ut-field > label,
+.ut-register-form .ut-terms .form-check-label {
+    font-weight: 600;
+}
+
+/* Ô bị lỗi: viền đỏ, nền hồng nhạt, vòng focus đỏ */
+body.ut-auth-page .ut-register-form .ut-input.input-validation-error {
+    border-color: var(--ut-red);
+    background-color: #fff6f7;
+}
+
+body.ut-auth-page .ut-register-form .ut-input.input-validation-error:focus {
+    border-color: var(--ut-red);
+    box-shadow: 0 0 0 4px rgba(236, 27, 48, 0.14);
+}
+
+/* Ô đã nhập hợp lệ sau khi kiểm tra: viền xanh UEF */
+body.ut-auth-page .ut-register-form .ut-input.valid:not(:placeholder-shown) {
+    border-color: var(--ut-blue-line);
+}
+
+/* Lời nhắn lỗi dưới ô: có biểu tượng, cùng một kiểu cho mọi mục */
+.ut-register-form .field-validation-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--ut-red) !important;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.ut-register-form .field-validation-error::before {
+    content: "\f332";   /* bi-exclamation-circle-fill */
+    flex: 0 0 auto;
+    font-family: "bootstrap-icons";
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+/* Chưa chọn vai trò */
+.ut-register-form .ut-role:has(.input-validation-error) label {
+    border-color: var(--ut-red);
+}
+
+/* Chưa đồng ý điều khoản */
+.ut-register-form .ut-terms .form-check-input.input-validation-error {
+    border-color: var(--ut-red);
+    box-shadow: 0 0 0 3px rgba(236, 27, 48, 0.14);
+}
+
+.ut-register-form .ut-terms .field-validation-error {
+    margin-left: -1.5em;
+}
+
+/* Hộp lỗi chung (email đã đăng ký...) */
+.ut-register-form .validation-summary-errors {
+    border: 1px solid #f7a4ac;
+    border-left: 4px solid var(--ut-red);
+    border-radius: 10px;
+    background: #fff6f7;
+    color: #8a0f1c;
+    font-size: 0.875rem;
+}
+
+.ut-register-form .validation-summary-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.ut-register-form .validation-summary-valid {
+    display: none;
+}
+
+/* Lời nhắn lỗi điều khoản có class d-block của Bootstrap (!important): giữ bố cục biểu tượng + chữ */
+.ut-register-form .field-validation-error.d-block {
+    display: flex !important;
+}

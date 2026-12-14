@@ -14,6 +14,12 @@ namespace Source.Services.Interfaces
         // Lấy các CV của sinh viên.
         Task<List<CV>> GetByStudentAsync(Guid studentProfileId);
 
+        // Gắn tag tuyển dụng cho CV (thay toàn bộ tag cũ, tối đa 5 tag).
+        Task SetTagsAsync(Guid studentProfileId, Guid cvId, IEnumerable<Guid>? tagIds);
+
+        // Lọc CV mặc định của sinh viên đang tìm việc theo tag (có ít nhất một tag trong danh sách).
+        Task<List<CV>> FilterByTagsAsync(IEnumerable<Guid> tagIds, int take);
+
         // Lấy một CV, chỉ khi nó thuộc về sinh viên. Trả về null nếu không có.
         Task<CV?> GetForStudentAsync(Guid studentProfileId, Guid cvId);
 

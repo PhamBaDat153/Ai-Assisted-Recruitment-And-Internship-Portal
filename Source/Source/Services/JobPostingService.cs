@@ -17,6 +17,8 @@ namespace Source.Services
         private readonly ICompanyRepository _companyRepository;
         private readonly ICompanyRecruiterRepository _recruiterRepository;
         private readonly ISkillRepository _skillRepository;
+        private readonly IRecruitmentTagRepository _tagRepository;
+        private readonly IRecruitmentTagService _tagService;
 
         public JobPostingService(
             IJobPostingRepository jobPostingRepository,
@@ -25,8 +27,12 @@ namespace Source.Services
             IJobPostingReviewRepository reviewRepository,
             ICompanyRepository companyRepository,
             ICompanyRecruiterRepository recruiterRepository,
-            ISkillRepository skillRepository)
+            ISkillRepository skillRepository,
+            IRecruitmentTagRepository tagRepository,
+            IRecruitmentTagService tagService)
         {
+            _tagRepository = tagRepository;
+            _tagService = tagService;
             _jobPostingRepository = jobPostingRepository;
             _translationRepository = translationRepository;
             _postingSkillRepository = postingSkillRepository;
@@ -45,7 +51,8 @@ namespace Source.Services
 
         // Tìm tin đang đăng.
         public async Task<List<JobPosting>> SearchAsync(
-            string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode, int page, int pageSize)
+            string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode, int page, int pageSize,
+            IReadOnlyCollection<Guid>? tagIds = null)
         {
             // Bước 1: chặn giá trị phân trang không hợp lệ.
             if (page < 1)
@@ -63,7 +70,7 @@ namespace Source.Services
             // Bước 3: gọi repository với ngày hôm nay để loại tin đã hết hạn.
             string? trimmedKeyword = TextHelper.TrimOrNull(keyword);
             List<JobPosting> postings = await _jobPostingRepository.SearchPublishedAsync(
-                trimmedKeyword, industryId, provinceCode, jobType, workMode, Today(), skip, pageSize);
+                trimmedKeyword, industryId, provinceCode, jobType, workMode, Today(), skip, pageSize, tagIds);
             return postings;
         }
 
@@ -209,6 +216,18 @@ namespace Source.Services
             }
 
             await _postingSkillRepository.SaveChangesAsync();
+        }
+
+        // Gắn tag tuyển dụng cho tin (thay toàn bộ tag cũ, tối đa 5). Tin có tag chỉ nhận CV có tag trùng.
+        public async Task SetTagsAsync(Guid jobPostingId, IEnumerable<Guid>? tagIds, Guid employerProfileId)
+        {
+            // Bước 1: tìm tin, kiểm tra quyền và trạng thái (giống sửa kỹ năng).
+            await GetEditablePostingAsync(jobPostingId, employerProfileId);
+
+            // Bước 2: kiểm tra tag rồi thay.
+            List<Guid> validTagIds = await _tagService.ValidateSelectionAsync(tagIds);
+            await _tagRepository.ReplaceJobPostingTagsAsync(jobPostingId, validTagIds);
+            await _tagRepository.SaveChangesAsync();
         }
 
         // Bỏ kỹ năng khỏi tin.

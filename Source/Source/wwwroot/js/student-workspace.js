@@ -26,3 +26,17 @@
     hideUnneededToggles();
     window.addEventListener("resize", hideUnneededToggles);
 })();
+
+// Ô chọn tag: tối đa data-tag-limit tag, đủ thì khóa các ô còn lại
+(() => {
+    document.querySelectorAll("[data-tag-limit]").forEach(picker => {
+        const limit = Number(picker.dataset.tagLimit) || 5;
+        const boxes = [...picker.querySelectorAll('input[type="checkbox"]')];
+        const update = () => {
+            const full = boxes.filter(box => box.checked).length >= limit;
+            boxes.forEach(box => { if (!box.checked) box.disabled = full; });
+        };
+        boxes.forEach(box => box.addEventListener("change", update));
+        update();
+    });
+})();

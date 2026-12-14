@@ -20,15 +20,51 @@ namespace Source.Services
         private readonly ICVRepository _cvRepository;
         private readonly ICVParsedSkillRepository _parsedSkillRepository;
         private readonly IStudentProfileRepository _studentProfileRepository;
+        private readonly IRecruitmentTagRepository _tagRepository;
+        private readonly IRecruitmentTagService _tagService;
 
         public CVService(
             ICVRepository cvRepository,
             ICVParsedSkillRepository parsedSkillRepository,
-            IStudentProfileRepository studentProfileRepository)
+            IStudentProfileRepository studentProfileRepository,
+            IRecruitmentTagRepository tagRepository,
+            IRecruitmentTagService tagService)
         {
             _cvRepository = cvRepository;
             _parsedSkillRepository = parsedSkillRepository;
             _studentProfileRepository = studentProfileRepository;
+            _tagRepository = tagRepository;
+            _tagService = tagService;
+        }
+
+        // Gắn tag tuyển dụng cho CV (thay toàn bộ tag cũ). CV chỉ nộp được vào tin có tag trùng.
+        public async Task SetTagsAsync(Guid studentProfileId, Guid cvId, IEnumerable<Guid>? tagIds)
+        {
+            // Bước 1: CV phải thuộc về sinh viên.
+            await GetOwnedCVAsync(studentProfileId, cvId);
+
+            // Bước 2: kiểm tra tag (tồn tại, đang dùng, tối đa 5) rồi thay.
+            List<Guid> validTagIds = await _tagService.ValidateSelectionAsync(tagIds);
+            await _tagRepository.ReplaceCVTagsAsync(cvId, validTagIds);
+            await _tagRepository.SaveChangesAsync();
+        }
+
+        // Lọc CV theo tag (cho nhà tuyển dụng tìm ứng viên): CV mặc định của sinh viên đang tìm việc,
+        // có ít nhất một tag trong danh sách.
+        public async Task<List<CV>> FilterByTagsAsync(IEnumerable<Guid> tagIds, int take)
+        {
+            List<Guid> ids = tagIds.Where(id => id != Guid.Empty).Distinct().ToList();
+            if (ids.Count == 0)
+            {
+                return [];
+            }
+            if (take < 1 || take > 100)
+            {
+                take = 50;
+            }
+
+            List<CV> cvs = await _cvRepository.GetOpenToWorkDefaultsByTagsAsync(ids, take);
+            return cvs;
         }
 
         // Lấy các CV của sinh viên.
@@ -94,6 +130,8 @@ namespace Source.Services
             newCv.FileHashSha256 = fileInfo.FileHashSha256;
             newCv.IsDefault = isFirstDefault;
             newCv.ParseStatus = CVParseStatuses.Pending;
+            // Chữ đọc từ tệp lúc tải lên; AI phân tích dựa trên nội dung này (ParseStatus vẫn "Chờ phân tích")
+            newCv.ParsedText = TextHelper.TrimOrNull(fileInfo.ParsedText);
 
             // Bước 5: lưu.
             await _cvRepository.AddAsync(newCv);

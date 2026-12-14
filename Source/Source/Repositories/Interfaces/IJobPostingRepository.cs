@@ -20,7 +20,7 @@ namespace Source.Repositories.Interfaces
         // Tham số null nghĩa là không lọc theo tiêu chí đó.
         Task<List<JobPosting>> SearchPublishedAsync(
             string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
-            DateOnly today, int skip, int take);
+            DateOnly today, int skip, int take, IReadOnlyCollection<Guid>? tagIds = null);   // tagIds: có ít nhất một tag
 
         // Lấy các tin đang đăng của một công ty (để đóng hàng loạt khi công ty bị đình chỉ).
         Task<List<JobPosting>> GetPublishedByCompanyAsync(Guid companyId);

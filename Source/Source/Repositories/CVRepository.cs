@@ -52,6 +52,29 @@ namespace Source.Repositories
             return result;
         }
 
+        // Lọc CV theo tag: CV mặc định, chưa xóa, của sinh viên đang tìm việc, có ít nhất một tag trong danh sách.
+        public async Task<List<CV>> GetOpenToWorkDefaultsByTagsAsync(IReadOnlyCollection<Guid> tagIds, int take)
+        {
+            // SQL: SELECT TOP (@take) cv.* FROM CVs cv JOIN StudentProfiles sp ON sp.Id = cv.StudentProfileId
+            //      WHERE cv.IsDefault = 1 AND cv.DeletedAt IS NULL AND sp.IsOpenToWork = 1 AND sp.DeletedAt IS NULL
+            //        AND EXISTS (SELECT 1 FROM CVTags t WHERE t.CVId = cv.Id AND t.TagId IN (@tagIds))
+            IQueryable<CV> query =
+                from cv in _dbSet
+                where cv.IsDefault && cv.DeletedAt == null
+                   && cv.StudentProfile.IsOpenToWork && cv.StudentProfile.DeletedAt == null
+                   && cv.CVTags.Any(link => tagIds.Contains(link.TagId))
+                orderby cv.CreatedAt descending
+                select cv;
+
+            List<CV> result = await query
+                .Include(cv => cv.StudentProfile)
+                .Include(cv => cv.CVTags).ThenInclude(link => link.Tag)
+                .Take(take)
+                .AsNoTracking()
+                .ToListAsync();
+            return result;
+        }
+
         // Lấy CV mặc định của sinh viên.
         public async Task<CV?> GetDefaultAsync(Guid studentProfileId)
         {

@@ -21,6 +21,8 @@ namespace Source.Controllers
         private readonly UserManager<User> _userManager;
         private readonly AppDbContext _dbContext;
         private readonly IWebHostEnvironment _env;
+        private readonly ICvTextExtractor _cvTextExtractor;
+        private readonly IRecruitmentTagService _tagService;
 
         public CVController(
             ICVService cvService,
@@ -29,7 +31,9 @@ namespace Source.Controllers
             ISkillService skillService,
             UserManager<User> userManager,
             AppDbContext dbContext,
-            IWebHostEnvironment env)
+            IWebHostEnvironment env,
+            ICvTextExtractor cvTextExtractor,
+            IRecruitmentTagService tagService)
         {
             _cvService = cvService;
             _fileStorageService = fileStorageService;
@@ -38,6 +42,8 @@ namespace Source.Controllers
             _userManager = userManager;
             _dbContext = dbContext;
             _env = env;
+            _cvTextExtractor = cvTextExtractor;
+            _tagService = tagService;
         }
 
         // GET: /CV
@@ -57,7 +63,9 @@ namespace Source.Controllers
             {
                 StudentProfile = profile,
                 CVs = cvs,
-                ProfileSkills = profileSkills
+                ProfileSkills = profileSkills,
+                AvailableTags = await _tagService.GetActiveAsync(),
+                CVTags = await _tagService.GetByCVsAsync(cvs.Select(cv => cv.Id).ToList())
             };
 
             return View(viewModel);
@@ -92,7 +100,10 @@ namespace Source.Controllers
                 // 1. Kiểm tra định dạng, dung lượng (<= 5MB), tính SHA-256 và tải lên Cloudinary
                 uploadResult = await _fileStorageService.UploadCvAsync(model.CvFile);
 
-                // 2. Lưu thông tin phiên bản CV vào SQL Server
+                // 2. Đọc chữ trong CV ngay trên máy chủ để AI phân tích sau (null nếu là ảnh scan / không đọc được)
+                string? cvText = await _cvTextExtractor.ExtractAsync(model.CvFile, uploadResult.ContentType);
+
+                // 3. Lưu thông tin phiên bản CV vào SQL Server
                 var cvEntity = new CV
                 {
                     Title = model.Title.Trim(),
@@ -101,11 +112,21 @@ namespace Source.Controllers
                     StoragePath = uploadResult.StoragePath,
                     ContentType = uploadResult.ContentType,
                     FileSizeBytes = uploadResult.FileSizeBytes,
-                    FileHashSha256 = uploadResult.FileHashSha256
+                    FileHashSha256 = uploadResult.FileHashSha256,
+                    ParsedText = cvText
                 };
 
+                // Kiểm tra tag trước khi lưu để không phải xóa CV nếu tag sai
+                List<Guid> tagIds = await _tagService.ValidateSelectionAsync(model.TagIds);
+
                 CV createdCv = await _cvService.UploadAsync(profile.Id, cvEntity);
-                TempData["SuccessMessage"] = $"Đã tải lên CV \"{createdCv.Title}\" thành công.";
+                if (tagIds.Count > 0)
+                {
+                    await _cvService.SetTagsAsync(profile.Id, createdCv.Id, tagIds);
+                }
+                TempData["SuccessMessage"] = cvText is null
+                    ? $"Đã tải lên CV \"{createdCv.Title}\". Không đọc được chữ trong tệp (có thể là ảnh scan), nên AI sẽ không phân tích được CV này."
+                    : $"Đã tải lên CV \"{createdCv.Title}\" và đọc được nội dung để AI phân tích.";
             }
             catch (Exception ex)
             {
@@ -115,6 +136,30 @@ namespace Source.Controllers
                     await _fileStorageService.DeleteFileAsync(uploadResult.StoragePath);
                 }
 
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: /CV/UpdateTags/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateTags(Guid id, List<Guid>? tagIds)
+        {
+            StudentProfile? profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            try
+            {
+                await _cvService.SetTagsAsync(profile.Id, id, tagIds);
+                TempData["SuccessMessage"] = "Đã cập nhật tag ngành của CV.";
+            }
+            catch (Exception ex) when (ex is ArgumentException or KeyNotFoundException)
+            {
                 TempData["ErrorMessage"] = ex.Message;
             }
 

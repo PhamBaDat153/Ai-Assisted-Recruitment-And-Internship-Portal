@@ -8,7 +8,7 @@
    Phần 1. Tỉnh / thành phố (34) và phường / xã (3321) - mô hình 2 cấp sau 07/2025,
            ảnh chụp từ provinces.open-api.vn API v2.
    Phần 2. Danh mục: Roles (3), ApplicationStatuses (7), Industries (15),
-           Universities (33), Majors (37), Skills (140).
+           Universities (33), Majors (37), Skills (140), RecruitmentTags (14).
    Phần 3. Dữ liệu demo: khoảng 50 dòng mỗi bảng nghiệp vụ (tài khoản, công ty,
            tin tuyển dụng, sinh viên, CV, ứng tuyển, phỏng vấn, tin nhắn, AI, nhật ký...).
 
@@ -3426,7 +3426,7 @@ GO
 /* =====================================================================
    PHẦN 2. DANH MỤC (MERGE theo khóa tự nhiên, Id cố định dạng UUIDv7
    0193a000-0000-7000-8000-000000000NNN: 001-003 Roles, 1xx Industries,
-   2xx-3xx Skills, 4xx Universities, 5xx Majors)
+   2xx-3xx Skills, 4xx Universities, 5xx Majors, 6xx RecruitmentTags)
    ===================================================================== */
 
 SET NOCOUNT ON;
@@ -3727,12 +3727,36 @@ WHEN MATCHED THEN UPDATE SET Name = s.Name, Category = s.Category, IsApproved = 
 WHEN NOT MATCHED BY TARGET THEN
     INSERT (Id, Name, NormalizedName, Category, IsApproved, IsActive) VALUES (s.Id, s.Name, s.NormalizedName, s.Category, 1, 1);
 
+-- ---------------------------------------------------------------- RecruitmentTags (tag tuyển dụng theo nhóm ngành)
+MERGE dbo.RecruitmentTags AS t
+USING (VALUES
+    ('0193a000-0000-7000-8000-000000000601', 'LAP_TRINH',   N'Lập trình phần mềm',        N'Software development',     1),
+    ('0193a000-0000-7000-8000-000000000602', 'KIEM_THU',    N'Kiểm thử phần mềm',         N'Software testing',         2),
+    ('0193a000-0000-7000-8000-000000000603', 'DU_LIEU_AI',  N'Dữ liệu và AI',             N'Data and AI',              3),
+    ('0193a000-0000-7000-8000-000000000604', 'THIET_KE',    N'Thiết kế UI/UX',            N'UI/UX design',             4),
+    ('0193a000-0000-7000-8000-000000000605', 'MARKETING',   N'Marketing',                 N'Marketing',                5),
+    ('0193a000-0000-7000-8000-000000000606', 'TMDT',        N'Thương mại điện tử',        N'E-commerce',               6),
+    ('0193a000-0000-7000-8000-000000000607', 'KINH_DOANH',  N'Kinh doanh - Bán hàng',     N'Sales',                    7),
+    ('0193a000-0000-7000-8000-000000000608', 'KE_TOAN',     N'Kế toán - Kiểm toán',       N'Accounting and audit',     8),
+    ('0193a000-0000-7000-8000-000000000609', 'TAI_CHINH',   N'Tài chính - Ngân hàng',     N'Finance and banking',      9),
+    ('0193a000-0000-7000-8000-000000000610', 'LOGISTICS',   N'Xuất nhập khẩu - Logistics', N'Import-export and logistics', 10),
+    ('0193a000-0000-7000-8000-000000000611', 'CO_KHI',      N'Cơ khí - Sản xuất',         N'Mechanical engineering',   11),
+    ('0193a000-0000-7000-8000-000000000612', 'KHACH_SAN',   N'Du lịch - Khách sạn',       N'Hospitality and tourism',  12),
+    ('0193a000-0000-7000-8000-000000000613', 'GIAO_DUC',    N'Giáo dục - Đào tạo',        N'Education',                13),
+    ('0193a000-0000-7000-8000-000000000614', 'Y_DUOC',      N'Y tế - Dược',               N'Healthcare and pharmacy',  14)
+) AS s (Id, Code, NameVi, NameEn, SortOrder)
+ON t.Code = s.Code
+WHEN MATCHED THEN UPDATE SET NameVi = s.NameVi, NameEn = s.NameEn, SortOrder = s.SortOrder, IsActive = 1
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT (Id, Code, NameVi, NameEn, SortOrder, IsActive) VALUES (s.Id, s.Code, s.NameVi, s.NameEn, s.SortOrder, 1);
+
 COMMIT TRANSACTION;
 
 DECLARE @Summary NVARCHAR(200) = CONCAT(N'Industries: ', (SELECT COUNT(*) FROM dbo.Industries),
     N'; Universities: ', (SELECT COUNT(*) FROM dbo.Universities),
     N'; Majors: ', (SELECT COUNT(*) FROM dbo.Majors),
-    N'; Skills: ', (SELECT COUNT(*) FROM dbo.Skills));
+    N'; Skills: ', (SELECT COUNT(*) FROM dbo.Skills),
+    N'; RecruitmentTags: ', (SELECT COUNT(*) FROM dbo.RecruitmentTags));
 PRINT @Summary;
 GO
 
@@ -3808,6 +3832,7 @@ BEGIN
     DELETE FROM dbo.ApplicationStatusHistory;
     DELETE FROM dbo.Applications;
     DELETE FROM dbo.CVParsedSkills;
+    DELETE FROM dbo.CVTags;
     DELETE FROM dbo.CVs;
     DELETE FROM dbo.StudentSkills;
     DELETE FROM dbo.StudentExperiences;
@@ -3816,6 +3841,7 @@ BEGIN
     DELETE FROM dbo.ExportLogs;
     DELETE FROM dbo.JobPostingReviews;
     DELETE FROM dbo.JobPostingSkills;
+    DELETE FROM dbo.JobPostingTags;
     DELETE FROM dbo.JobPostingTranslations;
     DELETE FROM dbo.JobPostings;
     DELETE FROM dbo.CompanyRecruiters;
@@ -4061,6 +4087,32 @@ INTO #TrSkill
 FROM #Tr t CROSS APPLY STRING_SPLIT(t.Skills, ';') s
 JOIN dbo.Skills sk ON sk.Name = s.value;
 
+-- Tag của từng mẫu tin tuyển dụng (TplKey) và từng định hướng nghề của sinh viên (TrackKey).
+-- CV mang tag theo định hướng; tin mang tag theo mẫu. Ứng tuyển chỉ hợp lệ khi có ít nhất một tag trùng.
+SELECT v.TplKey, tg.Id AS TagId
+INTO #TplTag
+FROM (VALUES ('dotnet', 'LAP_TRINH'), ('java', 'LAP_TRINH'), ('frontend', 'LAP_TRINH'), ('mobile', 'LAP_TRINH'),
+             ('tester', 'KIEM_THU'), ('tester', 'LAP_TRINH'),
+             ('data_analyst', 'DU_LIEU_AI'), ('ai_engineer', 'DU_LIEU_AI'), ('ai_engineer', 'LAP_TRINH'),
+             ('uiux', 'THIET_KE'),
+             ('digital_marketing', 'MARKETING'), ('content', 'MARKETING'), ('ecommerce_ops', 'TMDT'),
+             ('accountant', 'KE_TOAN'), ('auditor', 'KE_TOAN'), ('credit', 'TAI_CHINH'),
+             ('import_export', 'LOGISTICS'), ('warehouse', 'LOGISTICS'), ('mech', 'CO_KHI'),
+             ('receptionist', 'KHACH_SAN'), ('teacher', 'GIAO_DUC'), ('pharma', 'Y_DUOC'), ('sales', 'KINH_DOANH')) v (TplKey, TagCode)
+JOIN dbo.RecruitmentTags tg ON tg.Code = v.TagCode;
+
+SELECT v.TrackKey, tg.Id AS TagId
+INTO #TrTag
+FROM (VALUES ('dev', 'LAP_TRINH'), ('dev', 'KIEM_THU'),
+             ('data', 'DU_LIEU_AI'), ('data', 'LAP_TRINH'),
+             ('design', 'THIET_KE'),
+             ('marketing', 'MARKETING'), ('marketing', 'TMDT'), ('marketing', 'KINH_DOANH'),
+             ('finance', 'KE_TOAN'), ('finance', 'TAI_CHINH'),
+             ('logistics', 'LOGISTICS'),
+             ('engineering', 'CO_KHI'),
+             ('service', 'KHACH_SAN'), ('service', 'GIAO_DUC'), ('service', 'Y_DUOC'), ('service', 'KINH_DOANH')) v (TrackKey, TagCode)
+JOIN dbo.RecruitmentTags tg ON tg.Code = v.TagCode;
+
 SELECT i = CAST(ROW_NUMBER() OVER (ORDER BY v.Ord) AS INT), v.Vi, v.En
 INTO #Benefit
 FROM (VALUES (1, N'Lương tháng 13 và thưởng theo hiệu quả', N'13th-month salary and performance bonus'),
@@ -4247,7 +4299,7 @@ CROSS APPLY (SELECT CompanyOrd = COALESCE(p.ForcedCompany,
     (SELECT TOP 1 w.Ord FROM #CoW w WHERE w.CumTo > dbo.SeedDemo_Rand(@Seed, CONCAT(N'pco', p.n)) * @CoWTotal ORDER BY w.CumTo))) a
 JOIN #Co c ON c.Ord = a.CompanyOrd;
 
-SELECT p.*, t.RoleVi, t.RoleEn, t.DutiesVi, t.DutiesEn, jt.JobType, lv.Lv,
+SELECT p.*, t.TplKey, t.RoleVi, t.RoleEn, t.DutiesVi, t.DutiesEn, jt.JobType, lv.Lv,
     TitleVi = CASE jt.JobType WHEN 1 THEN CONCAT(N'Thực tập sinh ', t.RoleVi) WHEN 3 THEN CONCAT(t.RoleVi, N' (bán thời gian)')
               ELSE CONCAT(t.RoleVi, CASE lv.Lv WHEN 2 THEN N' (Fresher)' WHEN 3 THEN N' (Junior)' ELSE N' (Middle)' END) END,
     TitleEn = CASE jt.JobType WHEN 1 THEN CONCAT(t.RoleEn, N' Intern') WHEN 3 THEN CONCAT(N'Part-time ', t.RoleEn)
@@ -4361,6 +4413,12 @@ FROM #P p JOIN #Tpl t ON t.RoleVi = p.RoleVi JOIN #TplSkill ts ON ts.TplKey = t.
 
 INSERT INTO dbo.JobPostingSkills (JobPostingId, SkillId, IsRequired, MinProficiencyLevel)
 SELECT p.Id, s.SkillId, s.IsRequired, s.MinLevel FROM #PSk s JOIN #P p ON p.n = s.n;
+
+-- Tag tuyển dụng của tin: theo mẫu tin (1-2 tag mỗi tin)
+SELECT p.n, tt.TagId INTO #PTag FROM #P p JOIN #TplTag tt ON tt.TplKey = p.TplKey;
+
+INSERT INTO dbo.JobPostingTags (JobPostingId, TagId)
+SELECT p.Id, pt.TagId FROM #PTag pt JOIN #P p ON p.n = pt.n;
 
 -- Kiểm duyệt tin: gửi duyệt -> admin duyệt / từ chối (tin nháp chưa gửi)
 INSERT INTO dbo.JobPostingReviews (Id, JobPostingId, Decision, Reason, SubmittedAt, ReviewedByUserId, ReviewedAt)
@@ -4499,9 +4557,16 @@ WHERE c.ParseStatus = 1 AND dbo.SeedDemo_Rand(@Seed, CONCAT(N'cvp', c.StudentOrd
 INSERT INTO dbo.CVParsedSkills (CVId, SkillId, Confidence, EvidenceText)
 SELECT CVId, SkillId, Confidence, CONCAT(N'Mục "Kỹ năng": ', Name) FROM #CVSk;
 
+-- Tag tuyển dụng của CV: theo định hướng nghề của sinh viên (1-4 tag mỗi CV)
+SELECT c.StudentOrd, c.CVId, tt.TagId INTO #CVTag
+FROM #CV c JOIN #S s ON s.Ord = c.StudentOrd JOIN #TrTag tt ON tt.TrackKey = s.TrackKey;
+
+INSERT INTO dbo.CVTags (CVId, TagId) SELECT CVId, TagId FROM #CVTag;
+
 /* ---------------------------------------------------------------------
    3.5 Ứng tuyển: 50 hồ sơ
    Sinh viên 1 nộp 4 hồ sơ; sinh viên 2-16 nộp vào công ty 1; sinh viên 17-47 mỗi người 1 hồ sơ.
+   Chỉ ghép sinh viên với tin có tag trùng với CV (luật ứng tuyển theo tag).
    --------------------------------------------------------------------- */
 
 SELECT p.n, p.Id, p.Status, p.CompanyOrd, p.PublishedAt, p.Headcount, p.TitleVi, p.ShortName, p.CreatorOrd,
@@ -4516,14 +4581,20 @@ SELECT s.Ord AS StudentOrd, p.n, p.CompanyOrd,
     WinStart = IIF(p.PublishedAt > DATEADD(DAY, 1, s.CreatedAt), p.PublishedAt, DATEADD(DAY, 1, s.CreatedAt)),
     WinEnd = p.EndAt
 INTO #Ov
-FROM #S s CROSS JOIN #PE p LEFT JOIN #Fit f ON f.StudentOrd = s.Ord AND f.n = p.n;
+FROM #S s CROSS JOIN #PE p LEFT JOIN #Fit f ON f.StudentOrd = s.Ord AND f.n = p.n
+-- Luật tag: CV phải có ít nhất một tag trùng với tin (tin không có tag thì nhận mọi CV)
+WHERE NOT EXISTS (SELECT 1 FROM #PTag pt WHERE pt.n = p.n)
+   OR EXISTS (SELECT 1 FROM #PTag pt JOIN #CVTag ct ON ct.TagId = pt.TagId WHERE pt.n = p.n AND ct.StudentOrd = s.Ord);
 DELETE FROM #Ov WHERE DATEDIFF(MINUTE, WinStart, WinEnd) < 180;
 
 SELECT o.StudentOrd, o.n, o.WinStart, o.WinEnd
 INTO #Pick
 FROM (SELECT o.*, rn = ROW_NUMBER() OVER (PARTITION BY o.StudentOrd ORDER BY o.Score DESC, o.n)
       FROM #Ov o
-      WHERE o.StudentOrd = 1 OR o.StudentOrd BETWEEN 17 AND 47 OR (o.StudentOrd BETWEEN 2 AND 16 AND o.CompanyOrd = 1)) o
+      WHERE o.StudentOrd = 1 OR o.StudentOrd BETWEEN 17 AND 47
+         -- sinh viên 2-16 nộp vào công ty 1; ai không có tin công ty 1 trùng tag thì nộp tin khác
+         OR (o.StudentOrd BETWEEN 2 AND 16 AND (o.CompanyOrd = 1
+             OR NOT EXISTS (SELECT 1 FROM #Ov o2 WHERE o2.StudentOrd = o.StudentOrd AND o2.CompanyOrd = 1)))) o
 WHERE o.rn <= IIF(o.StudentOrd = 1, 4, 1);
 
 -- Đường đi trạng thái: 1 Submitted, 2 Reviewing, 3 Interviewing, 4 Offered, 5 Hired, 6 Rejected, 7 Withdrawn

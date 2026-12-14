@@ -18,5 +18,8 @@ namespace Source.Repositories.Interfaces
 
         // Lấy các CV đang chờ AI phân tích, cũ nhất trước.
         Task<List<CV>> GetPendingParseAsync(int take);
+
+        // Lọc CV mặc định của sinh viên đang tìm việc, có ít nhất một tag trong danh sách.
+        Task<List<CV>> GetOpenToWorkDefaultsByTagsAsync(IReadOnlyCollection<Guid> tagIds, int take);
     }
 }

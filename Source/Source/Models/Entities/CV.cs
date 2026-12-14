@@ -43,6 +43,8 @@ public partial class CV
 
     public virtual ICollection<CVParsedSkill> CVParsedSkills { get; set; } = new List<CVParsedSkill>();
 
+    public virtual ICollection<CVTag> CVTags { get; set; } = new List<CVTag>();
+
     public virtual ICollection<MatchingResult> MatchingResults { get; set; } = new List<MatchingResult>();
 
     public virtual StudentProfile StudentProfile { get; set; } = null!;

@@ -830,7 +830,6 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\ilzn0brbaf-{0}-kq3enx1zfc-kq3enx1zfc.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\amefjarsug-{0}-t9a4yrlwz0-t9a4yrlwz0.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\p4vxnxi62p-{0}-4auj6r7g7o-4auj6r7g7o.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\19th3d9vu8-{0}-zqtbsmjx2l-zqtbsmjx2l.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\ni1paktt0f-{0}-t7g9wg1led-t7g9wg1led.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\b19wgwz3ml-{0}-6a0iq66jsm-6a0iq66jsm.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\wfnm6581xk-{0}-652ucbt612-652ucbt612.gz
@@ -872,6 +871,17 @@ C:\Users\phamb\AppData\Local\Temp\claude\s\312401768109\scratchpad\chk\Source.dl
 C:\Users\phamb\AppData\Local\Temp\claude\s\312401768109\scratchpad\chk\Source.pdb
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\5852a6g4vx-{0}-6v4t5juxn8-6v4t5juxn8.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\h55k2x3d14-{0}-6zkr5cispp-6zkr5cispp.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-kcmvkito7o-kcmvkito7o.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\orapov011m-{0}-fw35v15ehj-fw35v15ehj.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\DocumentFormat.OpenXml.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\DocumentFormat.OpenXml.Framework.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.Core.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.DocumentLayoutAnalysis.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.Fonts.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.Package.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.Tokenization.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.Tokens.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\UglyToad.PdfPig.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\bin\Debug\net10.0\System.IO.Packaging.dll
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-ciqqgm3ife-ciqqgm3ife.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\orapov011m-{0}-9g5cuvfw31-9g5cuvfw31.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\19th3d9vu8-{0}-3izs0ddgjl-3izs0ddgjl.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

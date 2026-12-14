@@ -19,6 +19,7 @@ namespace Source.Services
         private readonly IJobPostingRepository _jobPostingRepository;
         private readonly ICVRepository _cvRepository;
         private readonly IStudentProfileRepository _studentProfileRepository;
+        private readonly IRecruitmentTagRepository _tagRepository;
 
         public ApplicationService(
             IApplicationRepository applicationRepository,
@@ -26,8 +27,10 @@ namespace Source.Services
             IApplicationStatusRepository statusRepository,
             IJobPostingRepository jobPostingRepository,
             ICVRepository cvRepository,
-            IStudentProfileRepository studentProfileRepository)
+            IStudentProfileRepository studentProfileRepository,
+            IRecruitmentTagRepository tagRepository)
         {
+            _tagRepository = tagRepository;
             _applicationRepository = applicationRepository;
             _historyRepository = historyRepository;
             _statusRepository = statusRepository;
@@ -103,6 +106,13 @@ namespace Source.Services
             if (cv == null || cv.StudentProfileId != studentProfileId)
             {
                 throw new KeyNotFoundException("Không tìm thấy CV.");
+            }
+
+            // Bước 2b: luật tag - tin có tag thì CV phải có ít nhất một tag trùng.
+            if (!await _tagRepository.CVMatchesJobPostingAsync(cvId, jobPostingId))
+            {
+                throw new InvalidOperationException(
+                    "CV này chưa có tag ngành phù hợp với tin tuyển dụng. Hãy gắn tag tương ứng cho CV trong trang Quản lý CV rồi nộp lại.");
             }
 
             // Bước 3: mỗi sinh viên chỉ ứng tuyển một lần cho mỗi tin.
