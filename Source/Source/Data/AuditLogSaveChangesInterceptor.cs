@@ -52,7 +52,8 @@ public sealed class AuditLogSaveChangesInterceptor(IHttpContextAccessor httpCont
                 [nameof(StudentProfile.FullName), nameof(StudentProfile.FamilyName), nameof(StudentProfile.GivenName),
                     nameof(StudentProfile.DateOfBirth), nameof(StudentProfile.Gender), nameof(StudentProfile.PhoneNumber),
                     nameof(StudentProfile.ProvinceCode), nameof(StudentProfile.WardCode), nameof(StudentProfile.StreetAddress),
-                    nameof(StudentProfile.Headline), nameof(StudentProfile.Summary), nameof(StudentProfile.AvatarUrl)]),
+                    nameof(StudentProfile.Headline), nameof(StudentProfile.Summary), nameof(StudentProfile.AvatarUrl),
+                    nameof(StudentProfile.CoverUrl)]),
             [typeof(StudentEducation)] = Policy(
                 [nameof(StudentEducation.UniversityId), nameof(StudentEducation.MajorId), nameof(StudentEducation.Degree),
                     nameof(StudentEducation.StartYear), nameof(StudentEducation.ExpectedGraduationYear)],

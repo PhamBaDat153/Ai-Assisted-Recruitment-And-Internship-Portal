@@ -1,29 +1,22 @@
-@model Source.Models.ViewModels.StudentEducationPageViewModel
+﻿@model Source.Models.ViewModels.StudentEducationPageViewModel
 @using Source.Constants
 
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Quá trình học vấn";
+    ViewData["WorkspaceSection"] = "education";
     bool isEditing = Model.Input.Id.HasValue;
 }
 
-<div class="ut-shell py-4">
-    <div class="w-100">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
+
+    <div class="ut-main">
+        <div class="ut-page-head">
             <div>
-                <p class="ut-muted mb-1">Hồ sơ sinh viên</p>
-                <h1 class="h3 mb-1">Quá trình học vấn</h1>
-                <p class="ut-muted mb-0">Thêm trường, chuyên ngành, thời gian học và điểm trung bình.</p>
+                <h1 class="ut-page-title">Quá trình học vấn</h1>
+                <p class="ut-page-sub">Thêm trường, chuyên ngành, thời gian học và điểm trung bình.</p>
             </div>
-            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Index">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> Thông tin cá nhân
-            </a>
-            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Experience">
-                <i class="bi bi-briefcase" aria-hidden="true"></i> Kinh nghiệm &amp; kỹ năng
-            </a>
-            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Privacy">
-                <i class="bi bi-shield-lock" aria-hidden="true"></i> Quyền riêng tư
-            </a>
         </div>
 
         @if (TempData["SuccessMessage"] is string successMessage)
@@ -122,7 +115,12 @@
                     <div class="col-12">
                         <div class="ut-field">
                             <label asp-for="Input.Description"></label>
-                            <textarea asp-for="Input.Description" class="ut-input" rows="3" maxlength="1000" placeholder="Thông tin bổ sung nếu cần"></textarea>
+                            <textarea asp-for="Input.Description" class="ut-textarea" rows="4" maxlength="1000" data-counter="eduDescCount"
+                                      placeholder="Ví dụ: Học bổng khuyến khích học tập 2 kỳ liên tiếp; đề tài NCKH về thanh toán số; môn nổi bật: Phân tích tài chính (A+)."></textarea>
+                            <div class="ws-field-foot">
+                                <small class="ws-hint">Thành tích, học bổng, đề tài hay môn học nổi bật. Mỗi ý một dòng.</small>
+                                <small class="ws-hint ws-counter" id="eduDescCount" aria-live="polite"></small>
+                            </div>
                             <span asp-validation-for="Input.Description" class="text-danger small"></span>
                         </div>
                     </div>
@@ -152,59 +150,56 @@
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="ut-table">
-                        <thead>
-                            <tr>
-                                <th>Trường / Chuyên ngành</th>
-                                <th>Bậc học</th>
-                                <th>Thời gian</th>
-                                <th>GPA</th>
-                                <th class="text-end">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var education in Model.Educations)
-                            {
-                                <tr>
-                                    <td>
-                                        <strong>@education.University?.NameVi</strong>
-                                        @if (!string.IsNullOrWhiteSpace(education.Major?.NameVi))
-                                        {
-                                            <small class="d-block">@education.Major.NameVi</small>
-                                        }
-                                    </td>
-                                    <td>@(education.Degree switch
-                                    {
-                                        Degrees.College => "Cao đẳng",
-                                        Degrees.Bachelor => "Đại học",
-                                        Degrees.Master => "Thạc sĩ",
-                                        _ => "Khác"
-                                    })</td>
-                                    <td>@education.StartYear – @(education.ExpectedGraduationYear?.ToString() ?? "Đang học")</td>
-                                    <td>
-                                        @if (education.GPA.HasValue)
-                                        {
-                                            @education.GPA.Value.ToString("0.##")<span> / @education.GPAScale?.ToString("0.##")</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="ut-muted">—</span>
-                                        }
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <a class="ut-btn ut-btn-soft ut-btn-sm" asp-controller="StudentProfile" asp-action="Education" asp-route-id="@education.Id">Sửa</a>
-                                        <form asp-controller="StudentProfile" asp-action="DeleteEducation" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa quá trình học này?');">
+                <ul class="ws-entries">
+                    @foreach (var education in Model.Educations.OrderByDescending(e => e.StartYear))
+                    {
+                        <li class="ws-entry">
+                            <span class="ws-entry-mark" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+                            <div class="ws-entry-body">
+                                <div class="ws-entry-head">
+                                    <div>
+                                        <h3 class="ws-entry-title">@(education.University?.NameVi ?? "Trường chưa xác định")</h3>
+                                        <p class="ws-entry-sub">
+                                            @(education.Degree switch
+                                            {
+                                                Degrees.College => "Cao đẳng",
+                                                Degrees.Bachelor => "Đại học",
+                                                Degrees.Master => "Thạc sĩ",
+                                                _ => "Khác"
+                                            })@(string.IsNullOrWhiteSpace(education.Major?.NameVi) ? "" : $" · {education.Major!.NameVi}")
+                                        </p>
+                                    </div>
+                                    <div class="ws-entry-actions">
+                                        <a class="ut-btn ut-btn-outline ut-btn-sm" asp-controller="StudentProfile" asp-action="Education" asp-route-id="@education.Id">Sửa</a>
+                                        <form asp-controller="StudentProfile" asp-action="DeleteEducation" method="post" class="m-0" onsubmit="return confirm('Xóa quá trình học này? Thao tác này không hoàn tác được.');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@education.Id" />
-                                            <button class="ut-btn ut-btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                            <button class="ut-btn ut-btn-ghost ut-btn-sm ws-delete" type="submit" aria-label="Xóa học vấn tại @education.University?.NameVi" title="Xóa"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                         </form>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                                    </div>
+                                </div>
+                                <ul class="ws-entry-meta">
+                                    <li><i class="bi bi-calendar3" aria-hidden="true"></i>@education.StartYear – @(education.ExpectedGraduationYear?.ToString() ?? "nay")</li>
+                                    @if (education.GPA.HasValue)
+                                    {
+                                        <li><i class="bi bi-award" aria-hidden="true"></i>GPA <strong>@education.GPA.Value.ToString("0.##")</strong>@(education.GPAScale.HasValue ? $" / {education.GPAScale.Value:0.##}" : "")</li>
+                                    }
+                                </ul>
+                                @if (!string.IsNullOrWhiteSpace(education.Description))
+                                {
+                                    <div class="ws-desc">
+                                        <p class="ws-desc-text ut-clamp">@education.Description</p>
+                                        <button class="ut-see-more" type="button">Xem thêm</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="ws-desc-empty">Chưa có mô tả. <a asp-controller="StudentProfile" asp-action="Education" asp-route-id="@education.Id">Thêm thành tích hoặc học bổng</a></p>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
             }
         </section>
     </div>

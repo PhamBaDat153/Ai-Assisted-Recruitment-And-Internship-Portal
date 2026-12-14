@@ -605,6 +605,7 @@ CREATE TABLE dbo.StudentProfiles (
     Headline              NVARCHAR(200)  NULL,  -- Dòng giới thiệu ngắn (vd. Sinh viên năm 4 CNTT)
     Summary               NVARCHAR(2000) NULL,  -- Giới thiệu bản thân
     AvatarUrl             VARCHAR(500)   NULL,  -- Đường dẫn ảnh đại diện
+    CoverUrl              VARCHAR(500)   NULL,  -- Đường dẫn ảnh bìa hồ sơ
     IsOpenToWork          BIT            NOT NULL CONSTRAINT DF_StudentProfiles_IsOpenToWork DEFAULT (1),  -- Đang tìm việc
     ShowPhoneToEmployers  BIT            NOT NULL CONSTRAINT DF_StudentProfiles_ShowPhone DEFAULT (0),  -- Cho nhà tuyển dụng xem số điện thoại (quyền riêng tư)
     ShowEmailToEmployers  BIT            NOT NULL CONSTRAINT DF_StudentProfiles_ShowEmail DEFAULT (0),  -- Cho nhà tuyển dụng xem email (quyền riêng tư)

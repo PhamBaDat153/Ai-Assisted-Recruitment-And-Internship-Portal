@@ -33,6 +33,8 @@ public partial class StudentProfile
 
     public string? AvatarUrl { get; set; }
 
+    public string? CoverUrl { get; set; }
+
     public bool IsOpenToWork { get; set; }
 
     public bool ShowPhoneToEmployers { get; set; }

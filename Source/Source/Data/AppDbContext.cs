@@ -954,6 +954,9 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
             entity.Property(e => e.AvatarUrl)
                 .HasMaxLength(500)
                 .IsUnicode(false);
+            entity.Property(e => e.CoverUrl)
+                .HasMaxLength(500)
+                .IsUnicode(false);
             entity.Property(e => e.CreatedAt)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysutcdatetime())", "DF_StudentProfiles_CreatedAt");

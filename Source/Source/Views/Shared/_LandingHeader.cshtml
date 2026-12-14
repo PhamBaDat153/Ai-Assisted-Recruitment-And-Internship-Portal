@@ -1,9 +1,39 @@
+﻿@using System.Security.Claims
+@using Source.Services.Interfaces
+@inject IStudentProfileService StudentProfiles
+@inject IEmployerProfileService EmployerProfiles
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string TabClass(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "ut-tab active" : "ut-tab";
     string? Current(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+
+    // Tên hiển thị trên nút tài khoản: họ tên trong hồ sơ, nếu chưa có thì lấy phần trước @ của email
+    bool isSignedIn = User.Identity?.IsAuthenticated == true;
+    bool isStudent = isSignedIn && User.IsInRole(AppRoles.Student);
+    string email = User.Identity?.Name ?? "";
+    string? displayName = null;
+    string? avatarUrl = null;
+    if (isSignedIn && Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId))
+    {
+        if (isStudent)
+        {
+            var studentProfile = await StudentProfiles.GetByUserIdAsync(userId);
+            displayName = studentProfile?.FullName;
+            avatarUrl = studentProfile?.AvatarUrl;
+        }
+        else if (User.IsInRole(AppRoles.Employer))
+        {
+            displayName = (await EmployerProfiles.GetByUserIdAsync(userId))?.FullName;
+        }
+    }
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        int at = email.IndexOf('@');
+        displayName = at > 0 ? email[..at] : email;
+    }
+    bool inStudentWorkspace = currentController is "StudentProfile" or "CV";
 }
 
 <header class="ut-topbar">
@@ -30,20 +60,7 @@
                         <i class="bi bi-buildings" aria-hidden="true"></i><span>Công ty</span>
                     </a>
                 </li>
-                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Student"))
-                {
-                    <li>
-                        <a class="@TabClass("StudentProfile")" aria-current="@Current("StudentProfile")" asp-controller="StudentProfile" asp-action="Index">
-                            <i class="bi bi-person-vcard" aria-hidden="true"></i><span>Hồ sơ cá nhân</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="@TabClass("CV")" aria-current="@Current("CV")" asp-controller="CV" asp-action="Index">
-                            <i class="bi bi-file-earmark-person" aria-hidden="true"></i><span>Quản lý CV</span>
-                        </a>
-                    </li>
-                }
-                else
+                @if (!isStudent)
                 {
                     <li>
                         <a class="ut-tab" asp-controller="LandingPage" asp-action="Index" asp-fragment="for-employers">
@@ -55,28 +72,63 @@
         </nav>
 
         <div class="ut-topbar-actions">
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <span class="ut-user-name d-none d-md-inline">@User.Identity.Name</span>
-                @if (User.IsInRole(AppRoles.Admin))
+            <div class="dropdown">
+                @if (isSignedIn)
                 {
-                    <a asp-controller="AdminDashboard" asp-action="Index" class="ut-btn ut-btn-soft ut-btn-sm">Trang quản trị</a>
-                }
-                else if (User.IsInRole(AppRoles.Employer))
-                {
-                    <a asp-controller="EmployerDashboard" asp-action="Index" class="ut-btn ut-btn-soft ut-btn-sm">Bảng tuyển dụng</a>
-                }
-                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                    <button type="submit" class="ut-btn ut-btn-ghost ut-btn-sm">
-                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Đăng xuất
+                    <button class="ut-user-btn @(inStudentWorkspace ? "is-current" : null)" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản của @displayName">
+                        @if (!string.IsNullOrWhiteSpace(avatarUrl))
+                        {
+                            <img src="@avatarUrl" alt="" />
+                        }
+                        else
+                        {
+                            <span class="ut-user-icon" aria-hidden="true">@displayName[..1].ToUpperInvariant()</span>
+                        }
+                        <span class="ut-user-name">@displayName</span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
                     </button>
-                </form>
-            }
-            else
-            {
-                <a class="ut-btn ut-btn-ghost ut-btn-sm" asp-controller="Account" asp-action="Login">Đăng nhập</a>
-                <a class="ut-btn ut-btn-primary ut-btn-sm" asp-controller="Account" asp-action="Register">Đăng ký</a>
-            }
+                    <ul class="dropdown-menu dropdown-menu-end ut-account-menu">
+                        <li class="ut-account-head">
+                            <strong>@displayName</strong>
+                            <small>@email</small>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
+                        @if (isStudent)
+                        {
+                            <li><a class="dropdown-item @(currentController == "StudentProfile" ? "active" : null)" asp-controller="StudentProfile" asp-action="Index"><i class="bi bi-person-vcard" aria-hidden="true"></i>Hồ sơ cá nhân</a></li>
+                            <li><a class="dropdown-item @(currentController == "CV" ? "active" : null)" asp-controller="CV" asp-action="Index"><i class="bi bi-file-earmark-person" aria-hidden="true"></i>Quản lý CV</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                        }
+                        else if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <li><a class="dropdown-item" asp-controller="AdminDashboard" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i>Trang quản trị</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                        }
+                        else if (User.IsInRole(AppRoles.Employer))
+                        {
+                            <li><a class="dropdown-item" asp-controller="EmployerDashboard" asp-action="Index"><i class="bi bi-kanban" aria-hidden="true"></i>Bảng tuyển dụng</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                        }
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                }
+                else
+                {
+                    <button class="ut-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="ut-user-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
+                        <span class="ut-user-name">Tài khoản</span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Đăng nhập</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus" aria-hidden="true"></i>Đăng ký</a></li>
+                    </ul>
+                }
+            </div>
         </div>
     </div>
 </header>

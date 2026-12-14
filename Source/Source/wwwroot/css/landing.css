@@ -277,3 +277,59 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The landing hero is white, so the open tab in the top bar is white too */
+body:has(.ut-hero) {
+  --ut-tab-bg: var(--ut-white);
+}
+
+/* Menu tài khoản trên thanh trên cùng */
+.ut-topbar .ut-user-btn .ut-user-icon {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.ut-topbar .ut-user-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ut-topbar .ut-user-btn.is-current {
+  border-color: #ffffff;
+}
+
+.ut-account-menu {
+  min-width: 240px;
+}
+
+.ut-account-head {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px 4px;
+}
+
+.ut-account-head strong {
+  color: var(--ut-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.ut-account-head small {
+  overflow: hidden;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ut-account-menu .dropdown-item.active {
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-weight: 600;
+}
+
+.ut-account-menu .dropdown-item.active i {
+  color: var(--ut-blue);
+}

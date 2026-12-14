@@ -1,4 +1,4 @@
-using Source.Models.Entities;
+﻿using Source.Models.Entities;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
 using Source.Utilities;
@@ -154,6 +154,32 @@ namespace Source.Services
 
             // Bước 4: lưu.
             await _profileRepository.SaveChangesAsync();
+        }
+
+        // Đổi hoặc xóa ảnh đại diện.
+        public async Task<string?> UpdateAvatarAsync(Guid studentProfileId, string? avatarUrl)
+        {
+            StudentProfile profile = await GetProfileOrThrowAsync(studentProfileId);
+            ValidateMaxLength(avatarUrl, 500, "Đường dẫn ảnh đại diện");
+
+            string? oldAvatarUrl = profile.AvatarUrl;
+            profile.AvatarUrl = TextHelper.TrimOrNull(avatarUrl);
+            profile.UpdatedAt = DateTime.UtcNow;
+            await _profileRepository.SaveChangesAsync();
+            return oldAvatarUrl;
+        }
+
+        // Đổi hoặc xóa ảnh bìa.
+        public async Task<string?> UpdateCoverAsync(Guid studentProfileId, string? coverUrl)
+        {
+            StudentProfile profile = await GetProfileOrThrowAsync(studentProfileId);
+            ValidateMaxLength(coverUrl, 500, "Đường dẫn ảnh bìa");
+
+            string? oldCoverUrl = profile.CoverUrl;
+            profile.CoverUrl = TextHelper.TrimOrNull(coverUrl);
+            profile.UpdatedAt = DateTime.UtcNow;
+            await _profileRepository.SaveChangesAsync();
+            return oldCoverUrl;
         }
 
         // Cập nhật quyền riêng tư.

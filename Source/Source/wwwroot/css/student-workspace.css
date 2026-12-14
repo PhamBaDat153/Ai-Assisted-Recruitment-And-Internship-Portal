@@ -1,0 +1,1223 @@
+/* Khu "Hồ sơ & CV" của sinh viên (Views/StudentProfile/*, Views/CV/*).
+   Dựa trên user-theme (biến --ut-*). Ý tưởng "hồ sơ": cột trái là bìa hồ sơ
+   (ai, đã đầy đủ đến đâu, các mục), bên phải là từng tờ trong hồ sơ. */
+
+.ws-shell {
+  --ut-rail-w: 280px;
+  max-width: 1240px;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+/* ---------- Bìa hồ sơ (rail) ---------- */
+.ws-rail {
+  gap: 12px;
+}
+
+.ws-id {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws-id-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: var(--ut-blue);
+  color: #ffffff;
+}
+
+.ws-id-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--ut-radius);
+  background: #ffffff;
+  color: var(--ut-blue);
+  font-size: 1.4rem;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.ws-id-text {
+  min-width: 0;
+}
+
+.ws-id-text strong {
+  display: block;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-id-text small {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ws-meter {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px 16px;
+}
+
+.ws-meter-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+.ws-meter-label strong {
+  color: var(--ut-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-nav {
+  padding: 10px;
+}
+
+.ws-nav-group {
+  margin: 8px 12px 4px;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ws-nav-group:first-child {
+  margin-top: 4px;
+}
+
+.ws-nav .ut-menu + .ws-nav-group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ut-border);
+}
+
+.ws-count {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-surface-muted);
+  color: var(--ut-text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ut-menu a.active .ws-count {
+  background: #ffffff;
+  color: var(--ut-blue);
+}
+
+/* ---------- Form như các tờ trong hồ sơ ---------- */
+.ws-form {
+  padding: 0;
+}
+
+.ws-form > .alert {
+  margin: 20px 24px 0;
+}
+
+.ws-section {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 26px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--ut-border);
+  min-width: 0;
+}
+
+.ws-section-head {
+  float: none;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.ws-section-title {
+  color: var(--ut-ink, var(--ut-text));
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ws-section-desc,
+.ws-hint {
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.ws-hint {
+  display: block;
+  margin-top: 6px;
+}
+
+.ws-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  border-radius: 0 0 var(--ut-radius-lg) var(--ut-radius-lg);
+  background: var(--ut-surface);
+}
+
+.ws-savebar .ws-hint {
+  margin: 0;
+}
+
+.ut-field label {
+  color: var(--ut-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ut-textarea {
+  min-height: 132px;
+  line-height: 1.6;
+}
+
+/* ---------- Trang CV ---------- */
+.ws-block {
+  margin-top: 28px;
+}
+
+.ws-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ws-block-title {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.ws-block-head .ws-hint {
+  margin: 0;
+}
+
+.ws-upload form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.ws-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 168px;
+  padding: 20px;
+  border: 1.5px dashed var(--ut-blue-line);
+  border-radius: var(--ut-radius-lg);
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ws-drop > i {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.ws-drop-text {
+  display: grid;
+  gap: 2px;
+}
+
+.ws-drop-text strong {
+  color: var(--ut-blue-dark);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ws-drop-text small {
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+.ws-drop:hover,
+.ws-drop.is-over {
+  border-color: var(--ut-blue);
+  background: #dde9f1;
+}
+
+.ws-drop.has-file {
+  border-style: solid;
+  border-color: var(--ut-blue);
+  background: var(--ut-surface);
+}
+
+.ws-drop:focus-within {
+  outline: 2px solid var(--ut-blue);
+  outline-offset: 2px;
+}
+
+/* File input phủ cả khung: bấm hoặc kéo thả đều được, bàn phím vẫn tab tới */
+.ws-drop-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ws-upload-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-content: start;
+  gap: 14px 12px;
+}
+
+.ws-upload-fields .ut-field:first-child {
+  grid-column: 1 / -1;
+}
+
+.ws-upload-fields .ut-btn {
+  align-self: end;
+  height: 40px;
+}
+
+.ws-cv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-cv {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.ws-cv + .ws-cv {
+  border-top: 1px solid var(--ut-border);
+}
+
+.ws-cv.is-default::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ut-blue);
+}
+
+/* Nhãn loại tệp như tai của một tờ giấy */
+.ws-cv-type {
+  display: grid;
+  place-items: end center;
+  width: 44px;
+  height: 54px;
+  padding-bottom: 7px;
+  border-radius: 4px 12px 4px 4px;
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ws-cv-type.is-pdf {
+  background: var(--ut-red-soft);
+  color: var(--ut-red);
+}
+
+.ws-cv-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-cv-title h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ws-cv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 4px 0 0;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+.ws-cv-meta span:first-child {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-cv-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+.ws-cv-status.is-done i {
+  color: var(--ut-blue);
+}
+
+.ws-cv-status.is-failed {
+  color: var(--ut-red);
+}
+
+.ws-cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-delete {
+  width: 32px;
+  padding: 0;
+  color: var(--ut-muted);
+}
+
+.ws-delete:hover,
+.ws-delete:focus-visible {
+  background: var(--ut-red-soft);
+  color: var(--ut-red);
+}
+
+.ws-empty {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ws-empty > i {
+  color: var(--ut-blue);
+  font-size: 2rem;
+}
+
+.ws-empty p {
+  margin: 2px 0 0;
+  color: var(--ut-muted);
+}
+
+.ws-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-skills li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--ut-border);
+  font-size: 0.9375rem;
+}
+
+.ws-level {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ws-level i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ut-border);
+}
+
+.ws-level i.is-on {
+  background: var(--ut-blue);
+}
+
+/* ---------- Màn hình hẹp ---------- */
+@media (max-width: 991.98px) {
+  .ws-shell {
+    padding-top: 20px;
+  }
+
+  /* Trên điện thoại cột trái không còn là menu trượt: bìa hồ sơ nằm trên cùng */
+  .ws-rail {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .ws-nav .ut-menu {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .ws-nav .ut-menu a {
+    white-space: nowrap;
+  }
+
+  .ws-nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .ws-nav .ut-menu + .ws-nav-group {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .ws-nav-group {
+    margin: 0 4px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ws-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 18px;
+  }
+
+  .ws-savebar {
+    padding: 12px 18px;
+  }
+
+  .ws-upload form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-cv {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ws-cv-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .ws-upload-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Trang hồ sơ (theo mẫu profile.html) ---------- */
+.ws-shell .ut-profile-body {
+  align-items: flex-end;
+}
+
+.ws-hero-text {
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.ws-hero-text h1 {
+  font-size: 1.8125rem;
+  letter-spacing: -0.025em;
+}
+
+.ws-dot {
+  font-size: 0.5rem;
+}
+
+.ws-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: -52px;
+}
+
+.ws-avatar .ut-avatar-lg {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border: 4px solid var(--ut-surface);
+  border-radius: 50%;
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-size: 2.25rem;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.ws-avatar-edit {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ut-surface);
+  border-radius: 50%;
+  background: var(--ut-blue);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.ws-avatar-edit:hover,
+.ws-avatar-edit:focus-visible {
+  background: var(--ut-blue-dark);
+}
+
+.ws-avatar-picker {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ws-avatar-preview {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.ws-avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ws-avatar-picker .ws-hint {
+  margin-top: 8px;
+}
+
+.ws-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ut-blue);
+}
+
+.ws-summary {
+  white-space: pre-line;
+}
+
+.ws-edu-list {
+  display: grid;
+  gap: 14px;
+}
+
+.ws-edu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-cv-mini {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-cv-mini li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.ws-cv-mini li + li {
+  border-top: 1px solid var(--ut-border);
+}
+
+/* Form sửa thông tin nằm trong hộp thoại */
+.modal-body.ws-form {
+  padding: 0;
+}
+
+.modal-body.ws-form > .alert {
+  margin: 16px 24px 0;
+}
+
+.modal-body.ws-form .ws-section:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+  .ws-shell .ut-profile-body {
+    padding: 0 18px 18px;
+  }
+
+  .ws-shell .ut-profile-body .ut-profile-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .ws-avatar-picker {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ---------- Hộp thoại "Sửa thông tin cá nhân" ----------
+   Trong hộp thoại hẹp, mỗi mục xếp dọc: tên mục + mô tả, rồi các ô nhập 2 cột.
+   (legend của fieldset không làm phần tử lưới được, nên không chia cột ở đây.) */
+#editModal .modal-content {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ut-radius-lg);
+  background: var(--ut-surface);
+}
+
+#editModal .modal-header {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 28px 18px;
+  border-bottom: 1px solid var(--ut-border);
+}
+
+#editModal .modal-title {
+  margin: 0;
+  font-size: 1.25rem !important;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.ws-modal-sub {
+  margin: 4px 0 0;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+#editModal .modal-body.ws-form {
+  padding: 0;
+  background: var(--ut-surface);
+}
+
+/* Chỉ kẻ ở cạnh dưới: legend của fieldset nằm đè lên cạnh trên */
+#editModal .ws-section {
+  display: block;
+  padding: 0 28px 24px;
+  border-top: 0;
+}
+
+#editModal .ws-section:last-child {
+  border-bottom: 0;
+}
+
+#editModal .ws-section-head {
+  display: block;
+  margin-bottom: 14px;
+  padding-top: 22px;
+}
+
+#editModal .ws-section-title {
+  display: block;
+  font-size: 1rem;
+}
+
+#editModal .ws-section-desc {
+  display: block;
+  margin-top: 2px;
+}
+
+#editModal .ut-field label {
+  margin-bottom: 6px;
+}
+
+#editModal .modal-footer {
+  gap: 8px;
+  padding: 14px 28px;
+  border-top: 1px solid var(--ut-border);
+  background: var(--ut-surface-muted);
+}
+
+#editModal .modal-footer > * {
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  #editModal .modal-content {
+    border-radius: 0;
+  }
+
+  #editModal .modal-header,
+  #editModal .ws-section,
+  #editModal .modal-footer {
+    padding-inline: 18px;
+  }
+
+  #editModal .modal-footer .ws-hint {
+    display: none;
+  }
+}
+
+/* Ảnh đại diện đè lên mép dải bìa một nửa.
+   Hàng thông tin chia 3 cột: ảnh | tên | nút. Ảnh tự căn lên trên (align-self: start)
+   nên margin âm kéo được ảnh lên bìa; tên và nút vẫn căn đáy. */
+.ws-shell .ut-profile-cover {
+  height: 120px;
+}
+
+.ws-shell .ut-profile-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 20px;
+  row-gap: 12px;
+  padding: 0 24px 20px;
+}
+
+.ws-avatar {
+  align-self: start;
+  margin-top: -56px;
+}
+
+.ws-avatar .ut-avatar-lg {
+  width: 112px;
+  height: 112px;
+  border: 4px solid var(--ut-surface);
+  box-shadow: 0 1px 2px rgba(12, 42, 65, 0.12);
+}
+
+/* Chưa có ảnh: chữ cái đầu trên nền xanh UEF thay vì ô xanh nhạt */
+.ws-avatar .ws-avatar-initial {
+  background: var(--ut-blue);
+  color: #ffffff;
+  font-size: 2.5rem;
+}
+
+.ws-avatar-edit {
+  right: 2px;
+  bottom: 2px;
+  background: var(--ut-surface);
+  border-color: var(--ut-surface);
+  color: var(--ut-blue);
+  box-shadow: 0 0 0 1px var(--ut-border);
+}
+
+.ws-avatar-edit:hover,
+.ws-avatar-edit:focus-visible {
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue-dark);
+}
+
+.ws-hero-text {
+  padding-top: 14px;
+}
+
+.ws-shell .ut-profile-body .ut-profile-actions {
+  margin-left: 0;
+}
+
+@media (max-width: 767.98px) {
+  .ws-shell .ut-profile-body {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 0 18px 18px;
+  }
+
+  .ws-avatar {
+    margin-top: -44px;
+  }
+
+  .ws-avatar .ut-avatar-lg {
+    width: 88px;
+    height: 88px;
+    font-size: 2rem;
+  }
+
+  .ws-shell .ut-profile-body .ut-profile-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Dải bìa tràn sát mép thẻ (lớp .ut-card phía sau đặt lại padding 20px) */
+.ws-shell .ut-card.ut-profile-hero {
+  padding: 0;
+}
+
+@media (max-width: 767.98px) {
+  .ws-shell .ut-profile-body .ut-profile-actions > .ut-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+}
+
+/* ---------- Ảnh bìa ---------- */
+.ws-cover {
+  overflow: hidden;
+}
+
+.ws-cover.has-image::after {
+  display: none;
+}
+
+.ws-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ws-cover-edit {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ut-radius);
+  background: rgba(12, 42, 65, 0.55);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.ws-cover-edit:hover,
+.ws-cover-edit:focus-visible {
+  background: rgba(12, 42, 65, 0.78);
+}
+
+/* Khung xem trước cùng tỷ lệ 4:1 với ảnh sẽ được cắt */
+.ws-cover-preview {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 1;
+  border-radius: var(--ut-radius);
+  background: var(--ut-blue);
+}
+
+.ws-cover-preview:not(.has-image)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22%;
+  height: 100%;
+  background: var(--ut-red);
+  clip-path: polygon(45% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.ws-cover-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ws-cover-picker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 575.98px) {
+  .ws-cover-edit span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .ws-cover-edit {
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .ws-cover-picker {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Mô tả trong Học vấn / Kinh nghiệm ----------
+   Mỗi mục là một "tờ": dấu loại bên trái, tên + nơi chốn, mốc thời gian,
+   rồi phần mô tả được đọc như văn bản (giữ xuống dòng, gạch đầu dòng). */
+.ws-field-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-counter {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-counter.is-near {
+  color: var(--ut-red);
+}
+
+.ws-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-entry {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+}
+
+.ws-entry:first-child {
+  padding-top: 4px;
+}
+
+.ws-entry:last-child {
+  padding-bottom: 0;
+}
+
+.ws-entry + .ws-entry {
+  border-top: 1px solid var(--ut-border);
+}
+
+.ws-entry-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ut-radius);
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-size: 1.1rem;
+}
+
+.ws-entry-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-entry-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ws-entry-sub {
+  margin: 2px 0 0;
+  color: var(--ut-text-soft);
+  font-size: 0.875rem;
+}
+
+.ws-entry-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.ws-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+.ws-entry-meta i {
+  margin-right: 6px;
+}
+
+.ws-entry-meta strong {
+  color: var(--ut-text);
+  font-weight: 600;
+}
+
+/* Phần mô tả: một vạch dọc mảnh tách nó khỏi phần thông tin, đọc như ghi chú trong hồ sơ */
+.ws-desc {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 2px solid var(--ut-blue-line);
+}
+
+.ws-desc-text {
+  margin: 0;
+  color: var(--ut-text-soft);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.ws-desc-points {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ut-text-soft);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.ws-desc-points li::marker {
+  color: var(--ut-blue);
+}
+
+.ws-desc .ut-see-more {
+  margin-top: 6px;
+}
+
+.ws-desc-empty {
+  margin: 10px 0 0;
+  color: var(--ut-muted);
+  font-size: 0.875rem;
+}
+
+.ws-desc-empty a {
+  font-weight: 600;
+}
+
+/* Kỹ năng: danh sách có mức độ thay cho chip */
+.ws-skill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 28px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ut-border);
+}
+
+.ws-skill-head .ws-block-title {
+  font-size: 1rem;
+}
+
+.ws-skill-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ut-border);
+}
+
+.ws-skill-name strong {
+  display: block;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-skill-name small {
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+}
+
+.ws-skill .ws-delete {
+  width: 28px;
+  height: 28px;
+}
+
+/* Trang hồ sơ: ghi chú học vấn */
+.ws-edu {
+  align-items: flex-start;
+}
+
+.ws-edu-desc {
+  margin: 6px 0 0;
+  color: var(--ut-text-soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+@media (max-width: 575.98px) {
+  .ws-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-entry-mark {
+    display: none;
+  }
+
+  .ws-entry-head {
+    flex-direction: column;
+  }
+}

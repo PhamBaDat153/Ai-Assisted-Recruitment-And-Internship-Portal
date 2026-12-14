@@ -1184,3 +1184,554 @@ img { max-width: 100%; }
 }
 
 .ut-auth-side .ut-brand-logo { padding: 3px; border-radius: 8px; background: #fff; }
+
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-500-normal.woff2") format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-600-normal.woff2") format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-700-normal.woff2") format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/be-vietnam-pro/be-vietnam-pro-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+/* --------------------------------------------------------------------------
+   Hồ sơ redesign layer (student pages)
+   The top bar is the folder spine in UEF Blue; the open section is a tab
+   that drops down and joins the page. Surfaces are flat paper with hairline
+   rules; red is kept for deadlines, alerts and the open tab's icon.
+   Class names are unchanged. Typeface: Be Vietnam Pro.
+   -------------------------------------------------------------------------- */
+:root {
+  --ut-bg: #eef2f6;
+  --ut-ink: #0c2a41;
+  --ut-radius-sm: 6px;
+  --ut-radius: 8px;
+  --ut-radius-lg: 12px;
+  --ut-tab-r: 12px;
+  --ut-tab-bg: var(--ut-bg);   /* the open tab joins whatever sits under the top bar */
+  --ut-shadow: none;
+  --ut-shadow-lg: 0 24px 60px rgba(12, 42, 65, 0.18);
+  --ut-topbar-h: 68px;
+
+  --bs-font-sans-serif: "Be Vietnam Pro", "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+}
+
+body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ut-ink);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Spine */
+.ut-topbar {
+  border-bottom: 0;
+  background: var(--ut-blue);
+  color: #ffffff;
+}
+
+.ut-topbar-inner {
+  align-items: stretch;
+}
+
+.ut-topbar-inner > * {
+  align-self: center;
+}
+
+.ut-brand,
+.ut-brand:hover {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ut-brand-logo {
+  width: 42px;
+  height: 42px;
+  padding: 3px;
+  border-radius: var(--ut-radius);
+  background: #ffffff;
+}
+
+.ut-brand-text small {
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.ut-topbar nav {
+  align-self: stretch;
+  display: flex;
+}
+
+.ut-tabs {
+  flex: 1;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.ut-tab {
+  position: relative;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: var(--ut-tab-r) var(--ut-tab-r) 0 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ut-tab:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.ut-tab.active {
+  background: var(--ut-tab-bg);
+  color: var(--ut-blue);
+  font-weight: 700;
+}
+
+.ut-tab.active i {
+  color: var(--ut-red);
+}
+
+.ut-tab.active::before,
+.ut-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--ut-tab-r);
+  height: var(--ut-tab-r);
+  pointer-events: none;
+}
+
+.ut-tab.active::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--ut-tab-r) - 0.5px), var(--ut-tab-bg) var(--ut-tab-r));
+}
+
+.ut-tab.active::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--ut-tab-r) - 0.5px), var(--ut-tab-bg) var(--ut-tab-r));
+}
+
+.ut-topbar .ut-icon-btn,
+.ut-topbar .ut-user-btn {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.ut-topbar .ut-icon-btn:hover,
+.ut-topbar .ut-user-btn:hover,
+.ut-topbar .ut-icon-btn[aria-expanded="true"],
+.ut-topbar .ut-user-btn[aria-expanded="true"] {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.ut-topbar .ut-dot {
+  border-color: var(--ut-blue);
+}
+
+.ut-icon-btn,
+.ut-user-btn {
+  border-radius: var(--ut-radius);
+}
+
+.ut-user-btn img {
+  border-radius: var(--ut-radius-sm);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ut-blue);
+  outline-offset: 2px;
+}
+
+.ut-topbar :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Buttons: one radius for actions, pills kept only for filter chips */
+.ut-btn {
+  border-radius: var(--ut-radius);
+  font-weight: 600;
+}
+
+.ut-btn-soft {
+  border-color: var(--ut-blue-line);
+  background: var(--ut-surface);
+}
+
+.ut-btn-soft:hover {
+  border-color: var(--ut-blue);
+  background: var(--ut-blue-soft);
+}
+
+.ut-segment {
+  padding: 3px;
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius);
+  box-shadow: none;
+}
+
+.ut-segment button {
+  border-radius: var(--ut-radius-sm);
+}
+
+.ut-chip {
+  font-weight: 500;
+}
+
+.ut-chip.active {
+  font-weight: 600;
+}
+
+/* Paper surfaces */
+.ut-card {
+  padding: 20px;
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius-lg);
+  box-shadow: none;
+}
+
+.ut-card-tint {
+  border-color: var(--ut-blue-line);
+}
+
+.ut-card-red,
+.ut-card-blue {
+  border-color: transparent;
+}
+
+.ut-card-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* Rail menu: the open item carries a red marker on its left edge */
+.ut-menu a {
+  position: relative;
+  border-radius: var(--ut-radius);
+  font-weight: 500;
+}
+
+.ut-menu a.active {
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-weight: 700;
+}
+
+.ut-menu a.active::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ut-red);
+}
+
+.ut-menu .ut-count {
+  border-radius: var(--ut-radius-sm);
+}
+
+.ut-search input,
+.ut-select,
+.ut-input,
+.ut-textarea {
+  border-color: var(--ut-border);
+  border-radius: var(--ut-radius);
+  background-color: var(--ut-surface);
+}
+
+.ut-tile {
+  border-radius: var(--ut-radius);
+  font-weight: 700;
+}
+
+.ut-tile-sm {
+  border-radius: var(--ut-radius-sm);
+}
+
+.ut-tile-lg {
+  border-radius: var(--ut-radius-lg);
+}
+
+/* Labels: sentence case, no tracking */
+.ut-eyebrow,
+.ut-label,
+.ut-stat-label {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ut-eyebrow {
+  color: var(--ut-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ut-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ut-stat {
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius);
+  background: var(--ut-surface);
+  text-align: left;
+}
+
+.ut-stat-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ut-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ut-badge {
+  border-radius: var(--ut-radius-sm);
+  font-weight: 600;
+}
+
+/* Page header: the title carries the page */
+.ut-page-head {
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ut-border);
+}
+
+.ut-page-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.ut-page-sub {
+  max-width: 62ch;
+  margin-top: 8px;
+}
+
+/* Jobs */
+.ut-job {
+  border-radius: var(--ut-radius-lg);
+  box-shadow: none;
+}
+
+.ut-job-title {
+  font-size: 1.0625rem;
+}
+
+.ut-job-facts .is-salary {
+  font-weight: 600;
+}
+
+.ut-deadline {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ut-deadline small {
+  font-weight: 500;
+}
+
+.ut-fact {
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius);
+  background: var(--ut-surface);
+}
+
+.ut-hero-job h1 {
+  font-size: 1.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.ut-offer-value {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ut-pagination a,
+.ut-pagination span {
+  border-radius: var(--ut-radius-sm);
+}
+
+/* Floating assistant */
+.ut-fab {
+  border-radius: var(--ut-radius-lg);
+  font-weight: 600;
+}
+
+.ut-fab-icon {
+  border-radius: var(--ut-radius);
+}
+
+.ut-assistant {
+  border: 1px solid var(--ut-border);
+}
+
+.ut-assistant-body a {
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius);
+  background: var(--ut-surface);
+}
+
+.dropdown-menu,
+.ut-toast {
+  border-radius: var(--ut-radius-lg);
+}
+
+.dropdown-item {
+  border-radius: var(--ut-radius-sm);
+}
+
+/* Narrow screens: the tabs move to a bottom bar, so the drop-down tab shape
+   is replaced by a red marker on the top edge */
+@media (max-width: 991.98px) {
+  .ut-topbar nav {
+    flex: 0 0 0;
+  }
+
+  .ut-tabs {
+    align-items: center;
+  }
+
+  .ut-tab,
+  .ut-tab:hover {
+    height: 52px;
+    border-radius: var(--ut-radius);
+    background: transparent;
+    color: var(--ut-text-soft);
+  }
+
+  .ut-tab.active {
+    background: transparent;
+    color: var(--ut-blue);
+  }
+
+  .ut-tab.active::after {
+    display: none;
+  }
+
+  .ut-tab.active::before {
+    top: -6px;
+    right: 25%;
+    bottom: auto;
+    left: 25%;
+    width: auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--ut-red);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ut-page-title {
+    font-size: 1.8125rem;
+  }
+}
+
+.ut-topbar .ut-icon-btn,
+.ut-topbar .ut-user-btn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 479.98px) {
+  .ut-topbar-inner {
+    gap: 10px;
+  }
+
+  .ut-brand-text {
+    display: none;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .ut-tabs {
+    gap: 0;
+    padding-inline: 4px;
+  }
+
+  .ut-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 0.6875rem;
+  }
+}
+
+/* Buttons placed in the blue top bar (landing header: sign in, sign up, sign out) */
+.ut-topbar .ut-btn-ghost {
+  color: #ffffff;
+}
+
+.ut-topbar .ut-btn-ghost:hover,
+.ut-topbar .ut-btn-ghost:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.ut-topbar .ut-btn-primary,
+.ut-topbar .ut-btn-soft {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--ut-blue);
+}
+
+.ut-topbar .ut-btn-primary:hover,
+.ut-topbar .ut-btn-primary:focus-visible,
+.ut-topbar .ut-btn-soft:hover,
+.ut-topbar .ut-btn-soft:focus-visible {
+  border-color: var(--ut-blue-soft);
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue-dark);
+}
+
+.ut-topbar .ut-user-name {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Account menu button with an icon instead of a photo (landing header) */
+.ut-user-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-blue-soft);
+  color: var(--ut-blue);
+  font-size: 1rem;
+}
+
+.ut-topbar .ut-user-icon {
+  background: #ffffff;
+}
+
+.dropdown-menu form .dropdown-item {
+  width: 100%;
+  text-align: left;
+}

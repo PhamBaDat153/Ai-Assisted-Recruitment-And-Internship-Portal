@@ -1,0 +1,92 @@
+﻿@* Cột trái dùng chung cho khu "Hồ sơ & CV" của sinh viên.
+   Trang gọi đặt ViewData["WorkspaceSection"] = "info" | "education" | "experience" | "privacy" | "cv". *@
+@using System.Security.Claims
+@using Source.Services.Interfaces
+@inject IStudentProfileService StudentProfiles
+@inject ICVService CVs
+@{
+    string section = ViewData["WorkspaceSection"] as string ?? "info";
+    string? Active(string key) => key == section ? "active" : null;
+    string? Current(string key) => key == section ? "page" : null;
+
+    Source.Models.Entities.StudentProfile? profile = null;
+    int cvCount = 0;
+    if (Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId))
+    {
+        profile = await StudentProfiles.GetByUserIdAsync(userId);
+        if (profile != null)
+        {
+            cvCount = (await CVs.GetByStudentAsync(profile.Id)).Count;
+        }
+    }
+
+    string fullName = string.IsNullOrWhiteSpace(profile?.FullName) ? (User.Identity?.Name ?? "") : profile!.FullName;
+    string initial = string.IsNullOrEmpty(fullName) ? "?" : fullName.Trim().Split(' ').Last()[..1].ToUpperInvariant();
+
+    // Mức hoàn thiện hồ sơ: các mục nhà tuyển dụng hay xem
+    bool[] filled =
+    {
+        !string.IsNullOrWhiteSpace(profile?.FullName),
+        profile?.DateOfBirth != null,
+        !string.IsNullOrWhiteSpace(profile?.PhoneNumber),
+        profile?.ProvinceCode != null,
+        !string.IsNullOrWhiteSpace(profile?.Headline),
+        !string.IsNullOrWhiteSpace(profile?.Summary),
+        cvCount > 0
+    };
+    int done = filled.Count(f => f);
+    int percent = (int)Math.Round(done * 100.0 / filled.Length);
+}
+
+<aside class="ut-rail ws-rail" aria-label="Hồ sơ và CV">
+    <section class="ut-card ws-id">
+        @* Trang hồ sơ đã có ảnh và tên lớn ở đầu trang nên không lặp lại ở đây *@
+        @if (section != "info")
+        {
+            <div class="ws-id-top">
+                @if (!string.IsNullOrWhiteSpace(profile?.AvatarUrl))
+                {
+                    <img class="ws-id-avatar" src="@profile!.AvatarUrl" alt="" />
+                }
+                else
+                {
+                    <span class="ws-id-avatar" aria-hidden="true">@initial</span>
+                }
+                <div class="ws-id-text">
+                    <strong>@fullName</strong>
+                    <small>@(string.IsNullOrWhiteSpace(profile?.Headline) ? "Chưa có tiêu đề hồ sơ" : profile!.Headline)</small>
+                </div>
+            </div>
+        }
+
+        <div class="ws-meter" role="group" aria-label="Mức hoàn thiện hồ sơ">
+            <div class="ws-meter-label">
+                <span>Hồ sơ hoàn thiện</span>
+                <strong>@done/@filled.Length mục</strong>
+            </div>
+            <div class="ut-progress" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100" aria-label="@percent%">
+                <span style="width: @percent%"></span>
+            </div>
+        </div>
+    </section>
+
+    <nav class="ut-card ws-nav" aria-label="Các phần của hồ sơ">
+        <p class="ws-nav-group">Hồ sơ</p>
+        <ul class="ut-menu">
+            <li><a class="@Active("info")" aria-current="@Current("info")" asp-controller="StudentProfile" asp-action="Index"><i class="bi bi-person-vcard" aria-hidden="true"></i>Thông tin cá nhân</a></li>
+            <li><a class="@Active("education")" aria-current="@Current("education")" asp-controller="StudentProfile" asp-action="Education"><i class="bi bi-mortarboard" aria-hidden="true"></i>Học vấn</a></li>
+            <li><a class="@Active("experience")" aria-current="@Current("experience")" asp-controller="StudentProfile" asp-action="Experience"><i class="bi bi-briefcase" aria-hidden="true"></i>Kinh nghiệm &amp; kỹ năng</a></li>
+            <li><a class="@Active("privacy")" aria-current="@Current("privacy")" asp-controller="StudentProfile" asp-action="Privacy"><i class="bi bi-shield-lock" aria-hidden="true"></i>Quyền riêng tư</a></li>
+        </ul>
+
+        <p class="ws-nav-group">Ứng tuyển</p>
+        <ul class="ut-menu">
+            <li>
+                <a class="@Active("cv")" aria-current="@Current("cv")" asp-controller="CV" asp-action="Index">
+                    <i class="bi bi-file-earmark-person" aria-hidden="true"></i>Quản lý CV
+                    <span class="ws-count">@cvCount</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

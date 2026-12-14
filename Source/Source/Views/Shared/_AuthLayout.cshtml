@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="~/themes/user/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/themes/user/vendors/bootstrap-icons/bootstrap-icons.css" />
     <link rel="stylesheet" href="~/themes/user/css/roboto.css" />
-    <link rel="stylesheet" href="~/themes/user/css/user-theme.css" asp-append-version="true" />
+    @* Account pages keep the pre-redesign student styles (see user-theme-auth.css) *@
+    <link rel="stylesheet" href="~/themes/user/css/user-theme-auth.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/themes/user/css/auth-modern.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Source.Models.Entities;
 using Source.Models.Validation;
 
@@ -9,6 +9,18 @@ public sealed class StudentProfilePageViewModel
     public StudentProfileEditInputModel Input { get; set; } = new();
     public List<Province> Provinces { get; set; } = [];
     public List<Ward> Wards { get; set; } = [];
+
+    // Dữ liệu chỉ để hiển thị trang tổng quan hồ sơ
+    public StudentProfile Profile { get; set; } = null!;
+    public string? Email { get; set; }
+    public string? ProvinceName { get; set; }
+    public List<StudentEducation> Educations { get; set; } = [];
+    public List<StudentExperience> Experiences { get; set; } = [];
+    public List<StudentSkill> Skills { get; set; } = [];
+    public List<CV> CVs { get; set; } = [];
+
+    // Mở sẵn hộp thoại "Sửa thông tin" khi form vừa gửi bị lỗi
+    public bool OpenEditor { get; set; }
 }
 
 public sealed class StudentProfileEditInputModel

@@ -9,7 +9,7 @@ Giao diện dành cho nhà tuyển dụng của Cổng tuyển dụng & thực t
   - Steel blue `#548CA8` — màu nhấn: link, icon, biểu đồ, viền focus, vạch trên navbar
   - Xám nhạt `#EEEEEE` — nền trang, vạch đánh dấu mục đang chọn
   - Đỏ `#EC1B30` — chỉ dùng cho trạng thái lỗi/xoá (danger)
-- **Font:** Roboto (hỗ trợ tiếng Việt), lưu sẵn trong `assets/fonts/roboto`
+- **Font:** Be Vietnam Pro (thiết kế cho tiếng Việt, giấy phép OFL), lưu sẵn trong `assets/fonts/be-vietnam-pro`; khai báo ở đầu lớp "Hồ sơ" cuối tệp CSS. Roboto vẫn giữ làm font dự phòng
 - **Logo:** `assets/images/brand/uef-logo.png` (đầy đủ), `uef-mark.png` (biểu tượng + chữ UEF), `favicon.ico`
 - **Ngôn ngữ giao diện:** tiếng Việt
 

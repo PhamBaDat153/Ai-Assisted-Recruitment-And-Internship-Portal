@@ -1,0 +1,28 @@
+// Khu "Hồ sơ & CV" của sinh viên: bộ đếm ký tự cho ô mô tả và ẩn nút "Xem thêm" khi mô tả đã ngắn.
+(() => {
+    // <textarea data-counter="idCuaO" maxlength="..."> → hiện "120/1000"
+    document.querySelectorAll("textarea[data-counter]").forEach(area => {
+        const out = document.getElementById(area.dataset.counter);
+        const max = Number(area.getAttribute("maxlength")) || 0;
+        if (!out || !max) return;
+        const update = () => {
+            const used = area.value.length;
+            out.textContent = `${used}/${max}`;
+            out.classList.toggle("is-near", used > max * 0.9);
+        };
+        area.addEventListener("input", update);
+        update();
+    });
+
+    // .ut-clamp chỉ cắt 4 dòng; nếu nội dung không bị cắt thì không cần nút "Xem thêm"
+    const hideUnneededToggles = () => {
+        document.querySelectorAll(".ws-desc").forEach(box => {
+            const body = box.querySelector(".ut-clamp");
+            const toggle = box.querySelector(".ut-see-more");
+            if (!body || !toggle || body.classList.contains("is-open")) return;
+            toggle.hidden = body.scrollHeight <= body.clientHeight + 1;
+        });
+    };
+    hideUnneededToggles();
+    window.addEventListener("resize", hideUnneededToggles);
+})();

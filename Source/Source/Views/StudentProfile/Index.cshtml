@@ -1,32 +1,37 @@
-@model Source.Models.ViewModels.StudentProfilePageViewModel
+﻿@model Source.Models.ViewModels.StudentProfilePageViewModel
+@using Source.Constants
 
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Hồ sơ sinh viên";
+    ViewData["WorkspaceSection"] = "info";
+
+    var profile = Model.Profile;
+    string initial = string.IsNullOrWhiteSpace(profile.FullName) ? "?" : profile.FullName.Trim().Split(' ').Last()[..1].ToUpperInvariant();
+    var defaultCv = Model.CVs.FirstOrDefault(cv => cv.IsDefault);
+
+    string DegreeName(byte degree) => degree switch
+    {
+        Degrees.College => "Cao đẳng",
+        Degrees.Bachelor => "Đại học",
+        Degrees.Master => "Thạc sĩ",
+        _ => "Khác"
+    };
+    string ExperienceTypeName(byte type) => type switch
+    {
+        ExperienceTypes.Job => "Công việc",
+        ExperienceTypes.Internship => "Thực tập",
+        ExperienceTypes.Project => "Dự án",
+        ExperienceTypes.Activity => "Hoạt động",
+        _ => "Khác"
+    };
+    string Period(DateOnly start, DateOnly? end) => $"{start:MM/yyyy} – {(end is DateOnly e ? e.ToString("MM/yyyy") : "nay")}";
 }
 
-<div class="ut-shell py-4">
-    <div class="w-100">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-            <div>
-                <p class="ut-muted mb-1">Tài khoản sinh viên</p>
-                <h1 class="h3 mb-1">Thông tin cá nhân</h1>
-                <p class="ut-muted mb-0">Cập nhật hồ sơ để nhà tuyển dụng hiểu rõ hơn về bạn.</p>
-            </div>
-            <a class="ut-btn ut-btn-soft" asp-controller="CV" asp-action="Index">
-                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Quản lý CV
-            </a>
-            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Education">
-                <i class="bi bi-mortarboard" aria-hidden="true"></i> Học vấn
-            </a>
-            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Experience">
-                <i class="bi bi-briefcase" aria-hidden="true"></i> Kinh nghiệm &amp; kỹ năng
-            </a>
-            <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Privacy">
-                <i class="bi bi-shield-lock" aria-hidden="true"></i> Quyền riêng tư
-            </a>
-        </div>
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
 
+    <div class="ut-main">
         @if (TempData["SuccessMessage"] is string successMessage)
         {
             <div class="alert alert-success" role="status">@successMessage</div>
@@ -36,133 +41,458 @@
             <div class="alert alert-danger" role="alert">@errorMessage</div>
         }
 
-        <section class="ut-card">
-            <div class="ut-card-head mb-3">
-                <div>
-                    <h2 class="ut-card-title mb-1"><i class="bi bi-person-vcard ut-text-blue me-2" aria-hidden="true"></i>Hồ sơ cá nhân</h2>
-                    <p class="ut-muted ut-small mb-0">Email đăng nhập và cài đặt quyền riêng tư được quản lý riêng.</p>
-                </div>
+        <section class="ut-card ut-profile-hero mb-3" aria-labelledby="profileName">
+            <div class="ut-profile-cover ws-cover @(string.IsNullOrWhiteSpace(profile.CoverUrl) ? null : "has-image")">
+                @if (!string.IsNullOrWhiteSpace(profile.CoverUrl))
+                {
+                    <img class="ws-cover-img" src="@profile.CoverUrl" alt="" />
+                }
+                <button class="ws-cover-edit" type="button" data-bs-toggle="modal" data-bs-target="#coverModal">
+                    <i class="bi bi-image" aria-hidden="true"></i><span>@(string.IsNullOrWhiteSpace(profile.CoverUrl) ? "Thêm ảnh bìa" : "Đổi ảnh bìa")</span>
+                </button>
             </div>
-
-            <form asp-controller="StudentProfile" asp-action="Update" method="post" novalidate>
-                @Html.AntiForgeryToken()
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                <div class="row g-3">
-                    <div class="col-12 col-md-6">
-                        <div class="ut-field">
-                            <label asp-for="Input.FullName">Họ và tên <span class="ut-text-red">*</span></label>
-                            <input asp-for="Input.FullName" class="ut-input" autocomplete="name" maxlength="150" />
-                            <span asp-validation-for="Input.FullName" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <div class="ut-field">
-                            <label asp-for="Input.FamilyName"></label>
-                            <input asp-for="Input.FamilyName" class="ut-input" maxlength="50" />
-                            <span asp-validation-for="Input.FamilyName" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <div class="ut-field">
-                            <label asp-for="Input.GivenName"></label>
-                            <input asp-for="Input.GivenName" class="ut-input" maxlength="50" />
-                            <span asp-validation-for="Input.GivenName" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-4">
-                        <div class="ut-field">
-                            <label asp-for="Input.DateOfBirth"></label>
-                            <input asp-for="Input.DateOfBirth" type="date" class="ut-input" />
-                            <span asp-validation-for="Input.DateOfBirth" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <div class="ut-field">
-                            <label asp-for="Input.Gender"></label>
-                            <select asp-for="Input.Gender" class="ut-select">
-                                <option value="">Không muốn nêu</option>
-                                <option value="1">Nam</option>
-                                <option value="2">Nữ</option>
-                                <option value="3">Khác</option>
-                            </select>
-                            <span asp-validation-for="Input.Gender" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <div class="ut-field">
-                            <label asp-for="Input.PhoneNumber"></label>
-                            <input asp-for="Input.PhoneNumber" class="ut-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0912 345 678" />
-                            <small class="ut-muted d-block mt-1">Số sẽ được chuẩn hóa về dạng +84 khi lưu.</small>
-                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <div class="ut-field">
-                            <label asp-for="Input.ProvinceCode"></label>
-                            <select asp-for="Input.ProvinceCode" class="ut-select" id="provinceSelect">
-                                <option value="">Chọn Tỉnh/Thành phố</option>
-                                @foreach (var province in Model.Provinces)
-                                {
-                                    <option value="@province.Code">@province.Name</option>
-                                }
-                            </select>
-                            <span asp-validation-for="Input.ProvinceCode" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <div class="ut-field">
-                            <label asp-for="Input.WardCode"></label>
-                            <select asp-for="Input.WardCode" class="ut-select" id="wardSelect" disabled="@(Model.Input.ProvinceCode is null)">
-                                <option value="">Chọn Phường/Xã</option>
-                                @foreach (var ward in Model.Wards)
-                                {
-                                    <option value="@ward.Code">@ward.Name</option>
-                                }
-                            </select>
-                            <span asp-validation-for="Input.WardCode" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="ut-field">
-                            <label asp-for="Input.StreetAddress"></label>
-                            <input asp-for="Input.StreetAddress" class="ut-input" autocomplete="street-address" maxlength="255" placeholder="Số nhà, tên đường" />
-                            <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <div class="ut-field">
-                            <label asp-for="Input.Headline"></label>
-                            <input asp-for="Input.Headline" class="ut-input" maxlength="200" placeholder="Ví dụ: Sinh viên năm cuối ngành Công nghệ thông tin" />
-                            <span asp-validation-for="Input.Headline" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="ut-field">
-                            <label asp-for="Input.Summary"></label>
-                            <textarea asp-for="Input.Summary" class="ut-input" rows="5" maxlength="2000" placeholder="Giới thiệu ngắn gọn về mục tiêu và thế mạnh của bạn"></textarea>
-                            <span asp-validation-for="Input.Summary" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="ut-field">
-                            <label asp-for="Input.AvatarUrl"></label>
-                            <input asp-for="Input.AvatarUrl" class="ut-input" type="url" maxlength="500" placeholder="https://..." />
-                            <span asp-validation-for="Input.AvatarUrl" class="text-danger small"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="submit" class="ut-btn ut-btn-primary">
-                        <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thông tin
+            <div class="ut-profile-body">
+                <div class="ws-avatar">
+                    @if (!string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                    {
+                        <img class="ut-avatar ut-avatar-lg" src="@profile.AvatarUrl" alt="Ảnh đại diện của @profile.FullName" />
+                    }
+                    else
+                    {
+                        <span class="ut-avatar ut-avatar-lg ws-avatar-initial" aria-hidden="true">@initial</span>
+                    }
+                    <button class="ws-avatar-edit" type="button" data-bs-toggle="modal" data-bs-target="#avatarModal" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện">
+                        <i class="bi bi-camera" aria-hidden="true"></i>
                     </button>
                 </div>
-            </form>
+                <div class="ws-hero-text">
+                    <h1 id="profileName">@profile.FullName</h1>
+                    <div class="ut-muted">@(string.IsNullOrWhiteSpace(profile.Headline) ? "Thêm tiêu đề hồ sơ để nhà tuyển dụng biết bạn đang tìm gì" : profile.Headline)</div>
+                    <div class="ut-tags mt-2">
+                        @if (profile.IsOpenToWork)
+                        {
+                            <span class="ut-badge ut-badge-blue"><i class="bi bi-circle-fill ws-dot" aria-hidden="true"></i>Đang tìm việc</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.ProvinceName))
+                        {
+                            <span class="ut-badge"><i class="bi bi-geo-alt" aria-hidden="true"></i>@Model.ProvinceName</span>
+                        }
+                    </div>
+                </div>
+                <div class="ut-profile-actions">
+                    <button class="ut-btn ut-btn-outline" type="button" data-bs-toggle="modal" data-bs-target="#editModal"><i class="bi bi-pencil" aria-hidden="true"></i>Sửa thông tin</button>
+                    <a class="ut-btn ut-btn-primary" asp-controller="CV" asp-action="Index"><i class="bi bi-file-earmark-person" aria-hidden="true"></i>Quản lý CV</a>
+                </div>
+            </div>
+            <div class="ut-subtabs" role="tablist" aria-label="Các mục hồ sơ">
+                <button class="ut-subtab active" type="button" role="tab" aria-selected="true" aria-controls="tab-overview" id="t-overview">Tổng quan</button>
+                <button class="ut-subtab" type="button" role="tab" aria-selected="false" aria-controls="tab-cv" id="t-cv">CV (@Model.CVs.Count)</button>
+            </div>
         </section>
+
+        <div class="ut-panel" id="tab-overview" role="tabpanel" aria-labelledby="t-overview">
+            <div class="ut-detail-grid">
+                <div class="ut-stack">
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">Giới thiệu</h2>
+                            <button class="ut-link ws-link-btn" type="button" data-bs-toggle="modal" data-bs-target="#editModal">Sửa</button>
+                        </div>
+                        @if (string.IsNullOrWhiteSpace(profile.Summary))
+                        {
+                            <p class="ut-muted mb-0">Chưa có phần giới thiệu. Viết vài câu về mục tiêu nghề nghiệp và thế mạnh của bạn.</p>
+                        }
+                        else
+                        {
+                            <p class="ut-post-body ws-summary mb-0">@profile.Summary</p>
+                        }
+                    </section>
+
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">Kinh nghiệm &amp; hoạt động</h2>
+                            <a class="ut-link" asp-action="Experience">@(Model.Experiences.Count == 0 ? "Thêm" : "Sửa")</a>
+                        </div>
+                        @if (Model.Experiences.Count == 0)
+                        {
+                            <p class="ut-muted mb-0">Chưa có kinh nghiệm nào. Việc làm thêm, dự án môn học hay hoạt động CLB đều đáng ghi lại.</p>
+                        }
+                        else
+                        {
+                            <ul class="ut-timeline">
+                                @foreach (var experience in Model.Experiences.OrderByDescending(e => e.StartDate))
+                                {
+                                    <li>
+                                        <strong>@(string.IsNullOrWhiteSpace(experience.Organization) ? experience.Title : $"{experience.Title}, {experience.Organization}")</strong>
+                                        <small>@ExperienceTypeName(experience.ExperienceType) · @Period(experience.StartDate, experience.EndDate)</small>
+                                        @if (!string.IsNullOrWhiteSpace(experience.Description))
+                                        {
+                                            <p class="ut-post-body mb-0">@experience.Description</p>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </section>
+
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">Học vấn</h2>
+                            <a class="ut-link" asp-action="Education">@(Model.Educations.Count == 0 ? "Thêm" : "Sửa")</a>
+                        </div>
+                        @if (Model.Educations.Count == 0)
+                        {
+                            <p class="ut-muted mb-0">Chưa có thông tin học vấn.</p>
+                        }
+                        else
+                        {
+                            <div class="ws-edu-list">
+                                @foreach (var education in Model.Educations.OrderByDescending(e => e.StartYear))
+                                {
+                                    <div class="ws-edu">
+                                        <span class="ut-tile" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+                                        <div>
+                                            <strong>@(education.University?.NameVi ?? "Trường chưa xác định")</strong>
+                                            <div class="ut-muted ut-small">
+                                                @(education.Major is null ? DegreeName(education.Degree) : $"{DegreeName(education.Degree)} {education.Major.NameVi}")
+                                                · @education.StartYear – @(education.ExpectedGraduationYear?.ToString() ?? "nay")
+                                                @if (education.GPA is decimal gpa)
+                                                {
+                                                    <text>· GPA @(education.GPAScale is decimal scale ? $"{gpa:0.##}/{scale:0.##}" : gpa.ToString("0.##"))</text>
+                                                }
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(education.Description))
+                                            {
+                                                <p class="ws-edu-desc">@education.Description</p>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </section>
+                </div>
+
+                <div class="ut-stack">
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">Kỹ năng</h2>
+                            <a class="ut-link" asp-action="Experience">@(Model.Skills.Count == 0 ? "Thêm" : "Sửa")</a>
+                        </div>
+                        @if (Model.Skills.Count == 0)
+                        {
+                            <p class="ut-muted mb-0">Chưa có kỹ năng. Tải CV lên để AI gợi ý kỹ năng cho bạn.</p>
+                        }
+                        else
+                        {
+                            <div class="ut-tags">
+                                @foreach (var skill in Model.Skills.OrderByDescending(s => s.ProficiencyLevel))
+                                {
+                                    <span class="ut-badge @(skill.ProficiencyLevel >= 4 ? "ut-badge-blue" : null)" title="Mức @skill.ProficiencyLevel/5">@(skill.Skill?.Name ?? "Kỹ năng")</span>
+                                }
+                            </div>
+                        }
+                    </section>
+
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">Liên hệ</h2>
+                            <a class="ut-link" asp-action="Privacy">Ai được xem?</a>
+                        </div>
+                        <ul class="ut-job-facts">
+                            @if (!string.IsNullOrWhiteSpace(Model.Email))
+                            {
+                                <li><i class="bi bi-envelope" aria-hidden="true"></i>@Model.Email</li>
+                            }
+                            <li><i class="bi bi-telephone" aria-hidden="true"></i>@(string.IsNullOrWhiteSpace(profile.PhoneNumber) ? "Chưa có số điện thoại" : profile.PhoneNumber)</li>
+                            <li><i class="bi bi-geo-alt" aria-hidden="true"></i>@(string.IsNullOrWhiteSpace(Model.ProvinceName) ? "Chưa có địa chỉ" : string.Join(", ", new[] { profile.StreetAddress, Model.ProvinceName }.Where(x => !string.IsNullOrWhiteSpace(x))))</li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <div class="ut-panel" id="tab-cv" role="tabpanel" aria-labelledby="t-cv" hidden>
+            <section class="ut-card">
+                <div class="ut-card-head">
+                    <h2 class="ut-card-title">CV đã lưu</h2>
+                    <a class="ut-link" asp-controller="CV" asp-action="Index">Quản lý CV</a>
+                </div>
+                @if (Model.CVs.Count == 0)
+                {
+                    <p class="ut-muted mb-3">Bạn chưa có CV nào. CV đầu tiên tải lên sẽ là CV mặc định khi ứng tuyển.</p>
+                    <a class="ut-btn ut-btn-primary" asp-controller="CV" asp-action="Index"><i class="bi bi-upload" aria-hidden="true"></i>Tải lên CV</a>
+                }
+                else
+                {
+                    <ul class="ws-cv-mini">
+                        @foreach (var cv in Model.CVs.OrderByDescending(c => c.IsDefault))
+                        {
+                            bool isPdf = cv.ContentType == "application/pdf";
+                            <li>
+                                <span class="ut-tile @(isPdf ? "ut-tile-red" : null)" aria-hidden="true"><i class="bi @(isPdf ? "bi-file-earmark-pdf" : "bi-file-earmark-word")"></i></span>
+                                <div class="flex-grow-1">
+                                    <strong>@cv.Title</strong>
+                                    <div class="ut-small ut-muted">@cv.FileName · Tải lên @cv.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</div>
+                                </div>
+                                @if (cv.IsDefault)
+                                {
+                                    <span class="ut-badge ut-badge-solid">Mặc định</span>
+                                }
+                                <a class="ut-btn ut-btn-outline ut-btn-sm" href="@cv.StoragePath" target="_blank" rel="noopener noreferrer">Xem<span class="visually-hidden"> @cv.Title (mở trong thẻ mới)</span></a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-labelledby="avatarTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="UploadAvatar" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="avatarTitle">Ảnh đại diện</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="ws-avatar-picker">
+                        <span class="ws-avatar-preview" data-image-preview>
+                            @if (!string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                            {
+                                <img src="@profile.AvatarUrl" alt="" />
+                            }
+                            else
+                            {
+                                <span aria-hidden="true">@initial</span>
+                            }
+                        </span>
+                        <div>
+                            <label class="ut-btn ut-btn-outline" for="avatarFile"><i class="bi bi-image" aria-hidden="true"></i>Chọn ảnh</label>
+                            <input id="avatarFile" name="avatarFile" type="file" class="visually-hidden" data-image-input data-max-mb="2" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required />
+                            <p class="ws-hint mb-0" data-image-name>JPG, PNG hoặc WEBP, tối đa 2 MB. Ảnh sẽ được cắt vuông quanh khuôn mặt.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (!string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                    {
+                        <button type="submit" form="removeAvatarForm" class="ut-btn ut-btn-ghost ut-text-red me-auto">Gỡ ảnh</button>
+                    }
+                    <button type="button" class="ut-btn ut-btn-ghost" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="ut-btn ut-btn-primary" data-image-submit disabled>Lưu ảnh</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<form id="removeAvatarForm" asp-action="RemoveAvatar" method="post" class="d-none"
+      onsubmit="return confirm('Gỡ ảnh đại diện hiện tại?');">
+    @Html.AntiForgeryToken()
+</form>
+
+<div class="modal fade" id="coverModal" tabindex="-1" aria-labelledby="coverTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form asp-action="UploadCover" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="coverTitle">Ảnh bìa</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <span class="ws-cover-preview @(string.IsNullOrWhiteSpace(profile.CoverUrl) ? null : "has-image")" data-image-preview>
+                        @if (!string.IsNullOrWhiteSpace(profile.CoverUrl))
+                        {
+                            <img src="@profile.CoverUrl" alt="" />
+                        }
+                    </span>
+                    <div class="ws-cover-picker">
+                        <label class="ut-btn ut-btn-outline" for="coverFile"><i class="bi bi-image" aria-hidden="true"></i>Chọn ảnh</label>
+                        <input id="coverFile" name="coverFile" type="file" class="visually-hidden" data-image-input data-max-mb="5"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required />
+                        <p class="ws-hint mb-0" data-image-name>JPG, PNG hoặc WEBP, tối đa 5 MB. Nên dùng ảnh ngang; ảnh sẽ được cắt theo tỷ lệ 4:1 như khung xem trước.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (!string.IsNullOrWhiteSpace(profile.CoverUrl))
+                    {
+                        <button type="submit" form="removeCoverForm" class="ut-btn ut-btn-ghost ut-text-red me-auto">Gỡ ảnh bìa</button>
+                    }
+                    <button type="button" class="ut-btn ut-btn-ghost" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="ut-btn ut-btn-primary" data-image-submit disabled>Lưu ảnh bìa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<form id="removeCoverForm" asp-action="RemoveCover" method="post" class="d-none"
+      onsubmit="return confirm('Gỡ ảnh bìa hiện tại?');">
+    @Html.AntiForgeryToken()
+</form>
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg modal-fullscreen-sm-down">
+        <form asp-controller="StudentProfile" asp-action="Update" method="post" novalidate class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title" id="editTitle">Sửa thông tin cá nhân</h2>
+                    <p class="ws-modal-sub">Nhà tuyển dụng đọc phần này đầu tiên khi xem hồ sơ của bạn.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body ws-form">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <fieldset class="ws-section">
+                    <legend class="ws-section-head">
+                        <span>
+                            <span class="ws-section-title">Họ và tên</span>
+                        <span class="ws-section-desc">Tên hiển thị trên hồ sơ và trong menu tài khoản.</span>
+                        </span>
+                    </legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="ut-field">
+                                <label asp-for="Input.FullName">Họ và tên đầy đủ <span class="ut-text-red" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.FullName" class="ut-input" autocomplete="name" maxlength="150" />
+                                <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.FamilyName"></label>
+                                <input asp-for="Input.FamilyName" class="ut-input" autocomplete="family-name" maxlength="50" />
+                                <span asp-validation-for="Input.FamilyName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.GivenName"></label>
+                                <input asp-for="Input.GivenName" class="ut-input" autocomplete="given-name" maxlength="50" />
+                                <span asp-validation-for="Input.GivenName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ws-section">
+                    <legend class="ws-section-head">
+                        <span>
+                            <span class="ws-section-title">Thông tin cơ bản</span>
+                        <span class="ws-section-desc">Số điện thoại chỉ hiện với nhà tuyển dụng nếu bạn cho phép trong Quyền riêng tư.</span>
+                        </span>
+                    </legend>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.DateOfBirth"></label>
+                                <input asp-for="Input.DateOfBirth" type="date" class="ut-input" autocomplete="bday" />
+                                <span asp-validation-for="Input.DateOfBirth" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.Gender"></label>
+                                <select asp-for="Input.Gender" class="ut-select">
+                                    <option value="">Không muốn nêu</option>
+                                    <option value="1">Nam</option>
+                                    <option value="2">Nữ</option>
+                                    <option value="3">Khác</option>
+                                </select>
+                                <span asp-validation-for="Input.Gender" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.PhoneNumber"></label>
+                                <input asp-for="Input.PhoneNumber" class="ut-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0912 345 678" aria-describedby="phoneHint" />
+                                <small id="phoneHint" class="ws-hint">Số sẽ được chuẩn hóa về dạng +84 khi lưu.</small>
+                                <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ws-section">
+                    <legend class="ws-section-head">
+                        <span>
+                            <span class="ws-section-title">Địa chỉ</span>
+                        <span class="ws-section-desc">Dùng để gợi ý việc làm gần bạn.</span>
+                        </span>
+                    </legend>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.ProvinceCode"></label>
+                                <select asp-for="Input.ProvinceCode" class="ut-select" id="provinceSelect">
+                                    <option value="">Chọn Tỉnh/Thành phố</option>
+                                    @foreach (var province in Model.Provinces)
+                                    {
+                                        <option value="@province.Code">@province.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Input.ProvinceCode" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="ut-field">
+                                <label asp-for="Input.WardCode"></label>
+                                <select asp-for="Input.WardCode" class="ut-select" id="wardSelect" disabled="@(Model.Input.ProvinceCode is null)">
+                                    <option value="">Chọn Phường/Xã</option>
+                                    @foreach (var ward in Model.Wards)
+                                    {
+                                        <option value="@ward.Code">@ward.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Input.WardCode" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="ut-field">
+                                <label asp-for="Input.StreetAddress"></label>
+                                <input asp-for="Input.StreetAddress" class="ut-input" autocomplete="street-address" maxlength="255" placeholder="Số nhà, tên đường" />
+                                <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ws-section">
+                    <legend class="ws-section-head">
+                        <span>
+                            <span class="ws-section-title">Giới thiệu</span>
+                        <span class="ws-section-desc">Một dòng tiêu đề và vài câu về mục tiêu nghề nghiệp của bạn.</span>
+                        </span>
+                    </legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="ut-field">
+                                <label asp-for="Input.Headline"></label>
+                                <input asp-for="Input.Headline" class="ut-input" maxlength="200" placeholder="Ví dụ: Sinh viên năm cuối ngành Tài chính – Ngân hàng" />
+                                <span asp-validation-for="Input.Headline" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="ut-field">
+                                <label asp-for="Input.Summary"></label>
+                                <textarea asp-for="Input.Summary" class="ut-textarea" rows="5" maxlength="2000" placeholder="Giới thiệu ngắn gọn về mục tiêu và thế mạnh của bạn"></textarea>
+                                <span asp-validation-for="Input.Summary" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+            </div>
+            <div class="modal-footer">
+                <span class="ws-hint me-auto">Mục có dấu <span class="ut-text-red">*</span> là bắt buộc.</span>
+                <button type="button" class="ut-btn ut-btn-ghost" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="ut-btn ut-btn-primary"><i class="bi bi-check2" aria-hidden="true"></i>Lưu thông tin</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -191,6 +521,43 @@
                     wardSelect.add(new Option("Không tải được danh sách. Vui lòng thử lại.", ""));
                 }
             });
+        })();
+    </script>
+
+    <script>
+        (() => {
+            // Xem trước ảnh (đại diện, bìa) trước khi lưu; mỗi hộp thoại có một bộ data-image-*
+            document.querySelectorAll("[data-image-input]").forEach(input => {
+                const form = input.closest("form");
+                const preview = form.querySelector("[data-image-preview]");
+                const nameLine = form.querySelector("[data-image-name]");
+                const submit = form.querySelector("[data-image-submit]");
+                const maxBytes = Number(input.dataset.maxMb) * 1024 * 1024;
+                const originalHint = nameLine.textContent;
+                input.addEventListener("change", () => {
+                    const file = input.files && input.files[0];
+                    submit.disabled = !file;
+                    nameLine.classList.remove("ut-text-red");
+                    if (!file) { nameLine.textContent = originalHint; return; }
+                    if (file.size > maxBytes) {
+                        nameLine.textContent = `Ảnh lớn hơn ${input.dataset.maxMb} MB, hãy chọn ảnh nhỏ hơn.`;
+                        nameLine.classList.add("ut-text-red");
+                        submit.disabled = true;
+                        return;
+                    }
+                    nameLine.textContent = file.name;
+                    const img = document.createElement("img");
+                    img.alt = "";
+                    img.src = URL.createObjectURL(file);
+                    preview.replaceChildren(img);
+                    preview.classList.add("has-image");
+                });
+            });
+
+            @if (Model.OpenEditor)
+            {
+                <text>bootstrap.Modal.getOrCreateInstance(document.getElementById("editModal")).show();</text>
+            }
         })();
     </script>
 }

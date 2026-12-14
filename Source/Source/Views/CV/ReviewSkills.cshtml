@@ -2,9 +2,12 @@
 @model Source.Models.ViewModels.CVReviewSkillsViewModel
 @{
     ViewData["Title"] = "Xác nhận kỹ năng từ CV";
+    ViewData["WorkspaceSection"] = "cv";
 }
 
-<div class="ut-shell ut-shell--single">
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
+
     <div class="ut-main">
         <nav class="ut-breadcrumb" aria-label="Breadcrumb">
             <a asp-controller="LandingPage" asp-action="Index">Trang chủ</a>
@@ -16,8 +19,7 @@
 
         <div class="ut-page-head">
             <div>
-                <span class="ut-eyebrow">Phân tích CV bằng AI</span>
-                <h1 class="ut-page-title">Xác nhận kỹ năng: @Model.CV.Title</h1>
+                                <h1 class="ut-page-title">Xác nhận kỹ năng: @Model.CV.Title</h1>
                 <p class="ut-page-sub">Rà soát kỹ năng AI trích xuất, điều chỉnh mức thành thạo (1–5) hoặc bổ sung thủ công vào hồ sơ.</p>
             </div>
 

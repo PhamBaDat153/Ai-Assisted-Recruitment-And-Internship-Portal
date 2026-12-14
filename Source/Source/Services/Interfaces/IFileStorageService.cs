@@ -26,6 +26,12 @@ namespace Source.Services.Interfaces
         // Kiểm tra định dạng ảnh (JPG/PNG/WEBP), dung lượng (<= 2 MB) và tải logo công ty lên Cloudinary.
         Task<string> UploadLogoAsync(IFormFile file, CancellationToken cancellationToken = default);
 
+        // Kiểm tra định dạng ảnh (JPG/PNG/WEBP), dung lượng (<= 2 MB) và tải ảnh đại diện sinh viên lên Cloudinary (cắt vuông 400x400).
+        Task<string> UploadAvatarAsync(IFormFile file, CancellationToken cancellationToken = default);
+
+        // Kiểm tra định dạng ảnh (JPG/PNG/WEBP), dung lượng (<= 5 MB) và tải ảnh bìa hồ sơ lên Cloudinary (cắt 1600x400).
+        Task<string> UploadCoverAsync(IFormFile file, CancellationToken cancellationToken = default);
+
         // Xóa tệp trên Cloudinary dựa theo SecureUrl đã lưu trong DB (bỏ qua nếu URL không hợp lệ).
         Task DeleteFileAsync(string? fileUrl);
     }

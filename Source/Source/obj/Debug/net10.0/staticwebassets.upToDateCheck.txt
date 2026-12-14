@@ -1,10 +1,12 @@
 wwwroot\css\dashboard.css
 wwwroot\css\landing.css
 wwwroot\css\site.css
+wwwroot\css\student-workspace.css
 wwwroot\css\user-portal.css
 wwwroot\favicon.ico
 wwwroot\js\dashboard.js
 wwwroot\js\site.js
+wwwroot\js\student-workspace.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
@@ -68,6 +70,19 @@ wwwroot\lib\jquery\LICENSE.txt
 wwwroot\themes\admin\css\bootstrap.min.css
 wwwroot\themes\admin\css\roboto.css
 wwwroot\themes\admin\css\style.css
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-400-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-500-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-600-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-700-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-400-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-500-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-600-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-700-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-400-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-500-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-600-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-700-normal.woff2
+wwwroot\themes\admin\fonts\be-vietnam-pro\LICENSE.txt
 wwwroot\themes\admin\fonts\roboto\LICENSE.txt
 wwwroot\themes\admin\fonts\roboto\roboto-latin-ext-wght-italic.woff2
 wwwroot\themes\admin\fonts\roboto\roboto-latin-ext-wght-normal.woff2
@@ -144,6 +159,19 @@ wwwroot\themes\admin\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
 wwwroot\themes\employer\css\bootstrap.min.css
 wwwroot\themes\employer\css\roboto.css
 wwwroot\themes\employer\css\style.css
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-400-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-500-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-600-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-700-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-400-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-500-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-600-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-700-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-400-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-500-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-600-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-700-normal.woff2
+wwwroot\themes\employer\fonts\be-vietnam-pro\LICENSE.txt
 wwwroot\themes\employer\fonts\roboto\LICENSE.txt
 wwwroot\themes\employer\fonts\roboto\roboto-latin-ext-wght-italic.woff2
 wwwroot\themes\employer\fonts\roboto\roboto-latin-ext-wght-normal.woff2
@@ -217,9 +245,24 @@ wwwroot\themes\employer\js\main.js
 wwwroot\themes\employer\vendors\bootstrap-icons\bootstrap-icons.css
 wwwroot\themes\employer\vendors\bootstrap-icons\fonts\bootstrap-icons.woff
 wwwroot\themes\employer\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
+wwwroot\themes\user\css\auth-modern.css
 wwwroot\themes\user\css\bootstrap.min.css
 wwwroot\themes\user\css\roboto.css
+wwwroot\themes\user\css\user-theme-auth.css
 wwwroot\themes\user\css\user-theme.css
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-400-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-500-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-600-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-700-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-400-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-500-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-600-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-latin-ext-700-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-400-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-500-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-600-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\be-vietnam-pro-vietnamese-700-normal.woff2
+wwwroot\themes\user\fonts\be-vietnam-pro\LICENSE.txt
 wwwroot\themes\user\fonts\roboto\LICENSE.txt
 wwwroot\themes\user\fonts\roboto\roboto-latin-ext-wght-italic.woff2
 wwwroot\themes\user\fonts\roboto\roboto-latin-ext-wght-normal.woff2
@@ -253,17 +296,17 @@ wwwroot\themes\user\images\avatar\avatar.jpg
 wwwroot\themes\user\images\brand\apple-touch-icon.png
 wwwroot\themes\user\images\brand\favicon.ico
 wwwroot\themes\user\images\brand\icon-192.png
+wwwroot\themes\user\images\brand\uef-bg.jpg
 wwwroot\themes\user\images\brand\uef-logo.png
 wwwroot\themes\user\images\brand\uef-mark.png
+wwwroot\themes\user\js\auth-modern.js
 wwwroot\themes\user\js\bootstrap.bundle.min.js
 wwwroot\themes\user\js\user-theme.js
 wwwroot\themes\user\vendors\bootstrap-icons\bootstrap-icons.css
 wwwroot\themes\user\vendors\bootstrap-icons\fonts\bootstrap-icons.woff
 wwwroot\themes\user\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\site.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\favicon.ico
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\site.js
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
@@ -322,14 +365,18 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.slim.min.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\dist\jquery.slim.min.map
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\jquery\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\roboto.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\vendors\bootstrap-icons\bootstrap-icons.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\bootstrap.bundle.min.js
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\images\brand\favicon.ico
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\auth-modern.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\user-theme.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\images\brand\favicon.ico
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\fonts\roboto\LICENSE.txt
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\student-workspace.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\roboto.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\auth-modern.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\vendors\bootstrap-icons\bootstrap-icons.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\js\main.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\js\bootstrap.bundle.min.js
@@ -342,7 +389,7 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\brand\logo\dasher-logo.svg
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\images\brand\favicon.ico
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\fonts\roboto\LICENSE.txt
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\style.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\style.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\roboto.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\bootstrap.min.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\vendors\bootstrap-icons\bootstrap-icons.css
@@ -357,10 +404,16 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\brand\logo\dasher-logo.svg
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\images\brand\favicon.ico
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\fonts\roboto\LICENSE.txt
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\style.css
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\roboto.css
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\css\bootstrap.min.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\admin\fonts\be-vietnam-pro\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\dashboard.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\user-portal.css
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\landing.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\site.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\css\style.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\dashboard.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\fonts\be-vietnam-pro\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme-auth.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\landing.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\fonts\be-vietnam-pro\LICENSE.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\student-workspace.js

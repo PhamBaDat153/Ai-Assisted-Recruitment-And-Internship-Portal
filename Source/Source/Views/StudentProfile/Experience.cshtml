@@ -1,30 +1,21 @@
-@model Source.Models.ViewModels.StudentCareerPageViewModel
+﻿@model Source.Models.ViewModels.StudentCareerPageViewModel
 @using Source.Constants
 
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Kinh nghiệm & kỹ năng";
+    ViewData["WorkspaceSection"] = "experience";
     bool isEditing = Model.ExperienceInput.Id.HasValue;
 }
 
-<div class="ut-shell py-4">
-    <div class="w-100">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
+
+    <div class="ut-main">
+        <div class="ut-page-head">
             <div>
-                <p class="ut-muted mb-1">Hồ sơ sinh viên</p>
-                <h1 class="h3 mb-1">Kinh nghiệm &amp; kỹ năng</h1>
-                <p class="ut-muted mb-0">Quản lý kinh nghiệm làm việc, dự án và kỹ năng của bạn.</p>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Index">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Thông tin cá nhân
-                </a>
-                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Education">
-                    <i class="bi bi-mortarboard" aria-hidden="true"></i> Học vấn
-                </a>
-                <a class="ut-btn ut-btn-soft" asp-controller="StudentProfile" asp-action="Privacy">
-                    <i class="bi bi-shield-lock" aria-hidden="true"></i> Quyền riêng tư
-                </a>
+                <h1 class="ut-page-title">Kinh nghiệm &amp; kỹ năng</h1>
+                <p class="ut-page-sub">Quản lý kinh nghiệm làm việc, dự án và kỹ năng của bạn.</p>
             </div>
         </div>
 
@@ -95,7 +86,12 @@
                     <div class="col-12">
                         <div class="ut-field">
                             <label asp-for="ExperienceInput.Description"></label>
-                            <textarea asp-for="ExperienceInput.Description" class="ut-input" rows="4" maxlength="2000" placeholder="Mô tả trách nhiệm, đóng góp hoặc kết quả đạt được"></textarea>
+                            <textarea asp-for="ExperienceInput.Description" class="ut-textarea" rows="5" maxlength="2000" data-counter="expDescCount"
+                                      placeholder="Ví dụ:&#10;Quản lý ngân sách 40 triệu đồng cho 6 sự kiện của CLB&#10;Xây dựng bảng theo dõi chi tiêu bằng Excel, giảm 30% thời gian đối soát"></textarea>
+                            <div class="ws-field-foot">
+                                <small class="ws-hint">Mỗi dòng một việc bạn đã làm, có con số nếu được. Nhà tuyển dụng đọc lướt phần này.</small>
+                                <small class="ws-hint ws-counter" id="expDescCount" aria-live="polite"></small>
+                            </div>
                             <span asp-validation-for="ExperienceInput.Description" class="text-danger small"></span>
                         </div>
                     </div>
@@ -117,7 +113,6 @@
             <div class="ut-card-head mb-3">
                 <div>
                     <h2 class="ut-card-title mb-1"><i class="bi bi-list-check ut-text-blue me-2" aria-hidden="true"></i>Kinh nghiệm đã lưu</h2>
-                    <p class="ut-muted ut-small mb-0">Ngày bắt đầu không được ở tương lai; ngày kết thúc phải sau ngày bắt đầu.</p>
                 </div>
                 <span class="ut-badge ut-badge-blue">@Model.Experiences.Count</span>
             </div>
@@ -128,52 +123,71 @@
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="ut-table">
-                        <thead>
-                            <tr>
-                                <th>Vị trí / Công ty</th>
-                                <th>Loại</th>
-                                <th>Thời gian</th>
-                                <th>Mô tả</th>
-                                <th class="text-end">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var experience in Model.Experiences)
-                            {
-                                <tr>
-                                    <td>
-                                        <strong>@experience.Title</strong>
-                                        @if (!string.IsNullOrWhiteSpace(experience.Organization))
-                                        {
-                                            <small class="d-block">@experience.Organization</small>
-                                        }
-                                    </td>
-                                    <td>@(experience.ExperienceType switch
-                                    {
-                                        ExperienceTypes.Job => "Công việc",
-                                        ExperienceTypes.Internship => "Thực tập",
-                                        ExperienceTypes.Project => "Dự án",
-                                        _ => "Hoạt động"
-                                    })</td>
-                                    <td class="text-nowrap">
-                                        @experience.StartDate.ToString("dd/MM/yyyy") – @(experience.EndDate?.ToString("dd/MM/yyyy") ?? "Hiện tại")
-                                    </td>
-                                    <td class="text-break">@experience.Description</td>
-                                    <td class="text-end text-nowrap">
-                                        <a class="ut-btn ut-btn-soft ut-btn-sm" asp-controller="StudentProfile" asp-action="Experience" asp-route-id="@experience.Id">Sửa</a>
-                                        <form asp-controller="StudentProfile" asp-action="DeleteExperience" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa kinh nghiệm này?');">
+                <ul class="ws-entries">
+                    @foreach (var experience in Model.Experiences.OrderByDescending(e => e.StartDate))
+                    {
+                        string typeName = experience.ExperienceType switch
+                        {
+                            ExperienceTypes.Job => "Công việc",
+                            ExperienceTypes.Internship => "Thực tập",
+                            ExperienceTypes.Project => "Dự án",
+                            _ => "Hoạt động"
+                        };
+                        string typeIcon = experience.ExperienceType switch
+                        {
+                            ExperienceTypes.Job => "bi-briefcase",
+                            ExperienceTypes.Internship => "bi-person-workspace",
+                            ExperienceTypes.Project => "bi-kanban",
+                            _ => "bi-people"
+                        };
+                        string[] points = (experience.Description ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                        <li class="ws-entry">
+                            <span class="ws-entry-mark" aria-hidden="true"><i class="bi @typeIcon"></i></span>
+                            <div class="ws-entry-body">
+                                <div class="ws-entry-head">
+                                    <div>
+                                        <h3 class="ws-entry-title">@experience.Title</h3>
+                                        <p class="ws-entry-sub">@(string.IsNullOrWhiteSpace(experience.Organization) ? typeName : $"{experience.Organization} · {typeName}")</p>
+                                    </div>
+                                    <div class="ws-entry-actions">
+                                        <a class="ut-btn ut-btn-outline ut-btn-sm" asp-controller="StudentProfile" asp-action="Experience" asp-route-id="@experience.Id">Sửa</a>
+                                        <form asp-controller="StudentProfile" asp-action="DeleteExperience" method="post" class="m-0" onsubmit="return confirm('Xóa kinh nghiệm này? Thao tác này không hoàn tác được.');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@experience.Id" />
-                                            <button class="ut-btn ut-btn-sm btn-outline-danger" type="submit">Xóa</button>
+                                            <button class="ut-btn ut-btn-ghost ut-btn-sm ws-delete" type="submit" aria-label="Xóa kinh nghiệm @experience.Title" title="Xóa"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                         </form>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                                    </div>
+                                </div>
+                                <ul class="ws-entry-meta">
+                                    <li><i class="bi bi-calendar3" aria-hidden="true"></i>@experience.StartDate.ToString("MM/yyyy") – @(experience.EndDate?.ToString("MM/yyyy") ?? "nay")</li>
+                                </ul>
+                                @if (points.Length > 1)
+                                {
+                                    <div class="ws-desc">
+                                        <ul class="ws-desc-points ut-clamp">
+                                            @foreach (var point in points)
+                                            {
+                                                <li>@point.TrimStart('-', '•', '*', ' ')</li>
+                                            }
+                                        </ul>
+                                        <button class="ut-see-more" type="button">Xem thêm</button>
+                                    </div>
+                                }
+                                else if (points.Length == 1)
+                                {
+                                    <div class="ws-desc">
+                                        <p class="ws-desc-text ut-clamp">@points[0]</p>
+                                        <button class="ut-see-more" type="button">Xem thêm</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="ws-desc-empty">Chưa có mô tả. <a asp-controller="StudentProfile" asp-action="Experience" asp-route-id="@experience.Id">Thêm việc bạn đã làm</a></p>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
             }
         </section>
 
@@ -228,28 +242,40 @@
                 </div>
             </form>
 
-            <hr class="my-4" />
+            <div class="ws-skill-head">
+                <h3 class="ws-block-title">Kỹ năng đã thêm</h3>
+                <span class="ws-hint m-0">Mức thành thạo từ 1 (cơ bản) đến 5 (chuyên gia)</span>
+            </div>
             @if (Model.Skills.Count == 0)
             {
-                <p class="ut-muted mb-0">Bạn chưa thêm kỹ năng nào.</p>
+                <p class="ws-desc-empty mb-0">Chưa có kỹ năng nào. Tìm và thêm kỹ năng ở ô phía trên, hoặc xác nhận kỹ năng AI đọc được từ CV.</p>
             }
             else
             {
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var studentSkill in Model.Skills)
+                string[] levelNames = { "", "Cơ bản", "Sơ cấp", "Khá", "Thành thạo", "Chuyên gia" };
+                <ul class="ws-skill-list">
+                    @foreach (var studentSkill in Model.Skills.OrderByDescending(x => x.ProficiencyLevel).ThenBy(x => x.Skill?.Name))
                     {
-                        <div class="ut-badge ut-badge-blue d-inline-flex align-items-center gap-2">
-                            <span>@(studentSkill.Skill?.Name ?? "Kỹ năng") · Mức @studentSkill.ProficiencyLevel@(studentSkill.YearsOfExperience.HasValue ? $" · {studentSkill.YearsOfExperience:0.#} năm" : "")</span>
-                            <form asp-controller="StudentProfile" asp-action="RemoveSkill" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa kỹ năng này?');">
+                        int level = Math.Clamp((int)studentSkill.ProficiencyLevel, 1, 5);
+                        <li class="ws-skill">
+                            <div class="ws-skill-name">
+                                <strong>@(studentSkill.Skill?.Name ?? "Kỹ năng")</strong>
+                                <small>@levelNames[level]@(studentSkill.YearsOfExperience.HasValue ? $" · {studentSkill.YearsOfExperience:0.#} năm" : "")</small>
+                            </div>
+                            <span class="ws-level" role="img" aria-label="Mức @level trên 5">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="@(i <= level ? "is-on" : null)"></i>
+                                }
+                            </span>
+                            <form asp-controller="StudentProfile" asp-action="RemoveSkill" method="post" class="m-0" onsubmit="return confirm('Xóa kỹ năng này khỏi hồ sơ?');">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="skillId" value="@studentSkill.SkillId" />
-                                <button class="btn btn-link p-0 text-danger" type="submit" aria-label="Xóa kỹ năng @(studentSkill.Skill?.Name ?? "")">
-                                    <i class="bi bi-x-circle" aria-hidden="true"></i>
-                                </button>
+                                <button class="ut-btn ut-btn-ghost ut-btn-sm ws-delete" type="submit" aria-label="Xóa kỹ năng @(studentSkill.Skill?.Name ?? "")" title="Xóa"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                             </form>
-                        </div>
+                        </li>
                     }
-                </div>
+                </ul>
             }
         </section>
     </div>

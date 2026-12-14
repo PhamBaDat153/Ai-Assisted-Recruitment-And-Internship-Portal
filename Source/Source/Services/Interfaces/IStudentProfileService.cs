@@ -1,4 +1,4 @@
-using Source.Models.Entities;
+﻿using Source.Models.Entities;
 
 namespace Source.Services.Interfaces
 {
@@ -24,6 +24,12 @@ namespace Source.Services.Interfaces
 
         // Cập nhật thông tin cá nhân.
         Task UpdateAsync(Guid studentProfileId, StudentProfile profileData);
+
+        // Đổi (hoặc xóa khi avatarUrl = null) ảnh đại diện. Trả về đường dẫn ảnh cũ để controller dọn tệp trên Cloudinary.
+        Task<string?> UpdateAvatarAsync(Guid studentProfileId, string? avatarUrl);
+
+        // Đổi (hoặc xóa khi coverUrl = null) ảnh bìa. Trả về đường dẫn ảnh cũ.
+        Task<string?> UpdateCoverAsync(Guid studentProfileId, string? coverUrl);
 
         // Cập nhật các cài đặt quyền riêng tư.
         Task UpdatePrivacyAsync(Guid studentProfileId, bool isOpenToWork, bool showPhoneToEmployers, bool showEmailToEmployers, bool allowAIProcessing);

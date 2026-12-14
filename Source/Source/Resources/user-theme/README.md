@@ -5,7 +5,7 @@ Bố cục theo kiểu mạng cộng đồng + sàn việc làm: thanh tab cố 
 cố định, nội dung dạng thẻ. Đi kèm với `../dashboard-theme` (giao diện quản trị / doanh nghiệp).
 
 - **Màu UEF:** đỏ `#EC1B30` (nhấn, logo, hạn nộp), xanh `#1F6AA2` (màu chính), trắng `#FFFFFF`
-- **Font:** Roboto (hỗ trợ tiếng Việt), lưu sẵn trong `assets/fonts/roboto`
+- **Font:** Be Vietnam Pro (thiết kế cho tiếng Việt, giấy phép OFL), lưu sẵn trong `assets/fonts/be-vietnam-pro`; khai báo ở đầu lớp "Hồ sơ" cuối tệp CSS. Roboto vẫn giữ làm font dự phòng
 - **Logo:** `assets/images/brand/uef-logo.png`, `uef-mark.png`, `favicon.ico`
 - **Phong cách:** màu phẳng, không dùng gradient
 - **Nền tảng:** Bootstrap 5.3 + Bootstrap Icons

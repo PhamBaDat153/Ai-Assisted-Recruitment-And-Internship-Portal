@@ -14,6 +14,8 @@ namespace Source.Services
     {
         public const int MaxCvSizeBytes = 5 * 1024 * 1024;   // 5 MB (khớp CK_CVs_FileSize trong SQL Server)
         public const int MaxLogoSizeBytes = 2 * 1024 * 1024; // 2 MB
+        public const int MaxAvatarSizeBytes = 2 * 1024 * 1024; // 2 MB
+        public const int MaxCoverSizeBytes = 5 * 1024 * 1024;  // 5 MB
 
         private const string PdfContentType = "application/pdf";
         private const string DocxContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -100,22 +102,48 @@ namespace Source.Services
         }
 
         // Tải logo công ty lên Cloudinary.
-        public async Task<string> UploadLogoAsync(IFormFile file, CancellationToken cancellationToken = default)
+        public Task<string> UploadLogoAsync(IFormFile file, CancellationToken cancellationToken = default)
+        {
+            return UploadImageAsync(file, "recruitment-portal/logos", MaxLogoSizeBytes, "logo công ty", null, cancellationToken);
+        }
+
+        // Tải ảnh đại diện sinh viên lên Cloudinary, cắt vuông 400x400 quanh khuôn mặt.
+        public Task<string> UploadAvatarAsync(IFormFile file, CancellationToken cancellationToken = default)
+        {
+            Transformation squareFace = new Transformation().Width(400).Height(400).Crop("fill").Gravity("face");
+            return UploadImageAsync(file, "recruitment-portal/avatars", MaxAvatarSizeBytes, "ảnh đại diện", squareFace, cancellationToken);
+        }
+
+        // Tải ảnh bìa hồ sơ sinh viên lên Cloudinary, cắt ngang 1600x400 (tỷ lệ 4:1).
+        public Task<string> UploadCoverAsync(IFormFile file, CancellationToken cancellationToken = default)
+        {
+            Transformation wideCrop = new Transformation().Width(1600).Height(400).Crop("fill").Gravity("auto");
+            return UploadImageAsync(file, "recruitment-portal/covers", MaxCoverSizeBytes, "ảnh bìa", wideCrop, cancellationToken);
+        }
+
+        // Dùng chung cho logo, ảnh đại diện và ảnh bìa: kiểm tra định dạng, dung lượng, magic bytes rồi tải lên.
+        private async Task<string> UploadImageAsync(
+            IFormFile file,
+            string folder,
+            int maxSizeBytes,
+            string label,
+            Transformation? transformation,
+            CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
             {
-                throw new ArgumentException("Vui lòng chọn tệp ảnh logo để tải lên.");
+                throw new ArgumentException($"Vui lòng chọn tệp {label} để tải lên.");
             }
 
-            if (file.Length > MaxLogoSizeBytes)
+            if (file.Length > maxSizeBytes)
             {
-                throw new ArgumentException("Dung lượng logo công ty không được vượt quá 2 MB.");
+                throw new ArgumentException($"Dung lượng {label} không được vượt quá {maxSizeBytes / (1024 * 1024)} MB.");
             }
 
             string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!AllowedLogoExtensions.Contains(extension))
             {
-                throw new ArgumentException("Logo công ty chỉ chấp nhận định dạng ảnh JPG, JPEG, PNG hoặc WEBP.");
+                throw new ArgumentException($"{char.ToUpper(label[0])}{label[1..]} chỉ chấp nhận định dạng ảnh JPG, JPEG, PNG hoặc WEBP.");
             }
 
             if (!await HasValidImageSignatureAsync(file, extension, cancellationToken))
@@ -131,21 +159,25 @@ namespace Source.Services
             var uploadParams = new ImageUploadParams
             {
                 File = new FileDescription(safeOriginalName, uploadStream),
-                Folder = "recruitment-portal/logos",
+                Folder = folder,
                 PublicId = publicId,
                 Overwrite = false
             };
+            if (transformation != null)
+            {
+                uploadParams.Transformation = transformation;
+            }
 
             ImageUploadResult uploadResult = await cloudinary.UploadAsync(uploadParams, cancellationToken);
             if (uploadResult.Error != null)
             {
-                throw new InvalidOperationException($"Tải logo lên Cloudinary thất bại: {uploadResult.Error.Message}");
+                throw new InvalidOperationException($"Tải {label} lên Cloudinary thất bại: {uploadResult.Error.Message}");
             }
 
             string? secureUrl = uploadResult.SecureUrl?.ToString();
             if (string.IsNullOrWhiteSpace(secureUrl))
             {
-                throw new InvalidOperationException("Cloudinary không trả về đường dẫn ảnh logo.");
+                throw new InvalidOperationException($"Cloudinary không trả về đường dẫn {label}.");
             }
 
             return secureUrl;

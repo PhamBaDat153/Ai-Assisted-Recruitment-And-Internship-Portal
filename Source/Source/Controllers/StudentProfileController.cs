@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -17,6 +17,8 @@ public class StudentProfileController(
     IUniversityService universityService,
     IMajorService majorService,
     ISkillService skillService,
+    ICVService cvService,
+    IFileStorageService fileStorageService,
     ILogger<StudentProfileController> logger) : Controller
 {
     // Lớp dự phòng cho lỗi phát sinh ngoài các khối try/catch cụ thể trong action.
@@ -146,7 +148,7 @@ public class StudentProfileController(
         await ValidateLocationAsync(input);
         if (!ModelState.IsValid)
         {
-            return View("Index", await BuildPageModelAsync(profile, input));
+            return View("Index", await BuildPageModelAsync(profile, input, openEditor: true));
         }
 
         var profileData = new StudentProfile
@@ -162,7 +164,8 @@ public class StudentProfileController(
             StreetAddress = input.StreetAddress,
             Headline = input.Headline,
             Summary = input.Summary,
-            AvatarUrl = input.AvatarUrl
+            // Ảnh đại diện đổi qua UploadAvatar/RemoveAvatar, form thông tin giữ nguyên ảnh hiện tại
+            AvatarUrl = profile.AvatarUrl
         };
 
         try
@@ -174,13 +177,124 @@ public class StudentProfileController(
         catch (ArgumentException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            return View("Index", await BuildPageModelAsync(profile, input));
+            return View("Index", await BuildPageModelAsync(profile, input, openEditor: true));
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Lỗi khi cập nhật hồ sơ sinh viên {StudentProfileId}", profile.Id);
             ModelState.AddModelError(string.Empty, "Không thể lưu hồ sơ lúc này. Vui lòng thử lại.");
-            return View("Index", await BuildPageModelAsync(profile, input));
+            return View("Index", await BuildPageModelAsync(profile, input, openEditor: true));
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(3 * 1024 * 1024)]
+    public Task<IActionResult> UploadAvatar(IFormFile? avatarFile) =>
+        ReplaceProfileImageAsync(avatarFile, "ảnh đại diện",
+            file => fileStorageService.UploadAvatarAsync(file),
+            (profileId, url) => studentProfileService.UpdateAvatarAsync(profileId, url));
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> RemoveAvatar() =>
+        RemoveProfileImageAsync("ảnh đại diện",
+            profileId => studentProfileService.UpdateAvatarAsync(profileId, null));
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public Task<IActionResult> UploadCover(IFormFile? coverFile) =>
+        ReplaceProfileImageAsync(coverFile, "ảnh bìa",
+            file => fileStorageService.UploadCoverAsync(file),
+            (profileId, url) => studentProfileService.UpdateCoverAsync(profileId, url));
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> RemoveCover() =>
+        RemoveProfileImageAsync("ảnh bìa",
+            profileId => studentProfileService.UpdateCoverAsync(profileId, null));
+
+    // Tải ảnh mới lên Cloudinary, lưu vào hồ sơ rồi xóa ảnh cũ. Dùng cho ảnh đại diện và ảnh bìa.
+    private async Task<IActionResult> ReplaceProfileImageAsync(
+        IFormFile? file,
+        string label,
+        Func<IFormFile, Task<string>> upload,
+        Func<Guid, string?, Task<string?>> saveToProfile)
+    {
+        StudentProfile? profile = await GetCurrentProfileAsync();
+        if (profile is null)
+        {
+            TempData["ErrorMessage"] = "Không tìm thấy hồ sơ sinh viên của tài khoản này.";
+            return RedirectToAction("ChooseRole", "Account");
+        }
+
+        if (file is null || file.Length == 0)
+        {
+            TempData["ErrorMessage"] = $"Vui lòng chọn một ảnh để làm {label}.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        string? newUrl = null;
+        try
+        {
+            newUrl = await upload(file);
+            string? oldUrl = await saveToProfile(profile.Id, newUrl);
+            await DeleteOldImageAsync(oldUrl);
+            TempData["SuccessMessage"] = $"Đã cập nhật {label}.";
+        }
+        catch (ArgumentException ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Lỗi khi tải {Label} cho hồ sơ {StudentProfileId}", label, profile.Id);
+            // Ảnh đã lên Cloudinary nhưng chưa lưu được vào hồ sơ thì xóa đi để không để lại tệp mồ côi
+            if (newUrl is not null)
+            {
+                await DeleteOldImageAsync(newUrl);
+            }
+            TempData["ErrorMessage"] = $"Không thể tải {label} lúc này. Vui lòng thử lại.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IActionResult> RemoveProfileImageAsync(string label, Func<Guid, Task<string?>> clearOnProfile)
+    {
+        StudentProfile? profile = await GetCurrentProfileAsync();
+        if (profile is null)
+        {
+            TempData["ErrorMessage"] = "Không tìm thấy hồ sơ sinh viên của tài khoản này.";
+            return RedirectToAction("ChooseRole", "Account");
+        }
+
+        try
+        {
+            string? oldUrl = await clearOnProfile(profile.Id);
+            await DeleteOldImageAsync(oldUrl);
+            TempData["SuccessMessage"] = $"Đã gỡ {label}.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Lỗi khi gỡ {Label} của hồ sơ {StudentProfileId}", label, profile.Id);
+            TempData["ErrorMessage"] = $"Không thể gỡ {label} lúc này. Vui lòng thử lại.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Xóa ảnh cũ trên Cloudinary; lỗi ở bước này không làm hỏng thao tác chính nên chỉ ghi log.
+    private async Task DeleteOldImageAsync(string? imageUrl)
+    {
+        try
+        {
+            await fileStorageService.DeleteFileAsync(imageUrl);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Không xóa được ảnh cũ {ImageUrl}", imageUrl);
         }
     }
 
@@ -563,7 +677,8 @@ public class StudentProfileController(
 
     private async Task<StudentProfilePageViewModel> BuildPageModelAsync(
         StudentProfile profile,
-        StudentProfileEditInputModel? input = null)
+        StudentProfileEditInputModel? input = null,
+        bool openEditor = false)
     {
         // Chỉ đưa các trường được phép chỉnh sửa vào biểu mẫu, tránh bind trực tiếp entity.
         input ??= new StudentProfileEditInputModel
@@ -587,11 +702,22 @@ public class StudentProfileController(
             ? await locationService.GetWardsAsync(provinceCode)
             : [];
 
+        User? currentUser = await userManager.GetUserAsync(User);
+        int? savedProvinceCode = profile.ProvinceCode;
+
         return new StudentProfilePageViewModel
         {
             Input = input,
             Provinces = provinces,
-            Wards = wards
+            Wards = wards,
+            Profile = profile,
+            Email = currentUser?.Email,
+            ProvinceName = savedProvinceCode is int code ? provinces.FirstOrDefault(p => p.Code == code)?.Name : null,
+            Educations = await studentProfileService.GetEducationsAsync(profile.Id),
+            Experiences = await studentProfileService.GetExperiencesAsync(profile.Id),
+            Skills = await studentProfileService.GetSkillsAsync(profile.Id),
+            CVs = await cvService.GetByStudentAsync(profile.Id),
+            OpenEditor = openEditor
         };
     }
 
