@@ -1,0 +1,229 @@
+﻿@using Source.Constants
+@using Source.Utilities
+@model Source.Models.ViewModels.EmployerJobIndexViewModel
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Quản lý tin tuyển dụng";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">@Model.CompanyName</p>
+            <h1 class="h3 mb-1">Quản lý tin tuyển dụng</h1>
+            <p class="text-muted mb-0">Tạo mới, chỉnh sửa nội dung song ngữ VI/EN, gửi kiểm duyệt, đóng hoặc xóa tin tuyển dụng.</p>
+        </div>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-primary btn-sm" asp-controller="EmployerJobs" asp-action="Create">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Đăng tin mới
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<section class="row g-3 mt-1" aria-label="Thống kê tin tuyển dụng">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-primary">
+            <div class="metric-top">
+                <span class="metric-label">Tổng số tin</span>
+                <span class="metric-icon"><i class="bi bi-collection" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.TotalCount</div>
+            <div class="metric-meta"><span>Tất cả tin chưa xóa</span></div>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-success">
+            <div class="metric-top">
+                <span class="metric-label">Đang đăng tuyển</span>
+                <span class="metric-icon"><i class="bi bi-broadcast" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.PublishedCount</div>
+            <div class="metric-meta"><span>Hiển thị với sinh viên</span></div>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-warning">
+            <div class="metric-top">
+                <span class="metric-label">Chờ Admin duyệt</span>
+                <span class="metric-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.PendingReviewCount</div>
+            <div class="metric-meta"><span>Đang trong hàng đợi duyệt</span></div>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-danger">
+            <div class="metric-top">
+                <span class="metric-label">Nháp / Cần sửa</span>
+                <span class="metric-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.DraftOrRejectedCount</div>
+            <div class="metric-meta"><span>@Model.ClosedOrExpiredCount tin đã đóng / hết hạn</span></div>
+        </article>
+    </div>
+</section>
+
+<section class="panel mt-3">
+    <div class="panel-header flex-wrap gap-2">
+        <div>
+            <h2 class="h5 mb-1 section-title"><i class="bi bi-list-ul" aria-hidden="true"></i><span>Danh sách tin tuyển dụng</span></h2>
+            <p class="text-muted mb-0">Hiển thị <strong>@Model.Items.Count</strong> tin phù hợp với bộ lọc hiện tại.</p>
+        </div>
+
+        <form method="get" asp-controller="EmployerJobs" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-center">
+            <select name="status" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                <option value="">Tất cả trạng thái</option>
+                <option value="@JobPostingStatuses.Draft" selected="@(Model.StatusFilter == JobPostingStatuses.Draft)">Bản nháp</option>
+                <option value="@JobPostingStatuses.PendingReview" selected="@(Model.StatusFilter == JobPostingStatuses.PendingReview)">Chờ duyệt</option>
+                <option value="@JobPostingStatuses.Published" selected="@(Model.StatusFilter == JobPostingStatuses.Published)">Đang đăng</option>
+                <option value="@JobPostingStatuses.Rejected" selected="@(Model.StatusFilter == JobPostingStatuses.Rejected)">Bị từ chối</option>
+                <option value="@JobPostingStatuses.Closed" selected="@(Model.StatusFilter == JobPostingStatuses.Closed)">Đã đóng</option>
+                <option value="@JobPostingStatuses.Expired" selected="@(Model.StatusFilter == JobPostingStatuses.Expired)">Hết hạn</option>
+            </select>
+
+            <div class="input-group input-group-sm" style="width: 240px;">
+                <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tìm theo tiêu đề VI / EN..." />
+                <button type="submit" class="btn btn-outline-secondary" title="Tìm kiếm">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            @if (Model.StatusFilter.HasValue || !string.IsNullOrWhiteSpace(Model.Keyword))
+            {
+                <a asp-controller="EmployerJobs" asp-action="Index" class="btn btn-light btn-sm">Xóa lọc</a>
+            }
+        </form>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-megaphone fs-1 d-block mb-2 opacity-50" aria-hidden="true"></i>
+            <h3 class="h6 fw-semibold text-dark">Chưa có tin tuyển dụng nào</h3>
+            <p class="small mb-3">Hãy tạo tin tuyển dụng đầu tiên để tiếp cận sinh viên UEF phù hợp.</p>
+            <a class="btn btn-primary btn-sm" asp-controller="EmployerJobs" asp-action="Create">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Đăng tin tuyển dụng ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Vị trí tuyển dụng</th>
+                        <th scope="col">Loại &amp; Địa điểm</th>
+                        <th scope="col">Mức lương</th>
+                        <th scope="col">Hạn nộp</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        var statusMeta = JobPostingLocalizationHelper.GetStatusMeta(item.Status);
+                        <tr>
+                            <td>
+                                <a asp-controller="EmployerJobs" asp-action="Details" asp-route-id="@item.Id"
+                                   class="fw-semibold text-decoration-none text-dark d-block">
+                                    @item.TitleVi
+                                </a>
+                                @if (item.HasEnglish)
+                                {
+                                    <div class="small text-muted">@item.TitleEn</div>
+                                }
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <span class="badge text-bg-light border text-dark">VI</span>
+                                    @if (item.HasEnglish)
+                                    {
+                                        <span class="badge text-bg-info text-dark">EN</span>
+                                    }
+                                    <span class="small text-muted ms-1">
+                                        @item.IndustryName &bull; SL: @item.Headcount &bull; @item.ViewCount lượt xem
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small fw-medium">@JobPostingLocalizationHelper.GetJobTypeLabel(item.JobType)</div>
+                                <div class="small text-muted">
+                                    @JobPostingLocalizationHelper.GetWorkModeLabel(item.WorkMode) &bull; @item.ProvinceName
+                                </div>
+                            </td>
+                            <td>
+                                <span class="small fw-semibold">@item.SalaryDisplay</span>
+                            </td>
+                            <td>
+                                <div class="small fw-medium">@item.ApplicationDeadline.ToString("dd/MM/yyyy")</div>
+                                <div class="small text-muted">Tạo: @VietnamTime.FromUtc(item.CreatedAt).ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td>
+                                <span class="badge @statusMeta.BadgeClass">@statusMeta.Label</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                    <a class="btn btn-light btn-sm" asp-controller="EmployerJobs" asp-action="Details" asp-route-id="@item.Id" title="Xem chi tiết">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+
+                                    @if (item.CanEdit)
+                                    {
+                                        <a class="btn btn-outline-primary btn-sm" asp-controller="EmployerJobs" asp-action="Edit" asp-route-id="@item.Id" title="Chỉnh sửa">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                    }
+
+                                    @if (item.CanSubmitForReview)
+                                    {
+                                        <form asp-controller="EmployerJobs" asp-action="SubmitForReview" asp-route-id="@item.Id" method="post" class="m-0"
+                                              onsubmit="return confirm('Gửi tin tuyển dụng này cho quản trị viên kiểm duyệt?');">
+                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Gửi kiểm duyệt">
+                                                <i class="bi bi-send" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (item.CanClose)
+                                    {
+                                        <form asp-controller="EmployerJobs" asp-action="Close" asp-route-id="@item.Id" method="post" class="m-0"
+                                              onsubmit="return confirm('Đóng tin tuyển dụng này? Sinh viên sẽ không thể nộp thêm hồ sơ mới.');">
+                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Đóng tin tuyển dụng">
+                                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-controller="EmployerJobs" asp-action="Delete" asp-route-id="@item.Id" method="post" class="m-0"
+                                          onsubmit="return confirm('Bạn có chắc muốn xóa tin tuyển dụng &quot;@item.TitleVi&quot; khỏi danh sách?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa tin (xóa mềm)">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

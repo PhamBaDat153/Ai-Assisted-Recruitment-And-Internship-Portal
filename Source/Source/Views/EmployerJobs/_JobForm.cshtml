@@ -1,0 +1,649 @@
+﻿@using System.Globalization
+@using Source.Constants
+@using Source.Services.Interfaces
+@using Source.Utilities
+@model Source.Models.ViewModels.EmployerJobFormViewModel
+@{
+    string formAction = Model.IsEdit ? "Edit" : "Create";
+    bool hasEnErrors = ViewData.ModelState.ContainsKey(nameof(Model.EnTitle))
+        || ViewData.ModelState.ContainsKey(nameof(Model.EnDescription))
+        || ViewData.ModelState.ContainsKey(nameof(Model.EnRequirements));
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.LatestRejectionReason))
+{
+    <div class="alert alert-danger mt-3" role="alert">
+        <div class="fw-semibold mb-1"><i class="bi bi-x-octagon-fill me-2" aria-hidden="true"></i>Tin tuyển dụng từng bị quản trị viên từ chối</div>
+        <div class="small"><strong>Lý do:</strong> @Model.LatestRejectionReason</div>
+        <div class="small mt-1 text-muted">Hãy chỉnh sửa lại nội dung theo góp ý trên rồi bấm <strong>Lưu &amp; Gửi duyệt</strong>.</div>
+    </div>
+}
+
+<form asp-controller="EmployerJobs" asp-action="@formAction" asp-route-id="@Model.Id" method="post" id="employerJobForm" class="mt-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="CurrentStatus" />
+    <input type="hidden" asp-for="HasExistingEnglish" />
+    <input type="hidden" asp-for="SubmitAction" id="submitActionInput" value="draft" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger" role="alert">
+            <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>Vui lòng kiểm tra lại các thông tin sau:</div>
+            <div asp-validation-summary="All" class="small mb-0"></div>
+        </div>
+    }
+
+    <div class="row g-3">
+        <!-- Cột trái: Nội dung song ngữ VI / EN & Kỹ năng yêu cầu -->
+        <div class="col-12 col-xl-8">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="h5 mb-1 section-title"><i class="bi bi-translate" aria-hidden="true"></i><span>Nội dung tin tuyển dụng (Song ngữ VI / EN)</span></h2>
+                        <p class="text-muted mb-0">Tiếng Việt là bắt buộc; tiếng Anh là tùy chọn để thu hút sinh viên chương trình quốc tế.</p>
+                    </div>
+                </div>
+
+                <ul class="nav nav-tabs mb-3" id="langTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link @(!hasEnErrors ? "active" : "")" id="tab-vi-btn" type="button" data-lang-tab="vi">
+                            <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>Tiếng Việt <span class="text-danger">*</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link @(hasEnErrors ? "active" : "")" id="tab-en-btn" type="button" data-lang-tab="en">
+                            <i class="bi bi-globe2 me-1" aria-hidden="true"></i>English <span class="badge text-bg-light border text-dark ms-1">Tùy chọn</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Tiếng Việt -->
+                <div id="pane-vi" class="@(hasEnErrors ? "d-none" : "")">
+                    <div class="mb-3">
+                        <label asp-for="ViTitle" class="form-label fw-semibold">Tiêu đề tin tuyển dụng (VI) <span class="text-danger">*</span></label>
+                        <input asp-for="ViTitle" class="form-control" maxlength="200" placeholder="VD: Thực tập sinh Lập trình .NET / ASP.NET Core" required />
+                        <span asp-validation-for="ViTitle" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ViDescription" class="form-label fw-semibold">Mô tả công việc (VI) <span class="text-danger">*</span></label>
+                        <textarea asp-for="ViDescription" class="form-control" rows="5" placeholder="Mô tả các nhiệm vụ chính, dự án tham gia, môi trường làm việc..." required></textarea>
+                        <span asp-validation-for="ViDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ViRequirements" class="form-label fw-semibold">Yêu cầu ứng viên (VI) <span class="text-danger">*</span></label>
+                        <textarea asp-for="ViRequirements" class="form-control" rows="5" placeholder="Kiến thức chuyên môn, kỹ năng mềm, thời gian có thể làm việc..." required></textarea>
+                        <span asp-validation-for="ViRequirements" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="ViBenefits" class="form-label fw-semibold">Quyền lợi &amp; đãi ngộ (VI)</label>
+                        <textarea asp-for="ViBenefits" class="form-control" rows="3" placeholder="Phụ cấp thực tập, hỗ trợ dấu mộc, cơ hội lên nhân viên chính thức..."></textarea>
+                        <span asp-validation-for="ViBenefits" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Tab Tiếng Anh -->
+                <div id="pane-en" class="@(!hasEnErrors ? "d-none" : "")">
+                    <div class="alert alert-light border small mb-3">
+                        <i class="bi bi-info-circle me-1 text-primary" aria-hidden="true"></i>
+                        @if (Model.HasExistingEnglish)
+                        {
+                            <span>Tin này đã có bản dịch tiếng Anh. Bạn có thể cập nhật nội dung bên dưới (Tiêu đề, Mô tả và Yêu cầu không được để trống).</span>
+                        }
+                        else
+                        {
+                            <span>Bỏ trống toàn bộ các ô bên dưới nếu chỉ đăng tin bằng tiếng Việt. Nếu muốn có bản tiếng Anh, vui lòng điền đủ <strong>Title</strong>, <strong>Description</strong> và <strong>Requirements</strong>.</span>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EnTitle" class="form-label fw-semibold">Job Title (EN)</label>
+                        <input asp-for="EnTitle" class="form-control" maxlength="200" placeholder="e.g. .NET Backend Developer Intern" />
+                        <span asp-validation-for="EnTitle" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EnDescription" class="form-label fw-semibold">Job Description (EN)</label>
+                        <textarea asp-for="EnDescription" class="form-control" rows="5" placeholder="Key responsibilities, team scope, projects..."></textarea>
+                        <span asp-validation-for="EnDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EnRequirements" class="form-label fw-semibold">Requirements (EN)</label>
+                        <textarea asp-for="EnRequirements" class="form-control" rows="5" placeholder="Required skills, qualifications, availability..."></textarea>
+                        <span asp-validation-for="EnRequirements" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="EnBenefits" class="form-label fw-semibold">Benefits (EN)</label>
+                        <textarea asp-for="EnBenefits" class="form-control" rows="3" placeholder="Allowance, mentorship, full-time conversion opportunity..."></textarea>
+                        <span asp-validation-for="EnBenefits" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kỹ năng yêu cầu (JobPostingSkills) -->
+            <section class="panel mt-3">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="h5 mb-1 section-title"><i class="bi bi-cpu" aria-hidden="true"></i><span>Kỹ năng yêu cầu (JobPostingSkills)</span></h2>
+                        <p class="text-muted mb-0">Tìm kỹ năng từ danh mục hoặc nhập tên kỹ năng mới; hỗ trợ AI tính điểm phù hợp với CV sinh viên.</p>
+                    </div>
+                </div>
+
+                <div class="row g-2 align-items-end mb-3">
+                    <div class="col-12 col-md-7 position-relative">
+                        <label for="skillSearchInput" class="form-label small fw-semibold">Tìm hoặc nhập tên kỹ năng</label>
+                        <input type="text" id="skillSearchInput" class="form-control form-control-sm" placeholder="VD: C#, ASP.NET Core, SQL Server, Excel, Tiếng Anh..." autocomplete="off" />
+                        <div id="skillSuggestions" class="list-group position-absolute w-100 shadow-sm d-none" style="z-index: 20; max-height: 220px; overflow-y: auto;"></div>
+                    </div>
+                    <div class="col-12 col-md-5 d-flex gap-2">
+                        <button type="button" id="addCustomSkillBtn" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Thêm kỹ năng đang gõ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" id="selectedSkillsTable">
+                        <thead>
+                            <tr>
+                                <th>Tên kỹ năng</th>
+                                <th style="width: 145px;">Mức yêu cầu</th>
+                                <th style="width: 185px;">Trình độ tối thiểu</th>
+                                <th class="text-end" style="width: 60px;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="selectedSkillsBody">
+                            @for (int i = 0; i < Model.Skills.Count; i++)
+                            {
+                                <tr class="skill-row" data-skill-id="@Model.Skills[i].SkillId" data-skill-name="@Model.Skills[i].SkillName.ToLowerInvariant()">
+                                    <td>
+                                        <span class="fw-medium">@Model.Skills[i].SkillName</span>
+                                        <input type="hidden" name="Skills[@i].SkillId" value="@Model.Skills[i].SkillId" />
+                                        <input type="hidden" name="Skills[@i].SkillName" value="@Model.Skills[i].SkillName" />
+                                    </td>
+                                    <td>
+                                        <select name="Skills[@i].IsRequired" class="form-select form-select-sm">
+                                            <option value="true" selected="@Model.Skills[i].IsRequired">Bắt buộc</option>
+                                            <option value="false" selected="@(!Model.Skills[i].IsRequired)">Ưu tiên</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="Skills[@i].MinProficiencyLevel" class="form-select form-select-sm">
+                                            <option value="">Không yêu cầu mức</option>
+                                            @for (byte lvl = 1; lvl <= 5; lvl++)
+                                            {
+                                                <option value="@lvl" selected="@(Model.Skills[i].MinProficiencyLevel == lvl)">@JobPostingLocalizationHelper.GetProficiencyLabel(lvl)</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-skill-btn" title="Gỡ kỹ năng">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="emptySkillsHint" class="text-muted small fst-italic mt-2 mb-0 @(Model.Skills.Count > 0 ? "d-none" : "")">
+                    Chưa thêm kỹ năng nào. Hãy tìm ở ô phía trên để thêm kỹ năng yêu cầu cho vị trí này.
+                </p>
+            </section>
+
+            <!-- Tag tuyển dụng (RecruitmentTags) -->
+            @if (Model.AvailableTags.Count > 0)
+            {
+                <section class="panel mt-3">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="h5 mb-1 section-title"><i class="bi bi-tags" aria-hidden="true"></i><span>Tag tuyển dụng (tối đa @IRecruitmentTagService.MaxTagsPerItem tag)</span></h2>
+                            <p class="text-muted mb-0">Tin có gắn tag sẽ ưu tiên nhận CV có cùng tag; nếu không gắn tag sẽ mở cho mọi CV.</p>
+                        </div>
+                        <span class="badge text-bg-light border text-dark" id="tagCounterBadge">@Model.SelectedTagIds.Count / @IRecruitmentTagService.MaxTagsPerItem</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var tag in Model.AvailableTags)
+                        {
+                            bool isChecked = Model.SelectedTagIds.Contains(tag.Id);
+                            <label class="btn btn-sm @(isChecked ? "btn-primary" : "btn-outline-secondary") tag-chip-label mb-0">
+                                <input type="checkbox"
+                                       class="form-check-input me-1 tag-checkbox"
+                                       name="SelectedTagIds"
+                                       value="@tag.Id"
+                                       checked="@isChecked" />
+                                @tag.NameVi
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="SelectedTagIds" class="text-danger small d-block mt-2"></span>
+                </section>
+            }
+        </div>
+
+        <!-- Cột phải: Thông tin chung, Lương VND, Địa điểm & Nút hành động -->
+        <div class="col-12 col-xl-4">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 class="h5 mb-0 section-title"><i class="bi bi-sliders" aria-hidden="true"></i><span>Thông tin chung</span></h2>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IndustryId" class="form-label small fw-semibold">Lĩnh vực / Ngành nghề <span class="text-danger">*</span></label>
+                    <select asp-for="IndustryId" class="form-select form-select-sm" required>
+                        @foreach (var ind in Model.Industries)
+                        {
+                            <option value="@ind.Id">@ind.NameVi</option>
+                        }
+                    </select>
+                    <span asp-validation-for="IndustryId" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label asp-for="JobType" class="form-label small fw-semibold">Loại hình <span class="text-danger">*</span></label>
+                        <select asp-for="JobType" class="form-select form-select-sm">
+                            <option value="@JobTypes.Internship">Thực tập</option>
+                            <option value="@JobTypes.FullTime">Toàn thời gian</option>
+                            <option value="@JobTypes.PartTime">Bán thời gian</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="WorkMode" class="form-label small fw-semibold">Hình thức <span class="text-danger">*</span></label>
+                        <select asp-for="WorkMode" class="form-select form-select-sm">
+                            <option value="@WorkModes.OnSite">Tại văn phòng</option>
+                            <option value="@WorkModes.Remote">Từ xa (Remote)</option>
+                            <option value="@WorkModes.Hybrid">Linh hoạt (Hybrid)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ExperienceLevel" class="form-label small fw-semibold">Cấp độ kinh nghiệm <span class="text-danger">*</span></label>
+                    <select asp-for="ExperienceLevel" class="form-select form-select-sm">
+                        <option value="@JobPostingOptionCodes.ExpStudent">Sinh viên</option>
+                        <option value="@JobPostingOptionCodes.ExpFreshGraduate">Mới tốt nghiệp</option>
+                        <option value="@JobPostingOptionCodes.ExpJunior">Junior (1–2 năm)</option>
+                        <option value="@JobPostingOptionCodes.ExpMiddlePlus">Middle trở lên</option>
+                    </select>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label asp-for="Headcount" class="form-label small fw-semibold">Số lượng tuyển <span class="text-danger">*</span></label>
+                        <input asp-for="Headcount" type="number" min="1" max="1000" class="form-control form-control-sm" required />
+                        <span asp-validation-for="Headcount" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="DurationMonths" class="form-label small fw-semibold">Thời gian (tháng)</label>
+                        <input asp-for="DurationMonths" type="number" min="1" max="60" class="form-control form-control-sm" placeholder="VD: 3" />
+                        <span asp-validation-for="DurationMonths" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <label asp-for="ApplicationDeadline" class="form-label small fw-semibold">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
+                    <input type="date"
+                           id="ApplicationDeadline"
+                           name="ApplicationDeadline"
+                           value="@Model.ApplicationDeadline.ToString("yyyy-MM-dd")"
+                           class="form-control form-control-sm"
+                           required />
+                    <span asp-validation-for="ApplicationDeadline" class="text-danger small"></span>
+                </div>
+            </section>
+
+            <!-- Mức lương VND -->
+            <section class="panel mt-3">
+                <div class="panel-header">
+                    <h2 class="h5 mb-0 section-title"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Mức lương (VND)</span></h2>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input asp-for="IsSalaryNegotiable" class="form-check-input" id="isSalaryNegotiableToggle" />
+                    <label class="form-check-label small fw-semibold" for="isSalaryNegotiableToggle">Lương thỏa thuận</label>
+                </div>
+
+                <div id="salaryInputsWrapper">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label for="SalaryMin" class="form-label small fw-semibold">Tối thiểu (VND) <span class="text-danger">*</span></label>
+                            <input type="number"
+                                   id="SalaryMin"
+                                   name="SalaryMin"
+                                   value="@(Model.SalaryMin?.ToString("0", CultureInfo.InvariantCulture))"
+                                   min="0"
+                                   step="100000"
+                                   class="form-control form-control-sm"
+                                   placeholder="VD: 4000000" />
+                            <span asp-validation-for="SalaryMin" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label for="SalaryMax" class="form-label small fw-semibold">Tối đa (VND)</label>
+                            <input type="number"
+                                   id="SalaryMax"
+                                   name="SalaryMax"
+                                   value="@(Model.SalaryMax?.ToString("0", CultureInfo.InvariantCulture))"
+                                   min="0"
+                                   step="100000"
+                                   class="form-control form-control-sm"
+                                   placeholder="VD: 8000000" />
+                            <span asp-validation-for="SalaryMax" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="SalaryPeriod" class="form-label small fw-semibold">Kỳ trả lương</label>
+                        <select asp-for="SalaryPeriod" class="form-select form-select-sm">
+                            <option value="@JobPostingOptionCodes.SalaryPerMonth">Theo tháng</option>
+                            <option value="@JobPostingOptionCodes.SalaryPerHour">Theo giờ</option>
+                            <option value="@JobPostingOptionCodes.SalaryPerProject">Theo dự án</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Địa điểm làm việc -->
+            <section class="panel mt-3">
+                <div class="panel-header">
+                    <h2 class="h5 mb-0 section-title"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Địa điểm làm việc</span></h2>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ProvinceCode" class="form-label small fw-semibold">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                    <select asp-for="ProvinceCode" id="provinceSelect" class="form-select form-select-sm" required>
+                        @foreach (var p in Model.Provinces)
+                        {
+                            <option value="@p.Code">@p.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ProvinceCode" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="WardCode" class="form-label small fw-semibold">Phường / Xã</label>
+                    <select asp-for="WardCode" id="wardSelect" class="form-select form-select-sm">
+                        <option value="">-- Chọn Phường / Xã --</option>
+                        @foreach (var w in Model.Wards)
+                        {
+                            <option value="@w.Code">@w.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="WardCode" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-0">
+                    <label asp-for="StreetAddress" class="form-label small fw-semibold">Địa chỉ chi tiết</label>
+                    <input asp-for="StreetAddress" class="form-control form-control-sm" maxlength="255" placeholder="Số nhà, tên đường, tòa nhà..." />
+                    <span asp-validation-for="StreetAddress" class="text-danger small"></span>
+                </div>
+            </section>
+
+            <!-- Hành động lưu & gửi duyệt -->
+            <section class="panel mt-3">
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary" data-submit-action="submit">
+                        <i class="bi bi-send-check me-1" aria-hidden="true"></i>Lưu &amp; Gửi Admin duyệt
+                    </button>
+                    <button type="submit" class="btn btn-outline-secondary" data-submit-action="draft">
+                        <i class="bi bi-save me-1" aria-hidden="true"></i>@(Model.IsEdit ? "Lưu thay đổi (Giữ trạng thái)" : "Lưu bản nháp")
+                    </button>
+                    <a asp-controller="EmployerJobs" asp-action="Index" class="btn btn-light btn-sm">Quay lại danh sách</a>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    Sau khi gửi duyệt, tin sẽ chuyển sang trạng thái <strong>Chờ duyệt</strong> và hiển thị công khai ngay khi quản trị viên phê duyệt.
+                </p>
+            </section>
+        </div>
+    </div>
+</form>
+
+<script>
+    (() => {
+        // 1. Chuyển tab Tiếng Việt / Tiếng Anh
+        const tabButtons = document.querySelectorAll('[data-lang-tab]');
+        const paneVi = document.getElementById('pane-vi');
+        const paneEn = document.getElementById('pane-en');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-lang-tab');
+                tabButtons.forEach(b => b.classList.toggle('active', b === btn));
+                paneVi.classList.toggle('d-none', target !== 'vi');
+                paneEn.classList.toggle('d-none', target !== 'en');
+            });
+        });
+
+        // 2. Xác định hành động nút submit (Lưu nháp / Lưu & Gửi duyệt)
+        const submitActionInput = document.getElementById('submitActionInput');
+        document.querySelectorAll('[data-submit-action]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                submitActionInput.value = btn.getAttribute('data-submit-action') || 'draft';
+            });
+        });
+
+        // 3. Bật / tắt ô nhập lương khi chọn "Lương thỏa thuận"
+        const negotiableToggle = document.getElementById('isSalaryNegotiableToggle');
+        const salaryWrapper = document.getElementById('salaryInputsWrapper');
+        const syncSalaryVisibility = () => {
+            const isNegotiable = negotiableToggle.checked;
+            salaryWrapper.style.opacity = isNegotiable ? '0.45' : '1';
+            salaryWrapper.querySelectorAll('input, select').forEach(el => {
+                el.disabled = isNegotiable;
+            });
+        };
+        negotiableToggle.addEventListener('change', syncSalaryVisibility);
+        syncSalaryVisibility();
+
+        // 4. Tải Phường/Xã động khi đổi Tỉnh/Thành phố
+        const provinceSelect = document.getElementById('provinceSelect');
+        const wardSelect = document.getElementById('wardSelect');
+        const getWardsUrl = '@Url.Action("GetWards", "EmployerJobs")';
+
+        provinceSelect.addEventListener('change', async () => {
+            const provinceCode = provinceSelect.value;
+            wardSelect.replaceChildren(new Option('Đang tải...', ''));
+            try {
+                const res = await fetch(`${getWardsUrl}?provinceCode=${encodeURIComponent(provinceCode)}`);
+                const wards = await res.json();
+                wardSelect.replaceChildren(new Option('-- Chọn Phường / Xã --', ''));
+                wards.forEach(w => {
+                    wardSelect.add(new Option(w.name, w.code));
+                });
+            } catch {
+                wardSelect.replaceChildren(new Option('-- Không tải được danh sách --', ''));
+            }
+        });
+
+        // 5. Quản lý Kỹ năng yêu cầu (tìm gợi ý AJAX + thêm kỹ năng mới + đánh lại chỉ số khi submit)
+        const searchInput = document.getElementById('skillSearchInput');
+        const suggestionsBox = document.getElementById('skillSuggestions');
+        const addCustomBtn = document.getElementById('addCustomSkillBtn');
+        const skillsBody = document.getElementById('selectedSkillsBody');
+        const emptyHint = document.getElementById('emptySkillsHint');
+        const searchSkillsUrl = '@Url.Action("SearchSkills", "EmployerJobs")';
+        const emptyGuid = '00000000-0000-0000-0000-000000000000';
+        let searchTimer = null;
+
+        const reindexSkillRows = () => {
+            const rows = skillsBody.querySelectorAll('tr.skill-row');
+            rows.forEach((row, index) => {
+                row.querySelectorAll('[name]').forEach(el => {
+                    el.name = el.name.replace(/Skills\[\d+\]/, `Skills[${index}]`);
+                });
+            });
+            emptyHint.classList.toggle('d-none', rows.length > 0);
+        };
+
+        const addSkillRow = (skillId, skillName) => {
+            const cleanName = (skillName || '').trim();
+            if (!cleanName) return;
+
+            const normalizedName = cleanName.toLowerCase();
+            const exists = Array.from(skillsBody.querySelectorAll('tr.skill-row')).some(r =>
+                (skillId && skillId !== emptyGuid && r.dataset.skillId === skillId)
+                || r.dataset.skillName === normalizedName
+            );
+            if (exists) {
+                searchInput.value = '';
+                suggestionsBox.classList.add('d-none');
+                return;
+            }
+
+            const idx = skillsBody.querySelectorAll('tr.skill-row').length;
+            const resolvedId = skillId || emptyGuid;
+
+            const tr = document.createElement('tr');
+            tr.className = 'skill-row';
+            tr.dataset.skillId = resolvedId;
+            tr.dataset.skillName = normalizedName;
+
+            const tdName = document.createElement('td');
+            const spanName = document.createElement('span');
+            spanName.className = 'fw-medium';
+            spanName.textContent = cleanName;
+
+            const inputId = document.createElement('input');
+            inputId.type = 'hidden';
+            inputId.name = `Skills[${idx}].SkillId`;
+            inputId.value = resolvedId;
+
+            const inputName = document.createElement('input');
+            inputName.type = 'hidden';
+            inputName.name = `Skills[${idx}].SkillName`;
+            inputName.value = cleanName;
+
+            tdName.append(spanName, inputId, inputName);
+
+            const tdReq = document.createElement('td');
+            const selectReq = document.createElement('select');
+            selectReq.name = `Skills[${idx}].IsRequired`;
+            selectReq.className = 'form-select form-select-sm';
+            selectReq.add(new Option('Bắt buộc', 'true', true, true));
+            selectReq.add(new Option('Ưu tiên', 'false', false, false));
+            tdReq.appendChild(selectReq);
+
+            const tdLevel = document.createElement('td');
+            const selectLevel = document.createElement('select');
+            selectLevel.name = `Skills[${idx}].MinProficiencyLevel`;
+            selectLevel.className = 'form-select form-select-sm';
+            selectLevel.add(new Option('Không yêu cầu mức', ''));
+            selectLevel.add(new Option('Mức 1 – Cơ bản', '1'));
+            selectLevel.add(new Option('Mức 2 – Làm quen', '2'));
+            selectLevel.add(new Option('Mức 3 – Thành thạo', '3'));
+            selectLevel.add(new Option('Mức 4 – Nâng cao', '4'));
+            selectLevel.add(new Option('Mức 5 – Chuyên gia', '5'));
+            tdLevel.appendChild(selectLevel);
+
+            const tdAction = document.createElement('td');
+            tdAction.className = 'text-end';
+            const btnRemove = document.createElement('button');
+            btnRemove.type = 'button';
+            btnRemove.className = 'btn btn-outline-danger btn-sm remove-skill-btn';
+            btnRemove.title = 'Gỡ kỹ năng';
+            const iconRemove = document.createElement('i');
+            iconRemove.className = 'bi bi-x-lg';
+            iconRemove.setAttribute('aria-hidden', 'true');
+            btnRemove.appendChild(iconRemove);
+            tdAction.appendChild(btnRemove);
+
+            tr.append(tdName, tdReq, tdLevel, tdAction);
+            skillsBody.appendChild(tr);
+            reindexSkillRows();
+            searchInput.value = '';
+            suggestionsBox.classList.add('d-none');
+        };
+
+        skillsBody.addEventListener('click', (e) => {
+            const removeBtn = e.target.closest('.remove-skill-btn');
+            if (removeBtn) {
+                removeBtn.closest('tr.skill-row').remove();
+                reindexSkillRows();
+            }
+        });
+
+        addCustomBtn.addEventListener('click', () => {
+            addSkillRow(emptyGuid, searchInput.value);
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addSkillRow(emptyGuid, searchInput.value);
+            }
+        });
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            const keyword = searchInput.value.trim();
+            if (keyword.length < 1) {
+                suggestionsBox.classList.add('d-none');
+                return;
+            }
+
+            searchTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`${searchSkillsUrl}?keyword=${encodeURIComponent(keyword)}`);
+                    const items = await res.json();
+                    suggestionsBox.replaceChildren();
+
+                    if (!items.length) {
+                        suggestionsBox.classList.add('d-none');
+                        return;
+                    }
+
+                    items.forEach(item => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'list-group-item list-group-item-action py-2 small';
+                        btn.textContent = item.name;
+                        btn.addEventListener('click', () => addSkillRow(item.id, item.name));
+                        suggestionsBox.appendChild(btn);
+                    });
+                    suggestionsBox.classList.remove('d-none');
+                } catch {
+                    suggestionsBox.classList.add('d-none');
+                }
+            }, 220);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.classList.add('d-none');
+            }
+        });
+
+        // 6. Giới hạn tối đa 5 Tag tuyển dụng trên giao diện
+        const maxTags = @IRecruitmentTagService.MaxTagsPerItem;
+        const tagCheckboxes = document.querySelectorAll('.tag-checkbox');
+        const tagCounterBadge = document.getElementById('tagCounterBadge');
+
+        tagCheckboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const checkedCount = Array.from(tagCheckboxes).filter(c => c.checked).length;
+                if (checkedCount > maxTags) {
+                    cb.checked = false;
+                    alert(`Bạn chỉ có thể chọn tối đa ${maxTags} tag tuyển dụng cho mỗi tin.`);
+                    return;
+                }
+                const label = cb.closest('.tag-chip-label');
+                if (label) {
+                    label.classList.toggle('btn-primary', cb.checked);
+                    label.classList.toggle('btn-outline-secondary', !cb.checked);
+                }
+                if (tagCounterBadge) {
+                    tagCounterBadge.textContent = `${checkedCount} / ${maxTags}`;
+                }
+            });
+        });
+
+        document.getElementById('employerJobForm').addEventListener('submit', reindexSkillRows);
+    })();
+</script>

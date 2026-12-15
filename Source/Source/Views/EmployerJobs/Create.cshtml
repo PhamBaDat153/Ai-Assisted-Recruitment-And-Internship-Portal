@@ -1,0 +1,23 @@
+﻿@model Source.Models.ViewModels.EmployerJobFormViewModel
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Đăng tin tuyển dụng mới";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-plus-circle" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Tin tuyển dụng</p>
+            <h1 class="h3 mb-1">Đăng tin tuyển dụng mới</h1>
+            <p class="text-muted mb-0">Soạn nội dung song ngữ, chọn kỹ năng yêu cầu và gửi quản trị viên kiểm duyệt.</p>
+        </div>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="EmployerJobs" asp-action="Index">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Danh sách tin
+        </a>
+    </div>
+</div>
+
+<partial name="_JobForm" model="Model" />
