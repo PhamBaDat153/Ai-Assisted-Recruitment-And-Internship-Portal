@@ -1,0 +1,343 @@
+﻿@using Source.Constants
+@using Source.Utilities
+@model Source.Models.ViewModels.PublicJobDetailViewModel
+@{
+    Layout = "_LandingLayout";
+    string activeLang = Model.Content.ActiveLanguage;
+    bool isEn = Model.Content.IsEnglishActive;
+    ViewData["Title"] = Model.Content.Title;
+
+    var posting = Model.Posting;
+    var company = Model.Company;
+
+    var orderedSkills = posting.JobPostingSkills
+        .Where(js => js.Skill != null && js.Skill.IsActive)
+        .OrderByDescending(js => js.IsRequired)
+        .ThenBy(js => js.Skill.Name)
+        .ToList();
+}
+
+@section Styles {
+    <style>
+        .ut-detail-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--ut-radius-lg);
+            border: 1px solid var(--ut-border);
+            object-fit: cover;
+            flex: 0 0 auto;
+            background: #fff;
+        }
+        .ut-prose-pre {
+            white-space: pre-line;
+            color: var(--ut-text-soft);
+            line-height: 1.7;
+        }
+        .ut-lang-switch {
+            display: inline-flex;
+            padding: 3px;
+            border: 1px solid var(--ut-border);
+            border-radius: var(--ut-radius);
+            background: var(--ut-surface-muted);
+        }
+        .ut-lang-switch a {
+            padding: 5px 12px;
+            border-radius: var(--ut-radius-sm);
+            color: var(--ut-text-soft);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .ut-lang-switch a.active {
+            background: var(--ut-blue);
+            color: #fff;
+        }
+        .ut-closed-alert {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border: 1px solid var(--bs-danger-border-subtle);
+            border-radius: var(--ut-radius);
+            background: var(--ut-red-soft);
+            color: var(--ut-red-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .ut-info-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-size: 0.9rem;
+        }
+        .ut-info-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--ut-border);
+        }
+        .ut-info-list li:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+        .ut-info-list span {
+            color: var(--ut-muted);
+        }
+        .ut-info-list strong {
+            text-align: right;
+            color: var(--ut-text);
+        }
+    </style>
+}
+
+<section class="ut-section pt-4">
+    <nav class="ut-breadcrumb" aria-label="Đường dẫn">
+        <a asp-controller="LandingPage" asp-action="Index">@(isEn ? "Home" : "Trang chủ")</a>
+        <span>/</span>
+        <a asp-controller="Jobs" asp-action="Index" asp-route-lang="@(isEn ? "en" : null)">@(isEn ? "Jobs" : "Việc làm")</a>
+        <span>/</span>
+        <span>@Model.Content.Title</span>
+    </nav>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ClosedBannerMessage))
+    {
+        <div class="ut-closed-alert" role="alert">
+            <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+            <span>@Model.ClosedBannerMessage</span>
+        </div>
+    }
+
+    @if (Model.Content.FellBackToVietnamese)
+    {
+        <div class="alert alert-info py-2 px-3 mb-3 small" role="status">
+            <i class="bi bi-translate me-1" aria-hidden="true"></i>
+            Tin tuyển dụng này chưa có bản dịch tiếng Anh, hệ thống đang hiển thị nội dung tiếng Việt gốc.
+        </div>
+    }
+
+    <div class="ut-detail-grid">
+        <!-- Cột trái: Nội dung chi tiết tin tuyển dụng -->
+        <div class="ut-stack">
+            <article class="ut-card">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                    <div class="ut-hero-job">
+                        @if (!string.IsNullOrWhiteSpace(company.LogoUrl))
+                        {
+                            <img class="ut-detail-logo" src="@company.LogoUrl" alt="@Model.CompanyDisplayName" />
+                        }
+                        else
+                        {
+                            <span class="ut-tile ut-tile-lg ut-tile-solid" aria-hidden="true">@Model.CompanyInitials</span>
+                        }
+
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="ut-badge ut-badge-blue">@JobPostingLocalizationHelper.GetIndustryName(posting.Industry, activeLang)</span>
+                                <span class="ut-badge">@JobPostingLocalizationHelper.GetExperienceLevelLabel(posting.ExperienceLevel, activeLang)</span>
+                                @if (Model.Content.HasEnglish)
+                                {
+                                    <span class="ut-badge ut-badge-solid">VI / EN</span>
+                                }
+                            </div>
+                            <h1>@Model.Content.Title</h1>
+                            <p class="mb-0 mt-1 ut-muted">
+                                <strong>@Model.CompanyDisplayName</strong>
+                                · @Model.JobAddressDisplay
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Công tắc chuyển ngôn ngữ VI / EN (Task 46) -->
+                    <div class="ut-lang-switch" role="group" aria-label="Chuyển ngôn ngữ nội dung">
+                        <a class="@(!isEn ? "active" : null)"
+                           asp-controller="Jobs"
+                           asp-action="Details"
+                           asp-route-id="@posting.Id"
+                           asp-route-lang="vi">Tiếng Việt</a>
+                        <a class="@(isEn ? "active" : null)"
+                           asp-controller="Jobs"
+                           asp-action="Details"
+                           asp-route-id="@posting.Id"
+                           asp-route-lang="en">English</a>
+                    </div>
+                </div>
+
+                <div class="ut-facts-row">
+                    <div class="ut-fact">
+                        <small>@(isEn ? "Compensation" : "Mức lương")</small>
+                        <strong class="ut-text-blue">@JobPostingLocalizationHelper.FormatSalary(posting, activeLang)</strong>
+                    </div>
+                    <div class="ut-fact">
+                        <small>@(isEn ? "Job type" : "Loại hình")</small>
+                        <strong>@JobPostingLocalizationHelper.GetJobTypeLabel(posting.JobType, activeLang)</strong>
+                    </div>
+                    <div class="ut-fact">
+                        <small>@(isEn ? "Work mode" : "Hình thức")</small>
+                        <strong>@JobPostingLocalizationHelper.GetWorkModeLabel(posting.WorkMode, activeLang)</strong>
+                    </div>
+                    <div class="ut-fact is-deadline">
+                        <small>@(isEn ? "Application deadline" : "Hạn nộp hồ sơ")</small>
+                        <strong>@posting.ApplicationDeadline.ToString("dd/MM/yyyy")</strong>
+                    </div>
+                </div>
+            </article>
+
+            <article class="ut-card ut-prose">
+                <h2>@(isEn ? "Job description" : "Mô tả công việc")</h2>
+                <div class="ut-prose-pre">@Model.Content.Description</div>
+
+                <h2>@(isEn ? "Requirements" : "Yêu cầu ứng viên")</h2>
+                <div class="ut-prose-pre">@Model.Content.Requirements</div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Content.Benefits))
+                {
+                    <h2>@(isEn ? "Benefits & Perks" : "Quyền lợi & Đãi ngộ")</h2>
+                    <div class="ut-prose-pre">@Model.Content.Benefits</div>
+                }
+
+                @if (orderedSkills.Count > 0)
+                {
+                    <h2>@(isEn ? "Skills & Proficiency" : "Kỹ năng yêu cầu")</h2>
+                    <div class="ut-tags mt-2">
+                        @foreach (var item in orderedSkills)
+                        {
+                            string levelText = item.MinProficiencyLevel.HasValue
+                                ? $" · {JobPostingLocalizationHelper.GetProficiencyLabel(item.MinProficiencyLevel, activeLang)}"
+                                : string.Empty;
+
+                            <span class="ut-badge @(item.IsRequired ? "ut-badge-blue" : null)">
+                                @item.Skill.Name
+                                @if (item.IsRequired)
+                                {
+                                    <span>(@(isEn ? "Required" : "Bắt buộc")@levelText)</span>
+                                }
+                                else if (!string.IsNullOrEmpty(levelText))
+                                {
+                                    <span>(@levelText.TrimStart(' ', '·'))</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+
+                @if (Model.Tags.Count > 0)
+                {
+                    <h2>@(isEn ? "Recruitment categories" : "Nhóm ngành / Tag tuyển dụng")</h2>
+                    <div class="ut-tags mt-2">
+                        @foreach (var tag in Model.Tags)
+                        {
+                            <a class="ut-chip"
+                               asp-controller="Jobs"
+                               asp-action="Index"
+                               asp-route-tagId="@tag.Id"
+                               asp-route-lang="@(isEn ? "en" : null)">
+                                <i class="bi bi-tag" aria-hidden="true"></i>
+                                @JobPostingLocalizationHelper.GetTagName(tag, activeLang)
+                            </a>
+                        }
+                    </div>
+                }
+            </article>
+        </div>
+
+        <!-- Cột phải: Tóm tắt thông tin chung & Thông tin công ty -->
+        <aside class="ut-stack">
+            <div class="ut-card">
+                <h2 class="ut-card-title">@(isEn ? "Job overview" : "Thông tin chung")</h2>
+                <ul class="ut-info-list">
+                    <li>
+                        <span>@(isEn ? "Experience level" : "Cấp bậc / Kinh nghiệm")</span>
+                        <strong>@JobPostingLocalizationHelper.GetExperienceLevelLabel(posting.ExperienceLevel, activeLang)</strong>
+                    </li>
+                    <li>
+                        <span>@(isEn ? "Headcount" : "Số lượng tuyển")</span>
+                        <strong>@posting.Headcount @(isEn ? "positions" : "người")</strong>
+                    </li>
+                    @if (posting.DurationMonths.HasValue && posting.DurationMonths.Value > 0)
+                    {
+                        <li>
+                            <span>@(isEn ? "Duration" : "Thời gian thực tập / thử việc")</span>
+                            <strong>@posting.DurationMonths @(isEn ? "months" : "tháng")</strong>
+                        </li>
+                    }
+                    <li>
+                        <span>@(isEn ? "Published date" : "Ngày đăng tin")</span>
+                        <strong>
+                            @(posting.PublishedAt.HasValue
+                                ? VietnamTime.FromUtc(posting.PublishedAt.Value).ToString("dd/MM/yyyy")
+                                : VietnamTime.FromUtc(posting.CreatedAt).ToString("dd/MM/yyyy"))
+                        </strong>
+                    </li>
+                    <li>
+                        <span>@(isEn ? "Views" : "Lượt xem")</span>
+                        <strong>@posting.ViewCount.ToString("N0")</strong>
+                    </li>
+                </ul>
+
+                <div class="mt-3 pt-3 border-top">
+                    <a class="ut-btn ut-btn-outline ut-btn-block"
+                       asp-controller="Jobs"
+                       asp-action="Index"
+                       asp-route-lang="@(isEn ? "en" : null)">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        @(isEn ? "Back to job list" : "Quay lại danh sách việc làm")
+                    </a>
+                </div>
+            </div>
+
+            <div class="ut-card">
+                <h2 class="ut-card-title">@(isEn ? "About the company" : "Thông tin doanh nghiệp")</h2>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrWhiteSpace(company.LogoUrl))
+                    {
+                        <img class="ut-job-logo" src="@company.LogoUrl" alt="@Model.CompanyDisplayName" />
+                    }
+                    else
+                    {
+                        <span class="ut-tile ut-tile-solid" aria-hidden="true">@Model.CompanyInitials</span>
+                    }
+                    <div class="min-w-0">
+                        <strong class="d-block">@Model.CompanyDisplayName</strong>
+                        <small class="ut-muted">@Model.CompanyIndustryName</small>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(company.Description))
+                {
+                    <p class="ut-small ut-muted mb-3" style="display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;">
+                        @company.Description
+                    </p>
+                }
+
+                <ul class="ut-info-list">
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanySizeLabel))
+                    {
+                        <li>
+                            <span>@(isEn ? "Company size" : "Quy mô")</span>
+                            <strong>@Model.CompanySizeLabel</strong>
+                        </li>
+                    }
+                    <li>
+                        <span>@(isEn ? "Headquarters" : "Địa chỉ")</span>
+                        <strong>@Model.CompanyAddressDisplay</strong>
+                    </li>
+                    @if (!string.IsNullOrWhiteSpace(company.Website))
+                    {
+                        <li>
+                            <span>Website</span>
+                            <strong>
+                                <a href="@company.Website" target="_blank" rel="noopener noreferrer">
+                                    @(isEn ? "Visit website" : "Trang web công ty")
+                                    <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            </strong>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </aside>
+    </div>
+</section>

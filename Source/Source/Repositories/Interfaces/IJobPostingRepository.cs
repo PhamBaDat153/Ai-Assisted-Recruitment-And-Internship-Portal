@@ -22,6 +22,15 @@ namespace Source.Repositories.Interfaces
             string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
             DateOnly today, int skip, int take, IReadOnlyCollection<Guid>? tagIds = null);   // tagIds: có ít nhất một tag
 
+
+        // Tìm tin công khai có đếm tổng số kết quả, tìm theo tiêu đề / kỹ năng / tên công ty và hỗ trợ sắp xếp.
+        Task<(List<JobPosting> Items, int TotalCount)> SearchPublishedPagedAsync( string? keyword,
+            Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
+            string? sortBy,  DateOnly today,  int page,  int pageSize,
+            IReadOnlyCollection<Guid>? tagIds = null);
+
+
+
         // Lấy các tin đang đăng của một công ty (để đóng hàng loạt khi công ty bị đình chỉ).
         Task<List<JobPosting>> GetPublishedByCompanyAsync(Guid companyId);
 

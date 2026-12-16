@@ -74,6 +74,33 @@ namespace Source.Services
             return postings;
         }
 
+
+        // Tìm tin đang đăng có phân trang đầy đủ (kèm tổng số tin để dựng thanh phân trang).
+        public async Task<(List<JobPosting> Items, int TotalCount)> SearchPagedAsync(
+            string? keyword,
+            Guid? industryId,
+            int? provinceCode,
+            byte? jobType,
+            byte? workMode,
+            string? sortBy,
+            int page,
+            int pageSize,
+            IReadOnlyCollection<Guid>? tagIds = null)
+        {
+            if (page < 1)
+            {
+                page = 1;
+            }
+            if (pageSize < 1 || pageSize > 50)
+            {
+                pageSize = 12;
+            }
+
+            string? trimmedKeyword = TextHelper.TrimOrNull(keyword);
+            return await _jobPostingRepository.SearchPublishedPagedAsync( trimmedKeyword,  industryId,  provinceCode,
+                jobType, workMode, sortBy, Today(),  page,  pageSize,  tagIds);
+        }
+
         // Lấy tất cả tin của một công ty.
         public async Task<List<JobPosting>> GetByCompanyAsync(Guid companyId)
         {

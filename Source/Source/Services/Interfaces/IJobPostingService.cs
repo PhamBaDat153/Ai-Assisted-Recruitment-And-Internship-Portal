@@ -17,6 +17,12 @@ namespace Source.Services.Interfaces
             string? keyword, Guid? industryId, int? provinceCode, byte? jobType, byte? workMode, int page, int pageSize,
             IReadOnlyCollection<Guid>? tagIds = null);   // tagIds: tin có ít nhất một tag trong danh sách
 
+        // Tìm tin đang đăng theo bộ lọc, trả về danh sách trang hiện tại kèm tổng số kết quả.
+        Task<(List<JobPosting> Items, int TotalCount)> SearchPagedAsync(
+            string? keyword, Guid? industryId,int? provinceCode,  byte? jobType,byte? workMode,
+            string? sortBy,int page,int pageSize,IReadOnlyCollection<Guid>? tagIds = null);
+
+
         // Lấy tất cả tin của một công ty (trang quản lý của nhà tuyển dụng).
         Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
 

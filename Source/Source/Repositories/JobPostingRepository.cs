@@ -158,6 +158,109 @@ namespace Source.Repositories
             return result;
         }
 
+
+        // Tìm tin công khai có tổng số bản ghi, tìm theo tiêu đề / kỹ năng / tên công ty và sắp xếp.
+        public async Task<(List<JobPosting> Items, int TotalCount)> SearchPublishedPagedAsync(
+            string? keyword,
+            Guid? industryId,
+            int? provinceCode,
+            byte? jobType,
+            byte? workMode,
+            string? sortBy,
+            DateOnly today,
+            int page,
+            int pageSize,
+            IReadOnlyCollection<Guid>? tagIds = null)
+        {
+            // Bước 1: điều kiện công khai (đang đăng, chưa xóa mềm, còn hạn nộp, công ty đang hoạt động).
+            IQueryable<JobPosting> query = _dbSet
+                .AsNoTracking()
+                .Where(posting => posting.Status == JobPostingStatuses.Published
+                    && posting.DeletedAt == null
+                    && posting.ApplicationDeadline >= today
+                    && posting.Company.DeletedAt == null);
+
+            // Bước 2: lọc đa tiêu chí.
+            if (industryId.HasValue)
+            {
+                query = query.Where(p => p.IndustryId == industryId.Value);
+            }
+            if (provinceCode.HasValue)
+            {
+                query = query.Where(p => p.ProvinceCode == provinceCode.Value);
+            }
+            if (jobType.HasValue)
+            {
+                query = query.Where(p => p.JobType == jobType.Value);
+            }
+            if (workMode.HasValue)
+            {
+                query = query.Where(p => p.WorkMode == workMode.Value);
+            }
+            if (tagIds != null && tagIds.Count > 0)
+            {
+                query = query.Where(p => p.JobPostingTags.Any(link => tagIds.Contains(link.TagId)));
+            }
+
+            // Bước 3: tìm kiếm từ khóa theo tiêu đề (VI/EN), tên kỹ năng hoặc tên công ty.
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string kw = keyword.Trim();
+                query = query.Where(p =>
+                    p.JobPostingTranslations.Any(t => t.Title.Contains(kw))
+                    || p.JobPostingSkills.Any(js => js.Skill.IsActive && js.Skill.Name.Contains(kw))
+                    || p.Company.NameVi.Contains(kw)
+                    || (p.Company.NameEn != null && p.Company.NameEn.Contains(kw))
+                    || (p.Company.ShortName != null && p.Company.ShortName.Contains(kw)));
+            }
+
+            // Bước 4: đếm tổng số kết quả trước khi phân trang.
+            int totalCount = await query.CountAsync();
+            if (totalCount == 0)
+            {
+                return (new List<JobPosting>(), 0);
+            }
+
+            int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+            int safePage = Math.Clamp(page, 1, Math.Max(1, totalPages));
+            int skip = (safePage - 1) * pageSize;
+
+            // Bước 5: sắp xếp theo lựa chọn của người dùng.
+            string normalizedSort = (sortBy ?? "newest").Trim().ToLowerInvariant();
+            IOrderedQueryable<JobPosting> orderedQuery = normalizedSort switch
+            {
+                "deadline" => query
+                    .OrderBy(p => p.ApplicationDeadline)
+                    .ThenByDescending(p => p.PublishedAt ?? p.CreatedAt),
+
+                "salary" => query
+                    .OrderBy(p => (p.IsSalaryNegotiable || (p.SalaryMin == null && p.SalaryMax == null)) ? 1 : 0)
+                    .ThenByDescending(p => p.SalaryMax ?? p.SalaryMin ?? 0m)
+                    .ThenByDescending(p => p.PublishedAt ?? p.CreatedAt),
+
+                _ => query
+                    .OrderByDescending(p => p.PublishedAt ?? p.CreatedAt)
+                    .ThenByDescending(p => p.CreatedAt)
+            };
+
+            // Bước 6: phân trang và nạp dữ liệu hiển thị thẻ tin (dùng SplitQuery tránh nhân bản dòng).
+            List<JobPosting> items = await orderedQuery
+                .Skip(skip)
+                .Take(pageSize)
+                .Include(p => p.Company)
+                .Include(p => p.Industry)
+                .Include(p => p.ProvinceCodeNavigation)
+                .Include(p => p.JobPostingTranslations)
+                .Include(p => p.JobPostingSkills)
+                    .ThenInclude(js => js.Skill)
+                .AsSplitQuery()
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
+
+
+
         // Lấy các tin đang đăng của một công ty.
         public async Task<List<JobPosting>> GetPublishedByCompanyAsync(Guid companyId)
         {
