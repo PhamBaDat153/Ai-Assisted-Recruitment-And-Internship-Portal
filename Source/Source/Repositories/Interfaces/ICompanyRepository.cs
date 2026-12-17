@@ -19,5 +19,12 @@ namespace Source.Repositories.Interfaces
 
         // Lấy các công ty theo trạng thái xác minh (ví dụ: hàng đợi chờ duyệt).
         Task<List<Company>> GetByVerificationStatusAsync(byte verificationStatus);
+
+        // Tìm công ty cho trang quản trị: lọc theo trạng thái xác minh (null = tất cả)
+        // và từ khóa (tên tiếng Việt / tiếng Anh / tên viết tắt / mã số thuế).
+        Task<List<Company>> SearchAsync(byte? verificationStatus, string? keyword, int take);
+
+        // Đếm số công ty (chưa xóa) theo từng trạng thái xác minh.
+        Task<Dictionary<byte, int>> CountByVerificationStatusAsync();
     }
 }

@@ -152,6 +152,20 @@ namespace Source.Services
             return companies;
         }
 
+        // Tìm công ty cho trang quản trị.
+        public async Task<List<Company>> SearchForAdminAsync(byte? verificationStatus, string? keyword, int take = 200)
+        {
+            List<Company> companies = await _companyRepository.SearchAsync(verificationStatus, keyword, take);
+            return companies;
+        }
+
+        // Đếm công ty theo trạng thái xác minh.
+        public async Task<Dictionary<byte, int>> CountByVerificationStatusAsync()
+        {
+            Dictionary<byte, int> counts = await _companyRepository.CountByVerificationStatusAsync();
+            return counts;
+        }
+
         // Lấy lịch sử xác minh.
         public async Task<List<CompanyVerification>> GetVerificationHistoryAsync(Guid companyId)
         {

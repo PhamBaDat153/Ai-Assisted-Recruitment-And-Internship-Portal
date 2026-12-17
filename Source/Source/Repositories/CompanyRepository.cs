@@ -52,6 +52,7 @@ namespace Source.Repositories
                 .Include(nameof(Company.Industry))
                 .Include(nameof(Company.ProvinceCodeNavigation))
                 .Include(nameof(Company.WardCodeNavigation))
+                .Include(nameof(Company.CreatedByUser))
                 .FirstOrDefaultAsync();
             return result;
         }
@@ -93,6 +94,57 @@ namespace Source.Repositories
                 select company;
 
             List<Company> result = await query.Include(nameof(Company.Industry)).AsNoTracking().ToListAsync();
+            return result;
+        }
+
+        // Tìm công ty cho trang quản trị.
+        public async Task<List<Company>> SearchAsync(byte? verificationStatus, string? keyword, int take)
+        {
+            // Bước 1: chỉ lấy công ty chưa bị xóa.
+            IQueryable<Company> query =
+                from company in _dbSet
+                where company.DeletedAt == null
+                select company;
+
+            // Bước 2: lọc theo trạng thái nếu có chọn.
+            if (verificationStatus != null)
+            {
+                query = query.Where(company => company.VerificationStatus == verificationStatus.Value);
+            }
+
+            // Bước 3: lọc theo từ khóa. Mã số thuế lưu không có khoảng trắng nên bỏ khoảng trắng khi so sánh.
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string text = keyword.Trim();
+                string taxText = text.Replace(" ", "");
+                query = query.Where(company =>
+                    company.NameVi.Contains(text)
+                    || (company.NameEn != null && company.NameEn.Contains(text))
+                    || (company.ShortName != null && company.ShortName.Contains(text))
+                    || company.TaxIdentificationNumber.Contains(taxText));
+            }
+
+            // Bước 4: cũ nhất trước để quản trị viên duyệt theo thứ tự gửi.
+            List<Company> result = await query
+                .OrderBy(company => company.CreatedAt)
+                .Take(take)
+                .Include(nameof(Company.Industry))
+                .Include(nameof(Company.ProvinceCodeNavigation))
+                .AsNoTracking()
+                .ToListAsync();
+            return result;
+        }
+
+        // Đếm công ty theo trạng thái xác minh.
+        public async Task<Dictionary<byte, int>> CountByVerificationStatusAsync()
+        {
+            var query =
+                from company in _dbSet
+                where company.DeletedAt == null
+                group company by company.VerificationStatus into statusGroup
+                select new { Status = statusGroup.Key, Total = statusGroup.Count() };
+
+            Dictionary<byte, int> result = await query.ToDictionaryAsync(row => row.Status, row => row.Total);
             return result;
         }
     }

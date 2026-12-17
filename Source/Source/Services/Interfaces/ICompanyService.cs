@@ -30,6 +30,12 @@ namespace Source.Services.Interfaces
         // Lấy hàng đợi công ty chờ xác minh (cho quản trị viên).
         Task<List<Company>> GetPendingVerificationAsync();
 
+        // Tìm công ty cho trang quản trị: lọc theo trạng thái (null = tất cả) và tên / mã số thuế.
+        Task<List<Company>> SearchForAdminAsync(byte? verificationStatus, string? keyword, int take = 200);
+
+        // Đếm số công ty theo từng trạng thái xác minh (dùng cho các tab lọc).
+        Task<Dictionary<byte, int>> CountByVerificationStatusAsync();
+
         // Lấy lịch sử xác minh của một công ty.
         Task<List<CompanyVerification>> GetVerificationHistoryAsync(Guid companyId);
 
