@@ -1,0 +1,306 @@
+@model Source.Models.ViewModels.AdminCompanyDetailViewModel
+@using Source.Constants
+@using Source.Utilities
+
+@{
+    Layout = "_AdminLayout";
+    var company = Model.Company;
+    ViewData["Title"] = "Chi tiết công ty – " + company.NameVi;
+
+    string CompanySizeLabel(byte size) => size switch
+    {
+        1 => "Dưới 10 nhân viên",
+        2 => "10 – 49 nhân viên",
+        3 => "50 – 199 nhân viên",
+        4 => "200 – 499 nhân viên",
+        5 => "500 – 999 nhân viên",
+        6 => "Từ 1.000 nhân viên trở lên",
+        _ => "Chưa cập nhật"
+    };
+
+    (string Text, string BadgeClass, string Icon) StatusBadge(byte status) => status switch
+    {
+        CompanyVerificationStatuses.Approved => ("Đã xác minh", "text-bg-success", "bi-patch-check-fill"),
+        CompanyVerificationStatuses.Rejected => ("Bị từ chối", "text-bg-danger", "bi-x-circle-fill"),
+        CompanyVerificationStatuses.Suspended => ("Đang bị đình chỉ", "text-bg-dark", "bi-slash-circle-fill"),
+        _ => ("Chờ xác minh", "text-bg-warning", "bi-hourglass-split")
+    };
+
+    (string Text, string BadgeClass) DecisionLabel(byte decision) => decision switch
+    {
+        CompanyVerificationDecisions.Submitted => ("Gửi yêu cầu xác minh", "text-bg-warning"),
+        CompanyVerificationDecisions.Approved => ("Đã phê duyệt", "text-bg-success"),
+        CompanyVerificationDecisions.Rejected => ("Từ chối", "text-bg-danger"),
+        CompanyVerificationDecisions.Suspended => ("Đình chỉ hoạt động", "text-bg-dark"),
+        CompanyVerificationDecisions.Reinstated => ("Khôi phục hoạt động", "text-bg-info"),
+        _ => ("Cập nhật trạng thái", "text-bg-secondary")
+    };
+
+    // Chỉ cho phép mở liên kết http/https để tránh "javascript:" trong dữ liệu người dùng nhập.
+    bool IsSafeLink(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        || (url != null && url.StartsWith('/') && !url.StartsWith("//"));
+
+    var status = StatusBadge(company.VerificationStatus);
+    string address = string.Join(", ", new[] { company.StreetAddress, company.WardCodeNavigation?.Name, company.ProvinceCodeNavigation?.Name }
+        .Where(part => !string.IsNullOrWhiteSpace(part)));
+    bool isPending = company.VerificationStatus == CompanyVerificationStatuses.Pending;
+    bool isApproved = company.VerificationStatus == CompanyVerificationStatuses.Approved;
+    bool isSuspended = company.VerificationStatus == CompanyVerificationStatuses.Suspended;
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1"><a class="text-decoration-none" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Duyệt công ty</a></p>
+            <h1 class="h3 mb-1">@company.NameVi</h1>
+            <p class="text-muted mb-0">
+                <span class="badge @status.BadgeClass"><i class="bi @status.Icon me-1" aria-hidden="true"></i>@status.Text</span>
+                <span class="ms-2">MST: <strong>@company.TaxIdentificationNumber</strong></span>
+            </p>
+        </div>
+    </div>
+    <div class="heading-actions">
+        @if (isPending)
+        {
+            <form method="post" asp-action="Approve" asp-route-id="@company.Id" class="d-inline"
+                  onsubmit="return confirm('Xác nhận duyệt công ty này?');">
+                <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Duyệt</button>
+            </form>
+            <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Từ chối
+            </button>
+        }
+        @if (isApproved)
+        {
+            <button class="btn btn-outline-dark btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#suspendModal">
+                <i class="bi bi-slash-circle" aria-hidden="true"></i> Đình chỉ
+            </button>
+        }
+        @if (isSuspended)
+        {
+            <form method="post" asp-action="Reinstate" asp-route-id="@company.Id" class="d-inline"
+                  onsubmit="return confirm('Khôi phục hoạt động cho công ty này?');">
+                <button class="btn btn-outline-success btn-sm" type="submit"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Khôi phục</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>@errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-xl-7">
+        <section class="panel h-100">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Thông tin công ty</span></h2>
+            </div>
+            <div class="p-3">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (IsSafeLink(company.LogoUrl))
+                    {
+                        <img src="@company.LogoUrl" alt="Logo @company.NameVi" class="rounded border" style="width: 64px; height: 64px; object-fit: contain;" />
+                    }
+                    <div>
+                        <div class="fw-semibold">@company.NameVi</div>
+                        @if (!string.IsNullOrWhiteSpace(company.NameEn))
+                        {
+                            <div class="small text-muted">@company.NameEn</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(company.ShortName))
+                        {
+                            <div class="small text-muted">Tên viết tắt: @company.ShortName</div>
+                        }
+                    </div>
+                </div>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Mã số thuế</dt>
+                    <dd class="col-sm-8">@company.TaxIdentificationNumber</dd>
+
+                    <dt class="col-sm-4">Ngành</dt>
+                    <dd class="col-sm-8">@(company.Industry?.NameVi ?? "—")</dd>
+
+                    <dt class="col-sm-4">Quy mô</dt>
+                    <dd class="col-sm-8">@CompanySizeLabel(company.CompanySize)</dd>
+
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8"><a href="mailto:@company.Email">@company.Email</a></dd>
+
+                    <dt class="col-sm-4">Điện thoại</dt>
+                    <dd class="col-sm-8">@company.PhoneNumber</dd>
+
+                    <dt class="col-sm-4">Website</dt>
+                    <dd class="col-sm-8">
+                        @if (IsSafeLink(company.Website))
+                        {
+                            <a href="@company.Website" target="_blank" rel="noopener noreferrer">@company.Website</a>
+                        }
+                        else
+                        {
+                            @(string.IsNullOrWhiteSpace(company.Website) ? "—" : company.Website)
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Địa chỉ</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(address) ? "—" : address)</dd>
+
+                    <dt class="col-sm-4">Người đăng ký</dt>
+                    <dd class="col-sm-8">
+                        @(company.CreatedByUser?.Email ?? company.CreatedByUser?.UserName ?? company.CreatedByUserId.ToString())
+                    </dd>
+
+                    <dt class="col-sm-4">Ngày đăng ký</dt>
+                    <dd class="col-sm-8">@VietnamTime.FromUtc(company.CreatedAt).ToString("dd/MM/yyyy HH:mm")</dd>
+
+                    @if (company.UpdatedAt != null)
+                    {
+                        <dt class="col-sm-4">Cập nhật gần nhất</dt>
+                        <dd class="col-sm-8">@VietnamTime.FromUtc(company.UpdatedAt.Value).ToString("dd/MM/yyyy HH:mm")</dd>
+                    }
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(company.Description))
+                {
+                    <hr />
+                    <div class="small fw-semibold mb-1">Giới thiệu</div>
+                    <p class="mb-0" style="white-space: pre-line">@company.Description</p>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Giấy tờ xác minh</span></h2>
+            </div>
+            <div class="p-3">
+                @if (Model.Documents.Count == 0)
+                {
+                    <p class="text-muted mb-0">Nhà tuyển dụng chưa gửi kèm giấy tờ xác minh. Hãy đối chiếu mã số thuế với cơ sở dữ liệu đăng ký doanh nghiệp.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var document in Model.Documents)
+                        {
+                            <li class="d-flex justify-content-between align-items-center gap-2 py-1">
+                                @if (IsSafeLink(document.DocumentUrl))
+                                {
+                                    <a href="@document.DocumentUrl" target="_blank" rel="noopener noreferrer" class="text-break">
+                                        <i class="bi bi-paperclip" aria-hidden="true"></i> @document.DocumentUrl
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-break">@document.DocumentUrl</span>
+                                }
+                                <span class="small text-muted text-nowrap">@VietnamTime.FromUtc(document.SubmittedAt).ToString("dd/MM/yyyy")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+
+        <section class="panel mt-3">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Lịch sử xác minh</span></h2>
+            </div>
+            <div class="p-3">
+                @if (Model.History.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có lịch sử xác minh.</p>
+                }
+                else
+                {
+                    <ol class="list-unstyled mb-0">
+                        @foreach (var item in Model.History)
+                        {
+                            var decision = DecisionLabel(item.Decision);
+                            DateTime time = item.ReviewedAt ?? item.SubmittedAt;
+                            <li class="border-start border-2 ps-3 pb-3 position-relative">
+                                <div class="d-flex justify-content-between flex-wrap gap-1">
+                                    <span class="badge @decision.BadgeClass">@decision.Text</span>
+                                    <span class="small text-muted">@VietnamTime.FromUtc(time).ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                @if (item.ReviewedByUser != null)
+                                {
+                                    <div class="small text-muted mt-1">Bởi: @(item.ReviewedByUser.Email ?? item.ReviewedByUser.UserName)</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.Reason))
+                                {
+                                    <div class="small mt-1"><span class="fw-semibold">Lý do:</span> @item.Reason</div>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+@* Đặt modal trong section "Scripts" (render ngay trước </body>) để không bị lớp nền của Bootstrap che,
+   vì vùng nội dung admin tạo stacking context riêng. *@
+@section Scripts {
+@if (isPending)
+{
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="post" asp-action="Reject" asp-route-id="@company.Id" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="rejectModalLabel">Từ chối công ty</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="rejectReason" class="form-label">Lý do từ chối <span class="text-danger">*</span></label>
+                    <textarea id="rejectReason" name="reason" class="form-control" rows="4" maxlength="1000" required
+                              placeholder="Ví dụ: Mã số thuế không khớp với tên doanh nghiệp đăng ký."></textarea>
+                    <div class="form-text">Lý do sẽ được hiển thị cho nhà tuyển dụng để bổ sung hồ sơ.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (isApproved)
+{
+    <div class="modal fade" id="suspendModal" tabindex="-1" aria-labelledby="suspendModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="post" asp-action="Suspend" asp-route-id="@company.Id" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="suspendModalLabel">Đình chỉ công ty</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-danger">Mọi tin tuyển dụng đang đăng của công ty sẽ bị đóng và không tự mở lại khi khôi phục.</p>
+                    <label for="suspendReason" class="form-label">Lý do đình chỉ <span class="text-danger">*</span></label>
+                    <textarea id="suspendReason" name="reason" class="form-control" rows="4" maxlength="1000" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-dark">Xác nhận đình chỉ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+}

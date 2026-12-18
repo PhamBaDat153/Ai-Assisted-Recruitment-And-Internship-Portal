@@ -35,15 +35,21 @@
 
 @section Styles {
     <style>
+        /* Bộ lọc nằm ngang phía trên, danh sách việc làm dùng toàn bộ chiều rộng (3 cột). */
         .ut-jobs-layout {
             display: grid;
-            grid-template-columns: 300px minmax(0, 1fr);
-            gap: 24px;
-            align-items: start;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
         }
-        .ut-jobs-sidebar {
-            position: sticky;
-            top: calc(var(--ut-topbar-h) + 20px);
+        .ut-jobs-filter .ut-filter {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: end;
+        }
+        .ut-jobs-filter .ut-field-wide {
+            grid-column: span 2;
+        }
+        .ut-jobs-filter .ut-filter-submit {
+            grid-column: -2 / -1;
         }
         .ut-job-logo {
             width: 44px;
@@ -78,11 +84,17 @@
             color: #fff;
         }
         @@media (max-width: 991.98px) {
-            .ut-jobs-layout {
+            .ut-jobs-filter .ut-filter {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @@media (max-width: 575.98px) {
+            .ut-jobs-filter .ut-filter {
                 grid-template-columns: minmax(0, 1fr);
             }
-            .ut-jobs-sidebar {
-                position: static;
+            .ut-jobs-filter .ut-field-wide,
+            .ut-jobs-filter .ut-filter-submit {
+                grid-column: auto;
             }
         }
     </style>
@@ -116,8 +128,8 @@
     </div>
 
     <div class="ut-jobs-layout">
-        <!-- Cột trái: Bộ lọc đa tiêu chí -->
-        <aside class="ut-card ut-jobs-sidebar" aria-label="Bộ lọc tìm kiếm">
+        <!-- Thanh bộ lọc đa tiêu chí (nằm trên danh sách việc làm) -->
+        <section class="ut-card ut-jobs-filter" aria-label="Bộ lọc tìm kiếm">
             <div class="ut-card-head">
                 <h2 class="ut-card-title">
                     <i class="bi bi-funnel me-1 ut-text-blue" aria-hidden="true"></i>
@@ -138,7 +150,7 @@
                 }
                 <input type="hidden" name="sortBy" value="@Model.SortBy" />
 
-                <div class="ut-field">
+                <div class="ut-field ut-field-wide">
                     <label for="filterKeyword">@(isEn ? "Keyword (title, skill, company)" : "Từ khóa (vị trí, kỹ năng, công ty)")</label>
                     <div class="ut-search">
                         <i class="bi bi-search" aria-hidden="true"></i>
@@ -208,14 +220,16 @@
                     </div>
                 }
 
-                <button type="submit" class="ut-btn ut-btn-primary ut-btn-block mt-1">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    @(isEn ? "Apply filters" : "Tìm kiếm việc làm")
-                </button>
+                <div class="ut-filter-submit">
+                    <button type="submit" class="ut-btn ut-btn-primary ut-btn-block">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        @(isEn ? "Apply filters" : "Tìm kiếm việc làm")
+                    </button>
+                </div>
             </form>
-        </aside>
+        </section>
 
-        <!-- Cột phải: Kết quả tìm kiếm & phân trang -->
+        <!-- Kết quả tìm kiếm & phân trang -->
         <div class="ut-main">
             <div class="ut-result-bar flex-wrap">
                 <div>
@@ -264,7 +278,7 @@
             }
             else
             {
-                <div class="ut-grid-2">
+                <div class="ut-grid-3">
                     @foreach (var job in Model.Jobs)
                     {
                         <article class="ut-job">

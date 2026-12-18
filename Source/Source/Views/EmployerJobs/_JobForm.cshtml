@@ -5,9 +5,9 @@
 @model Source.Models.ViewModels.EmployerJobFormViewModel
 @{
     string formAction = Model.IsEdit ? "Edit" : "Create";
-    bool hasEnErrors = ViewData.ModelState.ContainsKey(nameof(Model.EnTitle))
-        || ViewData.ModelState.ContainsKey(nameof(Model.EnDescription))
-        || ViewData.ModelState.ContainsKey(nameof(Model.EnRequirements));
+    bool hasEnErrors = (ViewData.ModelState.TryGetValue(nameof(Model.EnTitle), out var enTitleState) && enTitleState.Errors.Count > 0)
+         || (ViewData.ModelState.TryGetValue(nameof(Model.EnDescription), out var enDescState) && enDescState.Errors.Count > 0)
+         || (ViewData.ModelState.TryGetValue(nameof(Model.EnRequirements), out var enReqState) && enReqState.Errors.Count > 0);
 }
 
 @if (!string.IsNullOrWhiteSpace(Model.LatestRejectionReason))
@@ -61,65 +61,98 @@
                 <!-- Tab Tiếng Việt -->
                 <div id="pane-vi" class="@(hasEnErrors ? "d-none" : "")">
                     <div class="mb-3">
-                        <label asp-for="ViTitle" class="form-label fw-semibold">Tiêu đề tin tuyển dụng (VI) <span class="text-danger">*</span></label>
-                        <input asp-for="ViTitle" class="form-control" maxlength="200" placeholder="VD: Thực tập sinh Lập trình .NET / ASP.NET Core" required />
+                        <label asp-for="ViTitle" class="form-label fw-semibold">
+                            Tiêu đề vị trí (Tiếng Việt) <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="ViTitle" class="form-control" maxlength="200"
+                               placeholder="VD: Thực tập sinh Lập trình .NET / Marketing Intern..." />
                         <span asp-validation-for="ViTitle" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="ViDescription" class="form-label fw-semibold">Mô tả công việc (VI) <span class="text-danger">*</span></label>
-                        <textarea asp-for="ViDescription" class="form-control" rows="5" placeholder="Mô tả các nhiệm vụ chính, dự án tham gia, môi trường làm việc..." required></textarea>
+                        <label asp-for="ViDescription" class="form-label fw-semibold">
+                            Mô tả công việc <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="ViDescription" id="ViDescription" class="d-none">@RichTextSanitizer.ToSafeDisplayHtml(Model.ViDescription)</textarea>
+                        <div class="rich-editor-shell"
+                             data-target="#ViDescription"
+                             data-placeholder="VD: Giới thiệu ngắn về vị trí, các công việc hằng ngày (bấm nút danh sách dấu chấm để gạch đầu dòng)...">
+                            <div class="js-quill-mount"></div>
+                        </div>
                         <span asp-validation-for="ViDescription" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="ViRequirements" class="form-label fw-semibold">Yêu cầu ứng viên (VI) <span class="text-danger">*</span></label>
-                        <textarea asp-for="ViRequirements" class="form-control" rows="5" placeholder="Kiến thức chuyên môn, kỹ năng mềm, thời gian có thể làm việc..." required></textarea>
+                        <label asp-for="ViRequirements" class="form-label fw-semibold">
+                            Yêu cầu ứng viên <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="ViRequirements" id="ViRequirements" class="d-none">@RichTextSanitizer.ToSafeDisplayHtml(Model.ViRequirements)</textarea>
+                        <div class="rich-editor-shell"
+                             data-target="#ViRequirements"
+                             data-placeholder="VD: Bấm biểu tượng danh sách dấu chấm (•) để liệt kê từng yêu cầu kỹ năng, kinh nghiệm...">
+                            <div class="js-quill-mount"></div>
+                        </div>
                         <span asp-validation-for="ViRequirements" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-0">
-                        <label asp-for="ViBenefits" class="form-label fw-semibold">Quyền lợi &amp; đãi ngộ (VI)</label>
-                        <textarea asp-for="ViBenefits" class="form-control" rows="3" placeholder="Phụ cấp thực tập, hỗ trợ dấu mộc, cơ hội lên nhân viên chính thức..."></textarea>
+                        <label asp-for="ViBenefits" class="form-label fw-semibold">Quyền lợi &amp; Đãi ngộ</label>
+                        <textarea asp-for="ViBenefits" id="ViBenefits" class="d-none">@RichTextSanitizer.ToSafeDisplayHtml(Model.ViBenefits)</textarea>
+                        <div class="rich-editor-shell"
+                             data-size="sm"
+                             data-target="#ViBenefits"
+                             data-placeholder="VD: Trợ cấp thực tập, hỗ trợ dấu mộc, cơ hội lên nhân viên chính thức...">
+                            <div class="js-quill-mount"></div>
+                        </div>
                         <span asp-validation-for="ViBenefits" class="text-danger small"></span>
                     </div>
                 </div>
 
                 <!-- Tab Tiếng Anh -->
                 <div id="pane-en" class="@(!hasEnErrors ? "d-none" : "")">
-                    <div class="alert alert-light border small mb-3">
-                        <i class="bi bi-info-circle me-1 text-primary" aria-hidden="true"></i>
-                        @if (Model.HasExistingEnglish)
-                        {
-                            <span>Tin này đã có bản dịch tiếng Anh. Bạn có thể cập nhật nội dung bên dưới (Tiêu đề, Mô tả và Yêu cầu không được để trống).</span>
-                        }
-                        else
-                        {
-                            <span>Bỏ trống toàn bộ các ô bên dưới nếu chỉ đăng tin bằng tiếng Việt. Nếu muốn có bản tiếng Anh, vui lòng điền đủ <strong>Title</strong>, <strong>Description</strong> và <strong>Requirements</strong>.</span>
-                        }
+                    <div class="alert alert-light border small text-muted mb-3">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                        Bản dịch tiếng Anh là tùy chọn. Nếu nhập tiếng Anh, hãy điền đủ <strong>Job Title</strong>, <strong>Job Description</strong> và <strong>Requirements</strong>; hoặc để trống toàn bộ tab này nếu chỉ đăng tiếng Việt.
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="EnTitle" class="form-label fw-semibold">Job Title (EN)</label>
-                        <input asp-for="EnTitle" class="form-control" maxlength="200" placeholder="e.g. .NET Backend Developer Intern" />
+                        <label asp-for="EnTitle" class="form-label fw-semibold">Job Title (English)</label>
+                        <input asp-for="EnTitle" class="form-control" maxlength="200"
+                               placeholder="e.g. .NET Developer Intern / Digital Marketing Intern..." />
                         <span asp-validation-for="EnTitle" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="EnDescription" class="form-label fw-semibold">Job Description (EN)</label>
-                        <textarea asp-for="EnDescription" class="form-control" rows="5" placeholder="Key responsibilities, team scope, projects..."></textarea>
+                        <label asp-for="EnDescription" class="form-label fw-semibold">Job Description (English)</label>
+                        <textarea asp-for="EnDescription" id="EnDescription" class="d-none">@RichTextSanitizer.ToSafeDisplayHtml(Model.EnDescription)</textarea>
+                        <div class="rich-editor-shell"
+                             data-target="#EnDescription"
+                             data-placeholder="Describe day-to-day responsibilities using bullet points...">
+                            <div class="js-quill-mount"></div>
+                        </div>
                         <span asp-validation-for="EnDescription" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="EnRequirements" class="form-label fw-semibold">Requirements (EN)</label>
-                        <textarea asp-for="EnRequirements" class="form-control" rows="5" placeholder="Required skills, qualifications, availability..."></textarea>
+                        <label asp-for="EnRequirements" class="form-label fw-semibold">Requirements (English)</label>
+                        <textarea asp-for="EnRequirements" id="EnRequirements" class="d-none">@RichTextSanitizer.ToSafeDisplayHtml(Model.EnRequirements)</textarea>
+                        <div class="rich-editor-shell"
+                             data-target="#EnRequirements"
+                             data-placeholder="List required skills and qualifications...">
+                            <div class="js-quill-mount"></div>
+                        </div>
                         <span asp-validation-for="EnRequirements" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-0">
-                        <label asp-for="EnBenefits" class="form-label fw-semibold">Benefits (EN)</label>
-                        <textarea asp-for="EnBenefits" class="form-control" rows="3" placeholder="Allowance, mentorship, full-time conversion opportunity..."></textarea>
+                        <label asp-for="EnBenefits" class="form-label fw-semibold">Benefits &amp; Perks (English)</label>
+                        <textarea asp-for="EnBenefits" id="EnBenefits" class="d-none">@RichTextSanitizer.ToSafeDisplayHtml(Model.EnBenefits)</textarea>
+                        <div class="rich-editor-shell"
+                             data-size="sm"
+                             data-target="#EnBenefits"
+                             data-placeholder="Allowance, mentorship, flexible hours...">
+                            <div class="js-quill-mount"></div>
+                        </div>
                         <span asp-validation-for="EnBenefits" class="text-danger small"></span>
                     </div>
                 </div>

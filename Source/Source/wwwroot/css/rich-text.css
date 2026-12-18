@@ -1,0 +1,187 @@
+﻿/* =========================================================
+   RICH TEXT EDITOR (QUILL) & HIỂN THỊ NỘI DUNG TIN (.rich-content)
+   Tự động khớp giao diện Sáng / Tối & tông xanh lá Employer
+   ========================================================= */
+
+.rich-editor-shell {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 10px;
+    background: var(--bs-body-bg, #ffffff);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .rich-editor-shell:focus-within {
+        border-color: var(--admin-primary, #15803d);
+        box-shadow: var(--admin-ring, 0 0 0 4px rgba(21, 128, 61, 0.14));
+    }
+
+    .rich-editor-shell .ql-toolbar.ql-snow {
+        border: 0;
+        border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+        background: var(--bs-tertiary-bg, #f8fafc);
+        padding: 8px 10px;
+        font-family: inherit;
+    }
+
+    .rich-editor-shell .ql-container.ql-snow {
+        border: 0;
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .rich-editor-shell .ql-editor {
+        min-height: 170px;
+        max-height: 460px;
+        overflow-y: auto;
+        line-height: 1.65;
+        color: var(--bs-body-color, #1e293b);
+        padding: 14px 16px;
+    }
+
+    .rich-editor-shell[data-size="sm"] .ql-editor {
+        min-height: 120px;
+    }
+
+    .rich-editor-shell .ql-editor.ql-blank::before {
+        color: var(--bs-secondary-color, #64748b);
+        font-style: normal;
+        opacity: 0.85;
+    }
+
+/* Chế độ tối (khớp dashboard.js: data-theme="dark" / data-bs-theme="dark") */
+html[data-theme="dark"] .rich-editor-shell .ql-stroke,
+html[data-bs-theme="dark"] .rich-editor-shell .ql-stroke {
+    stroke: #cbd5e1;
+}
+
+html[data-theme="dark"] .rich-editor-shell .ql-fill,
+html[data-bs-theme="dark"] .rich-editor-shell .ql-fill {
+    fill: #cbd5e1;
+}
+
+html[data-theme="dark"] .rich-editor-shell .ql-picker,
+html[data-bs-theme="dark"] .rich-editor-shell .ql-picker-label {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .rich-editor-shell .ql-picker-options {
+    background-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rich-editor-shell .ql-snow.ql-toolbar button:hover .ql-stroke,
+.rich-editor-shell .ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.rich-editor-shell .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
+.rich-editor-shell .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke {
+    stroke: var(--admin-primary, #15803d);
+}
+
+.rich-editor-shell .ql-snow.ql-toolbar button:hover .ql-fill,
+.rich-editor-shell .ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: var(--admin-primary, #15803d);
+}
+
+.rich-editor-shell .ql-snow.ql-toolbar button:hover,
+.rich-editor-shell .ql-snow.ql-toolbar button.ql-active,
+.rich-editor-shell .ql-snow.ql-toolbar .ql-picker-label:hover,
+.rich-editor-shell .ql-snow.ql-toolbar .ql-picker-label.ql-active {
+    color: var(--admin-primary, #15803d);
+}
+
+/* Hiển thị lỗi đỏ khi validation không đạt */
+.rich-editor-shell.is-invalid {
+    border-color: var(--bs-danger, #dc3545);
+}
+
+/* =========================================================
+   HIỂN THỊ NỘI DUNG ĐÃ ĐỊNH DẠNG (.rich-content)
+   Dùng trên EmployerJobs/Details & Jobs/Details
+   ========================================================= */
+.rich-content {
+    color: var(--ut-text-soft, var(--bs-body-color, #334155));
+    line-height: 1.72;
+    word-break: break-word;
+}
+
+    .rich-content p {
+        margin-bottom: 0.7rem;
+    }
+
+        .rich-content p:last-child,
+        .rich-content ul:last-child,
+        .rich-content ol:last-child {
+            margin-bottom: 0;
+        }
+
+    .rich-content h2 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin: 1rem 0 0.5rem;
+        color: var(--ut-text, var(--bs-heading-color, inherit));
+    }
+
+    .rich-content h3 {
+        font-size: 1.03rem;
+        font-weight: 700;
+        margin: 0.85rem 0 0.45rem;
+        color: var(--ut-text, var(--bs-heading-color, inherit));
+    }
+
+    .rich-content ul,
+    .rich-content ol {
+        margin: 0.35rem 0 0.85rem;
+        padding-left: 1.5rem;
+    }
+
+    .rich-content ul {
+        list-style-type: disc;
+    }
+
+    .rich-content ol {
+        list-style-type: decimal;
+    }
+
+    .rich-content li {
+        margin-bottom: 0.35rem;
+    }
+
+    .rich-content blockquote {
+        border-left: 3px solid var(--admin-primary, var(--ut-blue, #2563eb));
+        padding: 0.35rem 0.9rem;
+        margin: 0.65rem 0;
+        opacity: 0.9;
+    }
+
+    .rich-content a {
+        color: var(--admin-primary, var(--ut-blue, #2563eb));
+        text-decoration: underline;
+    }
+
+    .rich-content .ql-align-center {
+        text-align: center;
+    }
+
+    .rich-content .ql-align-right {
+        text-align: right;
+    }
+
+    .rich-content .ql-align-justify {
+        text-align: justify;
+    }
+
+    .rich-content .ql-indent-1 {
+        margin-left: 1.75rem;
+    }
+
+    .rich-content .ql-indent-2 {
+        margin-left: 3.5rem;
+    }
+
+    .rich-content .ql-indent-3 {
+        margin-left: 5.25rem;
+    }
+
+    .rich-content .ql-indent-4 {
+        margin-left: 7rem;
+    }

@@ -21,3 +21,12 @@
 </div>
 
 <partial name="_JobForm" model="Model" />
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css" />
+    <link rel="stylesheet" href="~/css/rich-text.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
+    <script src="~/js/rich-text-editor.js" asp-append-version="true"></script>
+}

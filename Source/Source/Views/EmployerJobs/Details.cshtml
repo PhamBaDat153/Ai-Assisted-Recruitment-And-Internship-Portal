@@ -1,0 +1,324 @@
+﻿@using Source.Constants
+@using Source.Utilities
+@model Source.Models.ViewModels.EmployerJobDetailViewModel
+@{
+    Layout = "_EmployerLayout";
+    var posting = Model.Posting;
+    var content = Model.Content;
+    string lang = content.ActiveLanguage;
+    bool isEn = content.IsEnglishActive;
+    var statusMeta = JobPostingLocalizationHelper.GetStatusMeta(posting.Status);
+
+    ViewData["Title"] = content.Title;
+
+    var addressParts = new List<string>();
+    if (!string.IsNullOrWhiteSpace(posting.StreetAddress)) addressParts.Add(posting.StreetAddress);
+    if (posting.WardCodeNavigation != null) addressParts.Add(posting.WardCodeNavigation.Name);
+    if (posting.ProvinceCodeNavigation != null) addressParts.Add(posting.ProvinceCodeNavigation.Name);
+    string fullAddress = addressParts.Count > 0 ? string.Join(", ", addressParts) : "—";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/rich-text.css" asp-append-version="true" />
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">@posting.Company?.NameVi</p>
+            <h1 class="h3 mb-1">
+                @content.Title
+                <span class="badge @statusMeta.BadgeClass fs-6 align-middle ms-2">@statusMeta.Label</span>
+            </h1>
+            <p class="text-muted mb-0">
+                @(isEn ? "Created:" : "Ngày tạo:") @VietnamTime.FromUtc(posting.CreatedAt).ToString("dd/MM/yyyy HH:mm")
+                @if (posting.PublishedAt.HasValue)
+                {
+                    <span> &bull; @(isEn ? "Published:" : "Đăng lúc:") @VietnamTime.FromUtc(posting.PublishedAt.Value).ToString("dd/MM/yyyy HH:mm")</span>
+                }
+                <span> &bull; @posting.ViewCount @(isEn ? "views" : "lượt xem")</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="heading-actions d-flex flex-wrap align-items-center gap-2">
+        <!-- Bộ chuyển đổi ngôn ngữ hiển thị VI / EN -->
+        <div class="btn-group btn-group-sm" role="group" aria-label="Chuyển đổi ngôn ngữ hiển thị">
+            <a asp-controller="EmployerJobs" asp-action="Details" asp-route-id="@posting.Id" asp-route-lang="@LanguageCodes.Vietnamese"
+               class="btn @(!isEn ? "btn-primary" : "btn-outline-secondary")">
+                Tiếng Việt (VI)
+            </a>
+            @if (content.HasEnglish)
+            {
+                <a asp-controller="EmployerJobs" asp-action="Details" asp-route-id="@posting.Id" asp-route-lang="@LanguageCodes.English"
+                   class="btn @(isEn ? "btn-primary" : "btn-outline-secondary")">
+                    English (EN)
+                </a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary" disabled title="Tin tuyển dụng này chưa có bản dịch tiếng Anh">
+                    English (EN)
+                </button>
+            }
+        </div>
+
+        @if (Model.CanEdit)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-controller="EmployerJobs" asp-action="Edit" asp-route-id="@posting.Id">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>Chỉnh sửa
+            </a>
+        }
+
+        <a class="btn btn-light btn-sm" asp-controller="EmployerJobs" asp-action="Index">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Danh sách tin
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (content.FellBackToVietnamese)
+{
+    <div class="alert alert-info mt-3" role="alert">
+        <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>
+        Tin tuyển dụng này chưa có bản dịch tiếng Anh — hệ thống đang hiển thị nội dung tiếng Việt mặc định.
+    </div>
+}
+
+@if (posting.Status == JobPostingStatuses.Closed || posting.Status == JobPostingStatuses.Expired)
+{
+    <div class="alert alert-secondary mt-3" role="alert">
+        <i class="bi bi-lock-fill me-2" aria-hidden="true"></i>
+        <strong>@(isEn ? "This job posting is closed:" : "Tin tuyển dụng đã ngừng nhận hồ sơ:")</strong>
+        @JobPostingLocalizationHelper.GetClosedReasonLabel(posting.ClosedReason, lang)
+        @if (posting.ClosedAt.HasValue)
+        {
+            <span> (@VietnamTime.FromUtc(posting.ClosedAt.Value).ToString("dd/MM/yyyy HH:mm"))</span>
+        }
+    </div>
+}
+
+<div class="row g-3 mt-1">
+    <!-- Cột trái: Nội dung chính theo ngôn ngữ đang chọn -->
+    <div class="col-12 col-xl-8">
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title">
+                    <i class="bi bi-card-text" aria-hidden="true"></i>
+                    <span>@(isEn ? "Job Description" : "Mô tả công việc")</span>
+                </h2>
+                <span class="badge text-bg-light border text-dark text-uppercase">@lang</span>
+            </div>
+            <div class="rich-content">@Html.Raw(RichTextSanitizer.ToSafeDisplayHtml(content.Description))</div>
+
+            <hr class="my-4" />
+
+            <h3 class="h5 mb-3 section-title">
+                <i class="bi bi-list-check" aria-hidden="true"></i>
+                <span>@(isEn ? "Requirements" : "Yêu cầu ứng viên")</span>
+            </h3>
+            <div class="rich-content">@Html.Raw(RichTextSanitizer.ToSafeDisplayHtml(content.Requirements))</div>
+
+            @if (RichTextSanitizer.HasVisibleText(content.Benefits))
+            {
+                <hr class="my-4" />
+
+                <h3 class="h5 mb-3 section-title">
+                    <i class="bi bi-gift" aria-hidden="true"></i>
+                    <span>@(isEn ? "Benefits" : "Quyền lợi & đãi ngộ")</span>
+                </h3>
+                <div class="rich-content">@Html.Raw(RichTextSanitizer.ToSafeDisplayHtml(content.Benefits))</div>
+            }
+        </section>
+
+        <!-- Kỹ năng yêu cầu -->
+        <section class="panel mt-3">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title">
+                    <i class="bi bi-cpu" aria-hidden="true"></i>
+                    <span>@(isEn ? "Required Skills" : "Kỹ năng yêu cầu") (@posting.JobPostingSkills.Count)</span>
+                </h2>
+            </div>
+
+            @if (posting.JobPostingSkills.Count == 0)
+            {
+                <p class="text-muted small fst-italic mb-0">
+                    @(isEn ? "No specific skills listed." : "Tin này chưa gắn danh sách kỹ năng cụ thể.")
+                </p>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var js in posting.JobPostingSkills.OrderByDescending(s => s.IsRequired).ThenBy(s => s.Skill?.Name))
+                    {
+                        <span class="badge @(js.IsRequired ? "text-bg-primary" : "text-bg-light border text-dark") py-2 px-3">
+                            @(js.Skill?.Name ?? "Kỹ năng")
+                            <span class="opacity-75 ms-1">
+                                &bull; @(js.IsRequired ? (isEn ? "Required" : "Bắt buộc") : (isEn ? "Preferred" : "Ưu tiên"))
+                                @if (js.MinProficiencyLevel.HasValue)
+                                {
+                                    <span> &bull; Lv.@js.MinProficiencyLevel</span>
+                                }
+                            </span>
+                        </span>
+                    }
+                </div>
+            }
+        </section>
+
+        <!-- Lịch sử kiểm duyệt của Admin -->
+        <section class="panel mt-3">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <span>Lịch sử kiểm duyệt</span>
+                </h2>
+            </div>
+
+            @if (Model.ReviewHistory.Count == 0)
+            {
+                <p class="text-muted small fst-italic mb-0">Tin chưa từng được gửi kiểm duyệt.</p>
+            }
+            else
+            {
+                <div class="activity-list">
+                    @foreach (var rev in Model.ReviewHistory.OrderByDescending(r => r.ReviewedAt ?? r.SubmittedAt))
+                    {
+                        var meta = JobPostingLocalizationHelper.GetReviewDecisionMeta(rev.Decision);
+                        DateTime eventTime = rev.ReviewedAt ?? rev.SubmittedAt;
+                        <div class="activity-item">
+                            <span class="activity-dot @(rev.Decision == JobPostingReviewDecisions.Approved ? "bg-success" : rev.Decision == JobPostingReviewDecisions.Rejected ? "bg-danger" : "bg-primary")"></span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge @meta.BadgeClass">@meta.Label</span>
+                                    <span class="text-muted small">@VietnamTime.FromUtc(eventTime).ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(rev.Reason))
+                                {
+                                    <p class="small text-danger mb-0"><strong>Lý do:</strong> @rev.Reason</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <!-- Cột phải: Thông tin tóm tắt & Thao tác quản lý -->
+    <div class="col-12 col-xl-4">
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span>@(isEn ? "Job Overview" : "Thông tin tuyển dụng")</span>
+                </h2>
+            </div>
+
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Salary" : "Mức lương")</dt>
+                <dd class="col-7 fw-semibold mb-2">@JobPostingLocalizationHelper.FormatSalary(posting, lang)</dd>
+
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Job Type" : "Loại hình")</dt>
+                <dd class="col-7 mb-2">@JobPostingLocalizationHelper.GetJobTypeLabel(posting.JobType, lang)</dd>
+
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Work Mode" : "Hình thức")</dt>
+                <dd class="col-7 mb-2">@JobPostingLocalizationHelper.GetWorkModeLabel(posting.WorkMode, lang)</dd>
+
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Experience" : "Kinh nghiệm")</dt>
+                <dd class="col-7 mb-2">@JobPostingLocalizationHelper.GetExperienceLevelLabel(posting.ExperienceLevel, lang)</dd>
+
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Industry" : "Ngành nghề")</dt>
+                <dd class="col-7 mb-2">@JobPostingLocalizationHelper.GetIndustryName(posting.Industry, lang)</dd>
+
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Headcount" : "Số lượng")</dt>
+                <dd class="col-7 mb-2">@posting.Headcount</dd>
+
+                @if (posting.DurationMonths.HasValue)
+                {
+                    <dt class="col-5 text-muted mb-2">@(isEn ? "Duration" : "Thời gian")</dt>
+                    <dd class="col-7 mb-2">@posting.DurationMonths @(isEn ? "month(s)" : "tháng")</dd>
+                }
+
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Deadline" : "Hạn nộp")</dt>
+                <dd class="col-7 fw-semibold mb-2">@posting.ApplicationDeadline.ToString("dd/MM/yyyy")</dd>
+
+                <dt class="col-5 text-muted mb-0">@(isEn ? "Location" : "Địa điểm")</dt>
+                <dd class="col-7 mb-0">@fullAddress</dd>
+            </dl>
+
+            @if (Model.Tags.Count > 0)
+            {
+                <hr class="my-3" />
+                <div class="small text-muted mb-2">@(isEn ? "Recruitment Tags" : "Tag tuyển dụng")</div>
+                <div class="d-flex flex-wrap gap-1">
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <span class="badge text-bg-light border text-dark">#@JobPostingLocalizationHelper.GetTagName(tag, lang)</span>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="panel mt-3">
+            <div class="panel-header">
+                <h2 class="h5 mb-0 section-title">
+                    <i class="bi bi-gear" aria-hidden="true"></i>
+                    <span>Thao tác quản lý</span>
+                </h2>
+            </div>
+
+            <div class="d-grid gap-2">
+                @if (Model.CanSubmitForReview)
+                {
+                    <form asp-controller="EmployerJobs" asp-action="SubmitForReview" asp-route-id="@posting.Id" method="post" class="d-grid"
+                          onsubmit="return confirm('Gửi tin tuyển dụng này cho quản trị viên kiểm duyệt?');">
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="bi bi-send-check me-1" aria-hidden="true"></i>Gửi quản trị viên duyệt
+                        </button>
+                    </form>
+                }
+
+                @if (Model.CanEdit)
+                {
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="EmployerJobs" asp-action="Edit" asp-route-id="@posting.Id">
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Chỉnh sửa nội dung
+                    </a>
+                }
+
+                @if (Model.CanClose)
+                {
+                    <form asp-controller="EmployerJobs" asp-action="Close" asp-route-id="@posting.Id" asp-route-returnTo="details" method="post" class="d-grid"
+                          onsubmit="return confirm('Đóng tin tuyển dụng này? Sinh viên sẽ không thể nộp thêm hồ sơ mới.');">
+                        <button type="submit" class="btn btn-warning btn-sm">
+                            <i class="bi bi-lock me-1" aria-hidden="true"></i>Đóng tin tuyển dụng
+                        </button>
+                    </form>
+                }
+
+                <form asp-controller="EmployerJobs" asp-action="Delete" asp-route-id="@posting.Id" method="post" class="d-grid"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa tin tuyển dụng này khỏi danh sách?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Xóa tin tuyển dụng
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>

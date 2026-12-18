@@ -18,6 +18,7 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/rich-text.css" asp-append-version="true" />
     <style>
         .ut-detail-logo {
             width: 64px;
@@ -186,17 +187,20 @@
             </article>
 
             <article class="ut-card ut-prose">
+
+
                 <h2>@(isEn ? "Job description" : "Mô tả công việc")</h2>
-                <div class="ut-prose-pre">@Model.Content.Description</div>
+                <div class="rich-content">@Html.Raw(RichTextSanitizer.ToSafeDisplayHtml(Model.Content.Description))</div>
 
                 <h2>@(isEn ? "Requirements" : "Yêu cầu ứng viên")</h2>
-                <div class="ut-prose-pre">@Model.Content.Requirements</div>
+                <div class="rich-content">@Html.Raw(RichTextSanitizer.ToSafeDisplayHtml(Model.Content.Requirements))</div>
 
-                @if (!string.IsNullOrWhiteSpace(Model.Content.Benefits))
+                @if (RichTextSanitizer.HasVisibleText(Model.Content.Benefits))
                 {
                     <h2>@(isEn ? "Benefits & Perks" : "Quyền lợi & Đãi ngộ")</h2>
-                    <div class="ut-prose-pre">@Model.Content.Benefits</div>
+                    <div class="rich-content">@Html.Raw(RichTextSanitizer.ToSafeDisplayHtml(Model.Content.Benefits))</div>
                 }
+
 
                 @if (orderedSkills.Count > 0)
                 {

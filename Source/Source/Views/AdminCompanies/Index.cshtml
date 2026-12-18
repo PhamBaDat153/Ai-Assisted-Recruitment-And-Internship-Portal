@@ -1,0 +1,141 @@
+@model Source.Models.ViewModels.AdminCompanyListViewModel
+@using Source.Constants
+@using Source.Utilities
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Duyệt công ty";
+
+    (string Text, string BadgeClass) StatusBadge(byte status) => status switch
+    {
+        CompanyVerificationStatuses.Approved => ("Đã xác minh", "text-bg-success"),
+        CompanyVerificationStatuses.Rejected => ("Bị từ chối", "text-bg-danger"),
+        CompanyVerificationStatuses.Suspended => ("Đang bị đình chỉ", "text-bg-dark"),
+        _ => ("Chờ xác minh", "text-bg-warning")
+    };
+
+    int CountOf(byte status) => Model.StatusCounts.TryGetValue(status, out int total) ? total : 0;
+    int totalAll = Model.StatusCounts.Values.Sum();
+
+    // Các tab lọc: (giá trị trên URL, nhãn, số lượng, đang chọn?)
+    var tabs = new List<(string Value, string Label, int Count, bool Active)>
+    {
+        (CompanyVerificationStatuses.Pending.ToString(), "Chờ xác minh", CountOf(CompanyVerificationStatuses.Pending), Model.SelectedStatus == CompanyVerificationStatuses.Pending),
+        (CompanyVerificationStatuses.Approved.ToString(), "Đã xác minh", CountOf(CompanyVerificationStatuses.Approved), Model.SelectedStatus == CompanyVerificationStatuses.Approved),
+        (CompanyVerificationStatuses.Rejected.ToString(), "Bị từ chối", CountOf(CompanyVerificationStatuses.Rejected), Model.SelectedStatus == CompanyVerificationStatuses.Rejected),
+        (CompanyVerificationStatuses.Suspended.ToString(), "Đình chỉ", CountOf(CompanyVerificationStatuses.Suspended), Model.SelectedStatus == CompanyVerificationStatuses.Suspended),
+        ("all", "Tất cả", totalAll, Model.SelectedStatus == null),
+    };
+    string currentStatusValue = Model.SelectedStatus?.ToString() ?? "all";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Quản trị</p>
+            <h1 class="h3 mb-1">Duyệt công ty</h1>
+            <p class="text-muted mb-0">Xác minh hồ sơ công ty do nhà tuyển dụng đăng ký. Hồ sơ cũ nhất hiển thị trước.</p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>@errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<section class="panel mt-3">
+    <div class="panel-header flex-wrap gap-2">
+        <ul class="nav nav-pills flex-wrap gap-1" aria-label="Lọc theo trạng thái xác minh">
+            @foreach (var tab in tabs)
+            {
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 @(tab.Active ? "active" : "")"
+                       aria-current="@(tab.Active ? "page" : null)"
+                       asp-action="Index" asp-route-status="@tab.Value" asp-route-q="@Model.Keyword">
+                        @tab.Label <span class="badge rounded-pill @(tab.Active ? "text-bg-light" : "text-bg-secondary") ms-1">@tab.Count</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center" role="search">
+            <input type="hidden" name="status" value="@currentStatusValue" />
+            <label class="visually-hidden" for="q">Tìm theo tên hoặc mã số thuế</label>
+            <input id="q" name="q" type="search" class="form-control form-control-sm" style="min-width: 240px"
+                   placeholder="Tên công ty hoặc mã số thuế" value="@Model.Keyword" />
+            <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Tìm</button>
+            @if (!string.IsNullOrEmpty(Model.Keyword))
+            {
+                <a class="btn btn-link btn-sm text-nowrap" asp-action="Index" asp-route-status="@currentStatusValue">Xóa tìm kiếm</a>
+            }
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Công ty</th>
+                    <th scope="col">Mã số thuế</th>
+                    <th scope="col">Ngành</th>
+                    <th scope="col">Tỉnh / thành</th>
+                    <th scope="col">Ngày đăng ký</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Companies.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            @(string.IsNullOrEmpty(Model.Keyword) ? "Không có công ty nào ở trạng thái này." : "Không tìm thấy công ty phù hợp với từ khóa.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var company in Model.Companies)
+                    {
+                        var badge = StatusBadge(company.VerificationStatus);
+                        <tr>
+                            <td>
+                                <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@company.Id">@company.NameVi</a>
+                                @if (!string.IsNullOrWhiteSpace(company.ShortName) || !string.IsNullOrWhiteSpace(company.NameEn))
+                                {
+                                    <div class="small text-muted">@(company.ShortName ?? company.NameEn)</div>
+                                }
+                            </td>
+                            <td class="text-nowrap">@company.TaxIdentificationNumber</td>
+                            <td>@company.Industry?.NameVi</td>
+                            <td>@company.ProvinceCodeNavigation?.Name</td>
+                            <td class="text-nowrap">@VietnamTime.FromUtc(company.CreatedAt).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><span class="badge @badge.BadgeClass">@badge.Text</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm @(company.VerificationStatus == CompanyVerificationStatuses.Pending ? "btn-primary" : "btn-outline-secondary") text-nowrap"
+                                   asp-action="Details" asp-route-id="@company.Id">
+                                    @(company.VerificationStatus == CompanyVerificationStatuses.Pending ? "Xem & duyệt" : "Xem chi tiết")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Companies.Count >= Model.MaxRows)
+    {
+        <p class="small text-muted px-3 py-2 mb-0">Chỉ hiển thị @Model.MaxRows công ty đầu tiên. Hãy dùng ô tìm kiếm để thu hẹp kết quả.</p>
+    }
+</section>
