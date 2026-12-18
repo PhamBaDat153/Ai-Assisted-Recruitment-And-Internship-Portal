@@ -3549,23 +3549,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ADMIN\\.nuget\\packages\\": {},
+    "C:\\Users\\phamb\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\WEB PROJECT\\Source\\Source\\Source.csproj",
+      "projectUniqueName": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Source.csproj",
       "projectName": "Source",
-      "projectPath": "C:\\WEB PROJECT\\Source\\Source\\Source.csproj",
-      "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
-      "outputPath": "C:\\WEB PROJECT\\Source\\Source\\obj\\",
+      "projectPath": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Source.csproj",
+      "packagesPath": "C:\\Users\\phamb\\.nuget\\packages\\",
+      "outputPath": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\phamb\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -3574,6 +3574,7 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
