@@ -20,11 +20,23 @@ namespace Source.Services.Interfaces
         // Lọc CV mặc định của sinh viên đang tìm việc theo tag (có ít nhất một tag trong danh sách).
         Task<List<CV>> FilterByTagsAsync(IEnumerable<Guid> tagIds, int take);
 
+        // Lấy CV mặc định của sinh viên. Trả về null nếu chưa có CV nào.
+        Task<CV?> GetDefaultAsync(Guid studentProfileId);
+
         // Lấy một CV, chỉ khi nó thuộc về sinh viên. Trả về null nếu không có.
         Task<CV?> GetForStudentAsync(Guid studentProfileId, Guid cvId);
 
         // Ghi nhận một CV mới tải lên. CV đầu tiên tự động thành CV mặc định.
         Task<CV> UploadAsync(Guid studentProfileId, CV fileInfo);
+
+        // CV đã được dùng trong hồ sơ ứng tuyển chưa.
+        Task<bool> IsUsedInApplicationsAsync(Guid cvId);
+
+        // Sửa tiêu đề và ngôn ngữ của CV.
+        Task UpdateInfoAsync(Guid studentProfileId, Guid cvId, string title, string languageCode);
+
+        // Thay tệp CV (chỉ khi chưa dùng để ứng tuyển). Xóa kết quả phân tích cũ, trả về đường dẫn tệp cũ để xóa trên kho.
+        Task<string> ReplaceFileAsync(Guid studentProfileId, Guid cvId, CV fileInfo);
 
         // Chọn CV mặc định (dùng sẵn khi ứng tuyển).
         Task SetDefaultAsync(Guid studentProfileId, Guid cvId);

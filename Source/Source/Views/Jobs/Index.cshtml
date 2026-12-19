@@ -1,9 +1,12 @@
 ﻿@using Source.Constants
+@using Source.Utilities
 @model Source.Models.ViewModels.PublicJobIndexViewModel
 @{
     Layout = "_LandingLayout";
     bool isEn = Model.IsEnglish;
     ViewData["Title"] = isEn ? "Jobs & Internships" : "Việc làm & Thực tập";
+    string defaultSort = Model.MatchCv ? "match" : "newest";
+    var defaultCv = Model.CvProfile;
 
     // Giữ nguyên bộ lọc hiện tại khi đổi trang hoặc đổi ngôn ngữ hiển thị
     Dictionary<string, string?> BuildRouteValues(int? targetPage = null, string? targetLang = null)
@@ -15,7 +18,15 @@
         if (Model.JobType.HasValue) values["jobType"] = Model.JobType.Value.ToString();
         if (Model.WorkMode.HasValue) values["workMode"] = Model.WorkMode.Value.ToString();
         if (Model.TagId.HasValue) values["tagId"] = Model.TagId.Value.ToString();
-        if (!string.Equals(Model.SortBy, "newest", StringComparison.OrdinalIgnoreCase)) values["sortBy"] = Model.SortBy;
+        if (Model.MatchCv)
+        {
+            values["matchCv"] = "true";
+            // Tiêu chí phụ mặc định là bật, chỉ ghi lên URL khi sinh viên tắt.
+            if (!Model.CvUseRegion && defaultCv?.ProvinceCode != null) values["cvRegion"] = "false";
+            if (!Model.CvUseExperience) values["cvExp"] = "false";
+        }
+        // Chỉ ghi sortBy khi khác mặc định (lọc theo CV mặc định sắp "match", còn lại "newest").
+        if (!string.Equals(Model.SortBy, defaultSort, StringComparison.OrdinalIgnoreCase)) values["sortBy"] = Model.SortBy;
 
         string effectiveLang = targetLang ?? Model.Language;
         if (!string.Equals(effectiveLang, LanguageCodes.Vietnamese, StringComparison.OrdinalIgnoreCase))
@@ -83,6 +94,85 @@
             background: var(--ut-blue);
             color: #fff;
         }
+        /* Dòng lọc theo CV mặc định chiếm trọn chiều ngang khung lọc. */
+        .ut-cv-filter {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+            padding: 12px 14px;
+            border: 1px dashed var(--ut-blue-line);
+            border-radius: var(--ut-radius);
+            background: var(--ut-blue-soft);
+        }
+        .ut-cv-filter .form-check-input {
+            width: 2.4em;
+            height: 1.3em;
+            cursor: pointer;
+        }
+        .ut-cv-filter .form-check-input:checked {
+            background-color: var(--ut-blue);
+            border-color: var(--ut-blue);
+        }
+        .ut-cv-filter label {
+            margin-bottom: 0;
+            color: var(--ut-text);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .ut-cv-filter-meta {
+            color: var(--ut-text-soft);
+            font-size: 0.8rem;
+        }
+        .ut-cv-filter-meta a {
+            font-weight: 700;
+        }
+        /* Các tiêu chí phụ khi lọc theo CV: mỗi tiêu chí là một ô chọn dạng "viên thuốc". */
+        .ut-cv-criteria {
+            flex-basis: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--ut-blue-line);
+        }
+        .ut-cv-criterion {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border: 1px solid var(--ut-blue-line);
+            border-radius: var(--ut-pill);
+            background: var(--ut-surface);
+            font-size: 0.8rem;
+            color: var(--ut-text-soft);
+        }
+        .ut-cv-criterion input {
+            margin: 0;
+            accent-color: var(--ut-blue);
+            cursor: pointer;
+        }
+        .ut-cv-criterion strong {
+            color: var(--ut-text);
+        }
+        .ut-cv-criterion.is-off {
+            opacity: 0.6;
+        }
+        .ut-job-match {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--ut-text-soft);
+        }
+        .ut-job-skills .is-matched {
+            background: var(--ut-blue-soft);
+            color: var(--ut-blue);
+        }
         @@media (max-width: 991.98px) {
             .ut-jobs-filter .ut-filter {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -148,7 +238,97 @@
                 {
                     <input type="hidden" name="lang" value="en" />
                 }
-                <input type="hidden" name="sortBy" value="@Model.SortBy" />
+                @* Giữ cách sắp xếp người dùng đã chọn; "newest"/"match" là mặc định nên bỏ qua để bật/tắt lọc CV tự đổi mặc định. *@
+                @if (Model.SortBy != "newest" && Model.SortBy != "match")
+                {
+                    <input type="hidden" name="sortBy" value="@Model.SortBy" />
+                }
+
+                @if (Model.IsStudent && defaultCv != null)
+                {
+                    <div class="ut-cv-filter">
+                        <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                            <input class="form-check-input m-0" type="checkbox" role="switch" id="filterMatchCv"
+                                   name="matchCv" value="true" checked="@Model.MatchCv" onchange="this.form.submit()" />
+                            <label for="filterMatchCv">
+                                <i class="bi bi-file-earmark-person ut-text-blue" aria-hidden="true"></i>
+                                @(isEn ? "Match my default CV" : "Phù hợp với CV mặc định")
+                            </label>
+                        </div>
+                        <div class="ut-cv-filter-meta">
+                            <strong>@defaultCv.CvTitle</strong>
+                            @if (defaultCv.NeedsAnalysis)
+                            {
+                                <span>· <a asp-controller="CV" asp-action="Index">@(isEn ? "Analyze CV skills" : "Phân tích kỹ năng CV")</a> @(isEn ? "for better matches" : "để kết quả chính xác hơn")</span>
+                            }
+                            else if (!defaultCv.HasMatchingData)
+                            {
+                                <span>· @(isEn ? "No skills or tags yet." : "CV chưa có kỹ năng hay tag nào.")
+                                    <a asp-controller="CV" asp-action="Index">@(isEn ? "Update your CV" : "Cập nhật CV")</a></span>
+                            }
+                        </div>
+
+                        @if (Model.MatchCv)
+                        {
+                            string levelLabel = JobPostingLocalizationHelper.GetExperienceLevelLabel(defaultCv.ExperienceLevel, Model.Language);
+                            string maxLevelLabel = JobPostingLocalizationHelper.GetExperienceLevelLabel(defaultCv.MaxExperienceLevel, Model.Language);
+                            string levelSource = defaultCv.ExperienceFromAi
+                                ? (isEn ? "from AI CV review" : "theo AI phân tích CV")
+                                : (isEn ? $"from profile, {defaultCv.ExperienceMonths} months of work" : $"theo hồ sơ, {defaultCv.ExperienceMonths} tháng làm việc");
+
+                            @* Mỗi tiêu chí: ô chọn + input ẩn "false" đặt SAU (bỏ chọn thì gửi false; chọn thì giá trị "true" đứng trước được dùng). *@
+                            <div class="ut-cv-criteria" role="group" aria-label="@(isEn ? "CV matching criteria" : "Tiêu chí lọc theo CV")">
+                                <span class="ut-cv-criterion">
+                                    <i class="bi bi-check2-square ut-text-blue" aria-hidden="true"></i>
+                                    <span>@(isEn ? "Skills & tags:" : "Kỹ năng & tag:") <strong>@defaultCv.SkillIds.Count @(isEn ? "skills" : "kỹ năng") · @defaultCv.TagIds.Count tag</strong></span>
+                                </span>
+
+                                @if (defaultCv.ProvinceCode != null)
+                                {
+                                    <label class="ut-cv-criterion @(Model.CvUseRegion ? null : "is-off")">
+                                        <input type="checkbox" name="cvRegion" value="true" checked="@Model.CvUseRegion" onchange="this.form.submit()" />
+                                        <input type="hidden" name="cvRegion" value="false" />
+                                        <span>@(isEn ? "Location:" : "Khu vực:") <strong>@defaultCv.ProvinceName</strong> @(isEn ? "or remote" : "hoặc làm từ xa")</span>
+                                    </label>
+                                }
+                                else
+                                {
+                                    <span class="ut-cv-criterion is-off">
+                                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                        <span>@(isEn ? "Location: not set." : "Khu vực: hồ sơ chưa có tỉnh.")
+                                            <a asp-controller="StudentProfile" asp-action="Index">@(isEn ? "Add it" : "Cập nhật")</a></span>
+                                    </span>
+                                }
+
+                                <label class="ut-cv-criterion @(Model.CvUseExperience ? null : "is-off")" title="@levelSource">
+                                    <input type="checkbox" name="cvExp" value="true" checked="@Model.CvUseExperience" onchange="this.form.submit()" />
+                                    <input type="hidden" name="cvExp" value="false" />
+                                    <span>@(isEn ? "Experience:" : "Kinh nghiệm:") <strong>@levelLabel</strong> (@levelSource) · @(isEn ? "jobs up to" : "tin yêu cầu tối đa") <strong>@maxLevelLabel</strong></span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (Model.IsStudent)
+                {
+                    <div class="ut-cv-filter">
+                        <span class="ut-cv-filter-meta">
+                            <i class="bi bi-file-earmark-arrow-up ut-text-blue" aria-hidden="true"></i>
+                            @(isEn ? "Upload a CV to filter jobs that match your skills." : "Tải CV lên để lọc việc làm phù hợp với kỹ năng của bạn.")
+                        </span>
+                        <a class="ut-btn ut-btn-outline ut-btn-sm" asp-controller="CV" asp-action="Index">@(isEn ? "Upload CV" : "Tải CV lên")</a>
+                    </div>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <div class="ut-cv-filter">
+                        <span class="ut-cv-filter-meta">
+                            <i class="bi bi-stars ut-text-blue" aria-hidden="true"></i>
+                            @(isEn ? "Sign in as a student to see jobs that match your CV." : "Đăng nhập tài khoản sinh viên để xem việc làm phù hợp với CV của bạn.")
+                        </span>
+                        <a class="ut-btn ut-btn-outline ut-btn-sm" asp-controller="Account" asp-action="Login">@(isEn ? "Sign in" : "Đăng nhập")</a>
+                    </div>
+                }
 
                 <div class="ut-field ut-field-wide">
                     <label for="filterKeyword">@(isEn ? "Keyword (title, skill, company)" : "Từ khóa (vị trí, kỹ năng, công ty)")</label>
@@ -235,11 +415,11 @@
                 <div>
                     @if (isEn)
                     {
-                        <span>Found <strong>@Model.TotalCount</strong> open positions</span>
+                        <span>Found <strong>@Model.TotalCount</strong> open positions@(Model.MatchCv ? " matching your CV" : "")</span>
                     }
                     else
                     {
-                        <span>Tìm thấy <strong>@Model.TotalCount</strong> việc làm đang tuyển</span>
+                        <span>Tìm thấy <strong>@Model.TotalCount</strong> việc làm đang tuyển@(Model.MatchCv ? " phù hợp với CV của bạn" : "")</span>
                     }
                 </div>
 
@@ -250,10 +430,20 @@
                     @if (Model.JobType.HasValue) { <input type="hidden" name="jobType" value="@Model.JobType" /> }
                     @if (Model.WorkMode.HasValue) { <input type="hidden" name="workMode" value="@Model.WorkMode" /> }
                     @if (Model.TagId.HasValue) { <input type="hidden" name="tagId" value="@Model.TagId" /> }
+                    @if (Model.MatchCv)
+                    {
+                        <input type="hidden" name="matchCv" value="true" />
+                        if (!Model.CvUseRegion && defaultCv?.ProvinceCode != null) { <input type="hidden" name="cvRegion" value="false" /> }
+                        if (!Model.CvUseExperience) { <input type="hidden" name="cvExp" value="false" /> }
+                    }
                     @if (isEn) { <input type="hidden" name="lang" value="en" /> }
 
                     <label for="sortBySelect" class="ut-small mb-0 text-nowrap">@(isEn ? "Sort by:" : "Sắp xếp:")</label>
                     <select id="sortBySelect" name="sortBy" class="ut-select" style="height: 36px; min-width: 185px;" onchange="this.form.submit()">
+                        @if (Model.MatchCv)
+                        {
+                            <option value="match" selected="@(Model.SortBy == "match")">@(isEn ? "Best match" : "Phù hợp nhất")</option>
+                        }
                         <option value="newest" selected="@(Model.SortBy == "newest")">@(isEn ? "Newest first" : "Mới đăng nhất")</option>
                         <option value="deadline" selected="@(Model.SortBy == "deadline")">@(isEn ? "Closing soonest" : "Hạn nộp gần nhất")</option>
                         <option value="salary" selected="@(Model.SortBy == "salary")">@(isEn ? "Highest salary" : "Mức lương cao nhất")</option>
@@ -267,9 +457,24 @@
                     <i class="bi bi-briefcase" aria-hidden="true"></i>
                     <h2 class="h5 mb-2">@(isEn ? "No matching jobs found" : "Chưa tìm thấy việc làm phù hợp")</h2>
                     <p class="mb-3">
-                        @(isEn
-                            ? "Try broadening your search keywords or clearing some active filters."
-                            : "Bạn hãy thử đổi từ khóa khác hoặc đặt lại bộ lọc để xem toàn bộ tin tuyển dụng đang mở.")
+                        @if (Model.MatchCv && defaultCv != null && !defaultCv.HasMatchingData)
+                        {
+                            @(isEn
+                                ? "Your default CV has no skills or tags yet. Analyze its skills or add tags on the CV page."
+                                : "CV mặc định chưa có kỹ năng hay tag nào. Hãy phân tích kỹ năng hoặc gắn tag ngành ở trang CV.")
+                        }
+                        else if (Model.MatchCv)
+                        {
+                            @(isEn
+                                ? "No open job shares a skill or tag with your default CV. Try removing other filters or adding skills to your profile."
+                                : "Chưa có tin đang tuyển nào trùng kỹ năng hoặc tag với CV mặc định. Hãy bỏ bớt bộ lọc khác hoặc bổ sung kỹ năng vào hồ sơ.")
+                        }
+                        else
+                        {
+                            @(isEn
+                                ? "Try broadening your search keywords or clearing some active filters."
+                                : "Bạn hãy thử đổi từ khóa khác hoặc đặt lại bộ lọc để xem toàn bộ tin tuyển dụng đang mở.")
+                        }
                     </p>
                     <a class="ut-btn ut-btn-primary" asp-controller="Jobs" asp-action="Index" asp-route-lang="@(isEn ? "en" : null)">
                         @(isEn ? "Clear all filters" : "Xem tất cả việc làm")
@@ -326,12 +531,45 @@
                                 </li>
                             </ul>
 
+                            @if (job.CvMatch is { } match)
+                            {
+                                <div class="ut-job-match" title="@(match.MatchedSkillNames.Count > 0 ? string.Join(", ", match.MatchedSkillNames) : null)">
+                                    @if (match.RequiredSkillCount > 0)
+                                    {
+                                        <span class="ut-badge @(match.MatchedRequiredCount == match.RequiredSkillCount ? "ut-badge-solid" : "ut-badge-blue")">
+                                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                                            @(isEn ? $"{match.MatchedRequiredCount}/{match.RequiredSkillCount} required skills" : $"Khớp {match.MatchedRequiredCount}/{match.RequiredSkillCount} kỹ năng bắt buộc")
+                                        </span>
+                                    }
+                                    else if (match.TotalSkillCount > 0)
+                                    {
+                                        <span class="ut-badge ut-badge-blue">
+                                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                                            @(isEn ? $"{match.MatchedSkillCount}/{match.TotalSkillCount} skills" : $"Khớp {match.MatchedSkillCount}/{match.TotalSkillCount} kỹ năng")
+                                        </span>
+                                    }
+                                    @if (match.MatchedTagCount > 0)
+                                    {
+                                        <span class="ut-badge">
+                                            <i class="bi bi-tag me-1" aria-hidden="true"></i>@(isEn ? "Same field" : "Cùng nhóm chuyên môn")
+                                        </span>
+                                    }
+                                </div>
+                            }
+
                             @if (job.HighlightSkills.Count > 0)
                             {
                                 <div class="ut-job-skills" aria-label="Kỹ năng yêu cầu">
                                     @foreach (var skillName in job.HighlightSkills)
                                     {
-                                        <span class="ut-badge">@skillName</span>
+                                        bool isMatched = job.CvMatch?.MatchedSkillNames.Contains(skillName) == true;
+                                        <span class="ut-badge @(isMatched ? "is-matched" : null)">
+                                            @if (isMatched)
+                                            {
+                                                <i class="bi bi-check2 me-1" aria-hidden="true"></i><span class="visually-hidden">@(isEn ? "Matches your CV:" : "Khớp CV:")</span>
+                                            }
+                                            @skillName
+                                        </span>
                                     }
                                     @if (job.ExtraSkillCount > 0)
                                     {

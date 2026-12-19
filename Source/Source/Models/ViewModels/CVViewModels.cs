@@ -32,6 +32,48 @@ namespace Source.Models.ViewModels
         public List<Guid> TagIds { get; set; } = new();
     }
 
+    // Trang sửa CV: đổi tiêu đề, ngôn ngữ và (nếu CV chưa dùng để ứng tuyển) thay tệp.
+    public class CVEditViewModel
+    {
+        public Guid Id { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập tiêu đề gợi nhớ cho CV.")]
+        [StringLength(150, ErrorMessage = "Tiêu đề CV tối đa 150 ký tự.")]
+        public string Title { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Vui lòng chọn ngôn ngữ của CV.")]
+        public string LanguageCode { get; set; } = "vi";
+
+        // Tệp mới (không bắt buộc). Để trống nếu chỉ đổi tiêu đề / ngôn ngữ.
+        public IFormFile? NewFile { get; set; }
+
+        // ===== Chỉ để hiển thị =====
+        public string CurrentFileName { get; set; } = string.Empty;
+        public string CurrentFileUrl { get; set; } = string.Empty;
+        public int CurrentFileSizeBytes { get; set; }
+
+        // false khi CV đã dùng để ứng tuyển: nhà tuyển dụng phải xem đúng tệp đã nộp.
+        public bool CanReplaceFile { get; set; }
+    }
+
+    // Trang kết quả phân tích CV bằng AI.
+    public class CVAiAnalysisViewModel
+    {
+        public CV CV { get; set; } = null!;
+
+        // null khi CV chưa được phân tích bằng AI.
+        public Source.Models.AI.CvAiAnalysis? Analysis { get; set; }
+
+        public DateTime? AnalyzedAt { get; set; }
+        public string? ModelVersion { get; set; }
+
+        // CV có chữ để gửi phân tích không.
+        public bool HasText => !string.IsNullOrWhiteSpace(CV.ParsedText);
+
+        // Sinh viên đã cho phép AI xử lý hồ sơ chưa.
+        public bool AllowAIProcessing { get; set; }
+    }
+
     public class CVReviewSkillsViewModel
     {
         public CV CV { get; set; } = null!;

@@ -74,6 +74,13 @@ namespace Source.Services
             return cvs;
         }
 
+        // Lấy CV mặc định của sinh viên.
+        public async Task<CV?> GetDefaultAsync(Guid studentProfileId)
+        {
+            CV? cv = await _cvRepository.GetDefaultAsync(studentProfileId);
+            return cv;
+        }
+
         // Lấy một CV của sinh viên.
         public async Task<CV?> GetForStudentAsync(Guid studentProfileId, Guid cvId)
         {
@@ -137,6 +144,97 @@ namespace Source.Services
             await _cvRepository.AddAsync(newCv);
             await _cvRepository.SaveChangesAsync();
             return newCv;
+        }
+
+        // CV đã dùng trong hồ sơ ứng tuyển chưa.
+        public async Task<bool> IsUsedInApplicationsAsync(Guid cvId)
+        {
+            bool used = await _cvRepository.IsUsedInApplicationsAsync(cvId);
+            return used;
+        }
+
+        // Sửa tiêu đề và ngôn ngữ của CV.
+        public async Task UpdateInfoAsync(Guid studentProfileId, Guid cvId, string title, string languageCode)
+        {
+            CV cv = await GetOwnedCVAsync(studentProfileId, cvId);
+            cv.Title = ValidateTitle(title);
+            cv.LanguageCode = ValidateLanguage(languageCode);
+            await _cvRepository.SaveChangesAsync();
+        }
+
+        // Thay tệp CV: cập nhật thông tin tệp, xóa kết quả phân tích cũ. Trả về đường dẫn tệp cũ để xóa trên kho.
+        public async Task<string> ReplaceFileAsync(Guid studentProfileId, Guid cvId, CV fileInfo)
+        {
+            // Bước 1: CV phải thuộc về sinh viên và chưa được dùng để ứng tuyển
+            // (nhà tuyển dụng phải xem đúng tệp sinh viên đã nộp).
+            CV cv = await GetOwnedCVAsync(studentProfileId, cvId);
+            if (await _cvRepository.IsUsedInApplicationsAsync(cvId))
+            {
+                throw new InvalidOperationException("CV này đã được dùng để ứng tuyển nên không thể thay tệp. Hãy tải lên một CV mới.");
+            }
+
+            // Bước 2: kiểm tra tệp mới như lúc tải lên.
+            if (fileInfo.ContentType != PdfContentType && fileInfo.ContentType != DocxContentType)
+            {
+                throw new ArgumentException("Chỉ chấp nhận tệp PDF hoặc Word (.docx).");
+            }
+            if (fileInfo.FileSizeBytes <= 0 || fileInfo.FileSizeBytes > MaxFileSizeBytes)
+            {
+                throw new ArgumentException("Tệp CV phải nhỏ hơn hoặc bằng 5 MB.");
+            }
+            CV? duplicate = await _cvRepository.GetByFileHashAsync(studentProfileId, fileInfo.FileHashSha256);
+            if (duplicate != null)
+            {
+                throw new InvalidOperationException(duplicate.Id == cvId
+                    ? "Tệp mới giống hệt tệp hiện tại."
+                    : "Bạn đã tải lên tệp này trước đó (CV: " + duplicate.Title + ").");
+            }
+
+            // Bước 3: xóa kỹ năng trích xuất từ tệp cũ.
+            List<CVParsedSkill> oldSkills = await _parsedSkillRepository.GetByCVAsync(cvId);
+            foreach (CVParsedSkill oldSkill in oldSkills)
+            {
+                _parsedSkillRepository.Remove(oldSkill);
+            }
+
+            // Bước 4: cập nhật thông tin tệp, đưa về trạng thái "Chờ phân tích".
+            string oldStoragePath = cv.StoragePath;
+            cv.FileName = fileInfo.FileName;
+            cv.StoragePath = fileInfo.StoragePath;
+            cv.ContentType = fileInfo.ContentType;
+            cv.FileSizeBytes = fileInfo.FileSizeBytes;
+            cv.FileHashSha256 = fileInfo.FileHashSha256;
+            cv.ParsedText = TextHelper.TrimOrNull(fileInfo.ParsedText);
+            cv.ParseStatus = CVParseStatuses.Pending;
+            cv.ParsedAt = null;
+            cv.ParserModelVersion = null;
+
+            await _cvRepository.SaveChangesAsync();
+            return oldStoragePath;
+        }
+
+        private static string ValidateTitle(string? title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                throw new ArgumentException("Vui lòng đặt tên cho CV.");
+            }
+            string trimmed = title.Trim();
+            if (trimmed.Length > 150)
+            {
+                throw new ArgumentException("Tiêu đề CV tối đa 150 ký tự.");
+            }
+            return trimmed;
+        }
+
+        private static string ValidateLanguage(string? languageCode)
+        {
+            string code = (languageCode ?? string.Empty).Trim().ToLowerInvariant();
+            if (code != LanguageCodes.Vietnamese && code != LanguageCodes.English)
+            {
+                throw new ArgumentException("Ngôn ngữ CV chỉ có thể là 'vi' hoặc 'en'.");
+            }
+            return code;
         }
 
         // Chọn CV mặc định.

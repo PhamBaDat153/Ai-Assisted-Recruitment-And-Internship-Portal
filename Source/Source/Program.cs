@@ -246,6 +246,15 @@ builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IExportLogService, ExportLogService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>(); // dky dich vu luu file
 builder.Services.AddScoped<ICvTextExtractor, CvTextExtractor>(); // đọc chữ từ CV PDF/DOCX
+builder.Services.AddScoped<ICvSkillExtractor, CvSkillExtractor>(); // dò kỹ năng trong CV bằng từ điển Skills
+// Phân tích CV bằng Gemini. API key đặt trong User Secrets: dotnet user-secrets set "Gemini:ApiKey" "<key>"
+builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection("Gemini"));
+builder.Services.AddHttpClient<GeminiJsonClient>();
+builder.Services.AddScoped<ICvAiAnalyzer, GeminiCvAnalyzer>();
+builder.Services.AddScoped<ICvJobMatcher, GeminiCvJobMatcher>();   // AI so sánh CV với tin tuyển dụng
+builder.Services.AddScoped<ICvJobMatchService, CvJobMatchService>();
+builder.Services.AddScoped<ICvAiAnalysisService, CvAiAnalysisService>();
+builder.Services.AddScoped<ICvMatchProfileService, CvMatchProfileService>(); // suy ra tiêu chí lọc việc làm từ CV mặc định
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
 builder.Services.AddScoped<IAccountService, AccountService>();
 

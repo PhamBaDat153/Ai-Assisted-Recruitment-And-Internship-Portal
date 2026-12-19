@@ -16,6 +16,9 @@ namespace Source.Repositories.Interfaces
         // Tìm CV của sinh viên có cùng mã băm tệp (phát hiện tải lên trùng tệp).
         Task<CV?> GetByFileHashAsync(Guid studentProfileId, string fileHashSha256);
 
+        // CV đã được dùng trong hồ sơ ứng tuyển nào chưa (nếu có thì không cho thay tệp).
+        Task<bool> IsUsedInApplicationsAsync(Guid cvId);
+
         // Lấy các CV đang chờ AI phân tích, cũ nhất trước.
         Task<List<CV>> GetPendingParseAsync(int take);
 

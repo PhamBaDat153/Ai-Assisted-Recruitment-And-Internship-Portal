@@ -242,9 +242,9 @@
                 </div>
             </form>
 
-            <div class="ws-skill-head">
+            <div class="ws-skill-head" id="skills">
                 <h3 class="ws-block-title">Kỹ năng đã thêm</h3>
-                <span class="ws-hint m-0">Mức thành thạo từ 1 (cơ bản) đến 5 (chuyên gia)</span>
+                <span class="ws-hint m-0">Mức thành thạo từ 1 (cơ bản) đến 5 (chuyên gia). Bấm biểu tượng bút để sửa.</span>
             </div>
             @if (Model.Skills.Count == 0)
             {
@@ -257,6 +257,8 @@
                     @foreach (var studentSkill in Model.Skills.OrderByDescending(x => x.ProficiencyLevel).ThenBy(x => x.Skill?.Name))
                     {
                         int level = Math.Clamp((int)studentSkill.ProficiencyLevel, 1, 5);
+                        string editFormId = "skill-edit-" + studentSkill.SkillId;
+                        string skillName = studentSkill.Skill?.Name ?? "Kỹ năng";
                         <li class="ws-skill">
                             <div class="ws-skill-name">
                                 <strong>@(studentSkill.Skill?.Name ?? "Kỹ năng")</strong>
@@ -268,10 +270,39 @@
                                     <i class="@(i <= level ? "is-on" : null)"></i>
                                 }
                             </span>
+                            <button type="button" class="ut-btn ut-btn-ghost ut-btn-sm ws-skill-edit-toggle"
+                                    aria-expanded="false" aria-controls="@editFormId"
+                                    aria-label="Sửa kỹ năng @skillName" title="Sửa">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </button>
                             <form asp-controller="StudentProfile" asp-action="RemoveSkill" method="post" class="m-0" onsubmit="return confirm('Xóa kỹ năng này khỏi hồ sơ?');">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="skillId" value="@studentSkill.SkillId" />
                                 <button class="ut-btn ut-btn-ghost ut-btn-sm ws-delete" type="submit" aria-label="Xóa kỹ năng @(studentSkill.Skill?.Name ?? "")" title="Xóa"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                            </form>
+
+                            @* Form sửa nằm trên một hàng riêng của dòng kỹ năng, ẩn cho tới khi bấm nút bút. *@
+                            <form asp-controller="StudentProfile" asp-action="UpdateSkill" method="post" class="ws-skill-form" id="@editFormId" hidden>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="skillId" value="@studentSkill.SkillId" />
+                                <label class="ws-skill-form-field">
+                                    <span>Mức thành thạo</span>
+                                    <select name="proficiencyLevel" class="ut-select">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <option value="@i" selected="@(i == level)">@i – @levelNames[i]</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label class="ws-skill-form-field">
+                                    <span>Số năm kinh nghiệm</span>
+                                    <input name="yearsOfExperience" class="ut-input" type="number" min="0" max="99.9" step="0.1"
+                                           value="@(studentSkill.YearsOfExperience?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))" placeholder="VD: 1.5" />
+                                </label>
+                                <div class="ws-skill-form-actions">
+                                    <button type="submit" class="ut-btn ut-btn-primary ut-btn-sm">Lưu</button>
+                                    <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" data-skill-edit-cancel>Hủy</button>
+                                </div>
                             </form>
                         </li>
                     }
@@ -283,6 +314,34 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Bật / tắt form sửa của từng kỹ năng; mở một form thì đóng các form khác.
+        (() => {
+            const toggles = document.querySelectorAll(".ws-skill-edit-toggle");
+            function setOpen(toggle, open) {
+                const form = document.getElementById(toggle.getAttribute("aria-controls"));
+                if (!form) return;
+                form.hidden = !open;
+                toggle.setAttribute("aria-expanded", open ? "true" : "false");
+                if (open) form.querySelector("select")?.focus();
+            }
+            toggles.forEach(toggle => {
+                toggle.addEventListener("click", () => {
+                    const willOpen = toggle.getAttribute("aria-expanded") !== "true";
+                    toggles.forEach(other => { if (other !== toggle) setOpen(other, false); });
+                    setOpen(toggle, willOpen);
+                });
+            });
+            document.querySelectorAll("[data-skill-edit-cancel]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const form = button.closest("form");
+                    const toggle = document.querySelector(`[aria-controls="${form.id}"]`);
+                    form.reset();
+                    if (toggle) { setOpen(toggle, false); toggle.focus(); }
+                });
+            });
+        })();
+    </script>
     <script>
         (() => {
             const searchInput = document.getElementById("skillSearch");

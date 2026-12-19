@@ -40,3 +40,29 @@
         update();
     });
 })();
+
+// Ô chọn tag: chỉ hiện 5 ngành đầu (và các ngành đã chọn), phần còn lại ẩn sau nút "Xem thêm".
+(() => {
+    const visibleCount = 5;
+    document.querySelectorAll(".ws-tag-picker").forEach(picker => {
+        const options = [...picker.querySelectorAll(".ws-tag-option")];
+        const extras = options.filter((option, index) =>
+            index >= visibleCount && !option.querySelector('input[type="checkbox"]')?.checked);
+        if (extras.length === 0) return;
+
+        extras.forEach(option => option.classList.add("is-extra"));
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ws-tag-more";
+        button.setAttribute("aria-expanded", "false");
+        const render = expanded => {
+            picker.classList.toggle("is-expanded", expanded);
+            button.setAttribute("aria-expanded", expanded ? "true" : "false");
+            button.textContent = expanded ? "Thu gọn" : `Xem thêm ${extras.length} ngành`;
+        };
+        button.addEventListener("click", () => render(!picker.classList.contains("is-expanded")));
+        picker.appendChild(button);
+        render(false);
+    });
+})();
+

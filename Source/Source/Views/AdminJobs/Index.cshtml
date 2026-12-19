@@ -1,0 +1,157 @@
+@model Source.Models.ViewModels.AdminJobListViewModel
+@using Source.Constants
+@using Source.Utilities
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Duyệt tin tuyển dụng";
+
+    int CountOf(byte status) => Model.StatusCounts.TryGetValue(status, out int total) ? total : 0;
+    // "Tất cả" không gồm tin nháp vì quản trị viên không xem tin chưa gửi duyệt.
+    int totalAll = Model.StatusCounts.Where(item => item.Key != JobPostingStatuses.Draft).Sum(item => item.Value);
+
+    // Các tab lọc: (giá trị trên URL, nhãn, số lượng, đang chọn?)
+    var tabs = new List<(string Value, string Label, int Count, bool Active)>
+    {
+        (JobPostingStatuses.PendingReview.ToString(), "Chờ duyệt", CountOf(JobPostingStatuses.PendingReview), Model.SelectedStatus == JobPostingStatuses.PendingReview),
+        (JobPostingStatuses.Published.ToString(), "Đang đăng", CountOf(JobPostingStatuses.Published), Model.SelectedStatus == JobPostingStatuses.Published),
+        (JobPostingStatuses.Rejected.ToString(), "Bị từ chối", CountOf(JobPostingStatuses.Rejected), Model.SelectedStatus == JobPostingStatuses.Rejected),
+        (JobPostingStatuses.Closed.ToString(), "Đã đóng", CountOf(JobPostingStatuses.Closed), Model.SelectedStatus == JobPostingStatuses.Closed),
+        (JobPostingStatuses.Expired.ToString(), "Hết hạn", CountOf(JobPostingStatuses.Expired), Model.SelectedStatus == JobPostingStatuses.Expired),
+        ("all", "Tất cả", totalAll, Model.SelectedStatus == null),
+    };
+    string currentStatusValue = Model.SelectedStatus?.ToString() ?? "all";
+    DateOnly today = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow));
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Quản trị</p>
+            <h1 class="h3 mb-1">Duyệt tin tuyển dụng</h1>
+            <p class="text-muted mb-0">Xem chi tiết nội dung tin do nhà tuyển dụng gửi, sau đó duyệt để đăng công khai hoặc từ chối kèm lý do. Tin gửi sớm nhất hiển thị trước.</p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>@errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<section class="panel mt-3">
+    <div class="panel-header flex-wrap gap-2">
+        <ul class="nav nav-pills flex-wrap gap-1" aria-label="Lọc theo trạng thái tin">
+            @foreach (var tab in tabs)
+            {
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 @(tab.Active ? "active" : "")"
+                       aria-current="@(tab.Active ? "page" : null)"
+                       asp-action="Index" asp-route-status="@tab.Value" asp-route-q="@Model.Keyword">
+                        @tab.Label <span class="badge rounded-pill @(tab.Active ? "text-bg-light" : "text-bg-secondary") ms-1">@tab.Count</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center" role="search">
+            <input type="hidden" name="status" value="@currentStatusValue" />
+            <label class="visually-hidden" for="q">Tìm theo tiêu đề tin hoặc tên công ty</label>
+            <input id="q" name="q" type="search" class="form-control form-control-sm" style="min-width: 240px"
+                   placeholder="Tiêu đề tin hoặc tên công ty" value="@Model.Keyword" />
+            <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Tìm</button>
+            @if (!string.IsNullOrEmpty(Model.Keyword))
+            {
+                <a class="btn btn-link btn-sm text-nowrap" asp-action="Index" asp-route-status="@currentStatusValue">Xóa tìm kiếm</a>
+            }
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Tin tuyển dụng</th>
+                    <th scope="col">Công ty</th>
+                    <th scope="col">Loại hình</th>
+                    <th scope="col">Mức lương</th>
+                    <th scope="col">Hạn nộp</th>
+                    <th scope="col">Cập nhật</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Postings.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            @(string.IsNullOrEmpty(Model.Keyword) ? "Không có tin tuyển dụng nào ở trạng thái này." : "Không tìm thấy tin phù hợp với từ khóa.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var posting in Model.Postings)
+                    {
+                        var content = JobPostingLocalizationHelper.ResolveContent(posting);
+                        var statusMeta = JobPostingLocalizationHelper.GetStatusMeta(posting.Status);
+                        bool isPending = posting.Status == JobPostingStatuses.PendingReview;
+                        bool deadlinePassed = posting.ApplicationDeadline < today;
+                        <tr>
+                            <td>
+                                <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@posting.Id">@content.Title</a>
+                                <div class="small text-muted">
+                                    @JobPostingLocalizationHelper.GetIndustryName(posting.Industry)
+                                    @if (posting.ProvinceCodeNavigation != null)
+                                    {
+                                        <span> &bull; @posting.ProvinceCodeNavigation.Name</span>
+                                    }
+                                    @if (content.HasEnglish)
+                                    {
+                                        <span class="badge text-bg-light border text-dark ms-1">VI + EN</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>@(posting.Company?.ShortName ?? posting.Company?.NameVi)</td>
+                            <td class="text-nowrap">
+                                @JobPostingLocalizationHelper.GetJobTypeLabel(posting.JobType)
+                                <div class="small text-muted">@JobPostingLocalizationHelper.GetWorkModeLabel(posting.WorkMode)</div>
+                            </td>
+                            <td class="small">@JobPostingLocalizationHelper.FormatSalary(posting)</td>
+                            <td class="text-nowrap @(deadlinePassed && isPending ? "text-danger fw-semibold" : "")">
+                                @posting.ApplicationDeadline.ToString("dd/MM/yyyy")
+                                @if (deadlinePassed && isPending)
+                                {
+                                    <div class="small">Đã quá hạn</div>
+                                }
+                            </td>
+                            <td class="text-nowrap small">@VietnamTime.FromUtc(posting.UpdatedAt ?? posting.CreatedAt).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><span class="badge @statusMeta.BadgeClass">@statusMeta.Label</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm @(isPending ? "btn-primary" : "btn-outline-secondary") text-nowrap"
+                                   asp-action="Details" asp-route-id="@posting.Id">
+                                    @(isPending ? "Xem & duyệt" : "Xem chi tiết")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Postings.Count >= Model.MaxRows)
+    {
+        <p class="small text-muted px-3 py-2 mb-0">Chỉ hiển thị @Model.MaxRows tin đầu tiên. Hãy dùng ô tìm kiếm để thu hẹp kết quả.</p>
+    }
+</section>

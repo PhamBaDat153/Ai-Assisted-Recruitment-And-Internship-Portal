@@ -26,5 +26,31 @@ namespace Source.Repositories
             List<AISuggestion> result = await query.Take(take).AsNoTracking().ToListAsync();
             return result;
         }
+
+        // Lấy góp ý mới nhất cho một CV.
+        public async Task<AISuggestion?> GetLatestByCVAsync(Guid cvId, byte targetType)
+        {
+            IQueryable<AISuggestion> query =
+                from suggestion in _dbSet
+                where suggestion.CVId == cvId && suggestion.TargetType == targetType && suggestion.JobPostingId == null
+                orderby suggestion.CreatedAt descending
+                select suggestion;
+
+            AISuggestion? result = await query.AsNoTracking().FirstOrDefaultAsync();
+            return result;
+        }
+
+        // Lấy nhận xét mới nhất của AI khi so sánh một CV với một tin.
+        public async Task<AISuggestion?> GetLatestByCVAndJobAsync(Guid cvId, Guid jobPostingId)
+        {
+            IQueryable<AISuggestion> query =
+                from suggestion in _dbSet
+                where suggestion.CVId == cvId && suggestion.JobPostingId == jobPostingId
+                orderby suggestion.CreatedAt descending
+                select suggestion;
+
+            AISuggestion? result = await query.AsNoTracking().FirstOrDefaultAsync();
+            return result;
+        }
     }
 }

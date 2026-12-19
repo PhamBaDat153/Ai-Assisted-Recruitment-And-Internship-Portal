@@ -27,6 +27,18 @@ namespace Source.Repositories
             return result;
         }
 
+        // Lấy toàn bộ kỹ năng đang hoạt động.
+        public async Task<List<Skill>> GetActiveAsync()
+        {
+            IQueryable<Skill> query =
+                from skill in _dbSet
+                where skill.IsActive
+                select skill;
+
+            List<Skill> result = await query.AsNoTracking().ToListAsync();
+            return result;
+        }
+
         // Tìm kỹ năng theo từ khóa.
         public async Task<List<Skill>> SearchAsync(string normalizedKeyword, int take)
         {

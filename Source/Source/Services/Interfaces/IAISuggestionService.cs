@@ -11,6 +11,12 @@ namespace Source.Services.Interfaces
         // Lấy các gợi ý gần đây của sinh viên.
         Task<List<AISuggestion>> GetByStudentAsync(Guid studentProfileId, int take);
 
+        // Lấy góp ý mới nhất của AI cho một CV (null nếu chưa phân tích).
+        Task<AISuggestion?> GetLatestForCVAsync(Guid cvId);
+
+        // Lấy nhận xét mới nhất của AI khi so sánh một CV với một tin (null nếu chưa so sánh).
+        Task<AISuggestion?> GetLatestForCVAndJobAsync(Guid cvId, Guid jobPostingId);
+
         // Lưu một gợi ý mới.
         Task<AISuggestion> CreateAsync(AISuggestion suggestionData);
 

@@ -1,10 +1,12 @@
 wwwroot\css\dashboard.css
 wwwroot\css\landing.css
+wwwroot\css\rich-text.css
 wwwroot\css\site.css
 wwwroot\css\student-workspace.css
 wwwroot\css\user-portal.css
 wwwroot\favicon.ico
 wwwroot\js\dashboard.js
+wwwroot\js\rich-text-editor.js
 wwwroot\js\site.js
 wwwroot\js\student-workspace.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
@@ -417,3 +419,5 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\bootstrap.bundle.min.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\js\user-theme.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\vendors\bootstrap-icons\bootstrap-icons.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\rich-text.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\rich-text-editor.js

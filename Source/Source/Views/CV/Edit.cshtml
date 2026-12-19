@@ -1,0 +1,124 @@
+@using Source.Constants
+@model Source.Models.ViewModels.CVEditViewModel
+@{
+    ViewData["Title"] = "Sửa CV";
+    ViewData["WorkspaceSection"] = "cv";
+
+    string FormatFileSize(int bytes)
+    {
+        if (bytes >= 1024 * 1024)
+            return $"{bytes / (1024.0 * 1024.0):0.##} MB";
+        return $"{Math.Max(1, bytes / 1024)} KB";
+    }
+}
+
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
+
+    <div class="ut-main">
+        <nav class="ut-breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="LandingPage" asp-action="Index">Trang chủ</a>
+            <span>/</span>
+            <a asp-controller="CV" asp-action="Index">Quản lý CV</a>
+            <span>/</span>
+            <span>Sửa CV</span>
+        </nav>
+
+        <div class="ut-page-head">
+            <div>
+                <h1 class="ut-page-title">Sửa CV</h1>
+                <p class="ut-page-sub">Đổi tiêu đề, ngôn ngữ hoặc thay bằng tệp CV mới.</p>
+            </div>
+            <a asp-controller="CV" asp-action="Index" class="ut-btn ut-btn-outline">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>Quay lại danh sách CV
+            </a>
+        </div>
+
+        <section class="ut-card ws-upload" aria-labelledby="editTitle">
+            <h2 id="editTitle" class="ut-card-title">Thông tin CV</h2>
+
+            <form asp-controller="CV" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4" role="alert"></div>
+
+                <div class="ws-upload-fields">
+                    <div class="ut-field">
+                        <label asp-for="Title">Tiêu đề CV <span class="ut-text-red" aria-hidden="true">*</span></label>
+                        <input asp-for="Title" class="ut-input" required maxlength="150" />
+                        <span asp-validation-for="Title" class="ut-text-red small"></span>
+                    </div>
+
+                    <div class="ut-field">
+                        <label asp-for="LanguageCode">Ngôn ngữ</label>
+                        <select asp-for="LanguageCode" class="ut-select">
+                            <option value="@LanguageCodes.Vietnamese">Tiếng Việt</option>
+                            <option value="@LanguageCodes.English">Tiếng Anh</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="ut-field mt-3">
+                    <span class="ut-field-label">Tệp hiện tại</span>
+                    <p class="mb-0">
+                        <i class="bi bi-file-earmark-text ut-text-blue" aria-hidden="true"></i>
+                        <a href="@Model.CurrentFileUrl" target="_blank" rel="noopener noreferrer">@Model.CurrentFileName<span class="visually-hidden"> (mở trong thẻ mới)</span></a>
+                        <span class="ws-hint">· @FormatFileSize(Model.CurrentFileSizeBytes)</span>
+                    </p>
+                </div>
+
+                @if (Model.CanReplaceFile)
+                {
+                    <div class="ut-field mt-3">
+                        <span class="ut-field-label">Thay bằng tệp mới (không bắt buộc)</span>
+                        <label class="ws-drop" for="cvNewFileInput">
+                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                            <span class="ws-drop-text">
+                                <strong data-file-name>Chọn hoặc kéo tệp CV mới vào đây</strong>
+                                <small>.PDF hoặc .DOCX, tối đa 5 MB. Kỹ năng và kết quả phân tích cũ sẽ được làm mới theo tệp mới.</small>
+                            </span>
+                            <input asp-for="NewFile" id="cvNewFileInput" type="file" class="ws-drop-input"
+                                   accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                        </label>
+                        <span asp-validation-for="NewFile" class="ut-text-red small"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="ut-suggestion mt-3">
+                        <i class="bi bi-lock" aria-hidden="true"></i>
+                        <div>
+                            <strong>Không thể thay tệp của CV này</strong>
+                            <p class="mb-0">CV đã được dùng để ứng tuyển, nhà tuyển dụng cần xem đúng tệp bạn đã nộp. Bạn vẫn đổi được tiêu đề và ngôn ngữ, hoặc tải lên một CV mới.</p>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="ut-btn ut-btn-primary">
+                        <i class="bi bi-check2" aria-hidden="true"></i>Lưu thay đổi
+                    </button>
+                    <a asp-controller="CV" asp-action="Index" class="ut-btn ut-btn-outline">Hủy</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const input = document.getElementById("cvNewFileInput");
+            const drop = input?.closest(".ws-drop");
+            const label = drop?.querySelector("[data-file-name]");
+            if (!input || !drop || !label) return;
+            const original = label.textContent;
+            input.addEventListener("change", () => {
+                const file = input.files && input.files[0];
+                label.textContent = file ? file.name : original;
+                drop.classList.toggle("has-file", !!file);
+            });
+            ["dragenter", "dragover"].forEach(type => drop.addEventListener(type, () => drop.classList.add("is-over")));
+            ["dragleave", "drop"].forEach(type => drop.addEventListener(type, () => drop.classList.remove("is-over")));
+        })();
+    </script>
+}

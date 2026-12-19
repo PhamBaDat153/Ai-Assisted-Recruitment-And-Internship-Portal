@@ -1,6 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Source.Constants;
+using Source.Models.AI;
 using Source.Models.Entities;
+using Source.Models.Search;
 using Source.Models.ViewModels;
 using Source.Services.Interfaces;
 using Source.Utilities;
@@ -16,14 +20,32 @@ namespace Source.Controllers
         private readonly ILocationService _locationService;
         private readonly IRecruitmentTagService _recruitmentTagService;
         private readonly ICompanyService _companyService;
+        private readonly ICVService _cvService;
+        private readonly IStudentProfileService _studentProfileService;
+        private readonly UserManager<User> _userManager;
+        private readonly ICvMatchProfileService _cvMatchProfileService;
+        private readonly ICvJobMatchService _cvJobMatchService;
+        private readonly ILogger<JobsController> _logger;
 
         public JobsController(
             IJobPostingService jobPostingService,
             IIndustryService industryService,
             ILocationService locationService,
             IRecruitmentTagService recruitmentTagService,
-            ICompanyService companyService)
+            ICompanyService companyService,
+            ICVService cvService,
+            IStudentProfileService studentProfileService,
+            UserManager<User> userManager,
+            ICvMatchProfileService cvMatchProfileService,
+            ICvJobMatchService cvJobMatchService,
+            ILogger<JobsController> logger)
         {
+            _cvJobMatchService = cvJobMatchService;
+            _logger = logger;
+            _cvMatchProfileService = cvMatchProfileService;
+            _cvService = cvService;
+            _studentProfileService = studentProfileService;
+            _userManager = userManager;
             _jobPostingService = jobPostingService;
             _industryService = industryService;
             _locationService = locationService;
@@ -31,7 +53,7 @@ namespace Source.Controllers
             _companyService = companyService;
         }
 
-        // GET: /Jobs?q=...&industryId=...&provinceCode=...&jobType=...&workMode=...&tagId=...&sortBy=...&lang=...&page=1
+        // GET: /Jobs?q=...&industryId=...&provinceCode=...&jobType=...&workMode=...&tagId=...&matchCv=true&cvRegion=false&cvExp=false&sortBy=...&lang=...&page=1
         [HttpGet]
         public async Task<IActionResult> Index(
             string? q = null,
@@ -41,12 +63,28 @@ namespace Source.Controllers
             byte? jobType = null,
             byte? workMode = null,
             Guid? tagId = null,
-            string? sortBy = "newest",
+            bool matchCv = false,
+            bool? cvRegion = null,     // các tiêu chí phụ của lọc theo CV; không truyền = bật
+            bool? cvExp = null,
+            string? sortBy = null,
             string? lang = null,
             int page = 1)
         {
             string normalizedLang = JobPostingLocalizationHelper.NormalizeLanguage(lang);
-            string normalizedSort = NormalizeSort(sortBy);
+
+            // Dữ liệu CV mặc định (chỉ với sinh viên đã đăng nhập) cho bộ lọc "Phù hợp với CV".
+            bool isStudent = User.Identity?.IsAuthenticated == true && User.IsInRole(AppRoles.Student);
+            CvMatchProfile? cvData = isStudent ? await LoadCvMatchProfileAsync() : null;
+            matchCv = matchCv && cvData != null;
+            bool useRegion = cvRegion != false && cvData?.ProvinceCode != null;
+            bool useExperience = cvExp != false;
+
+            // Đang lọc theo CV thì mặc định sắp "phù hợp nhất"; tắt lọc thì không cho sắp theo độ phù hợp.
+            string normalizedSort = NormalizeSort(sortBy ?? (matchCv ? "match" : "newest"));
+            if (normalizedSort == "match" && !matchCv)
+            {
+                normalizedSort = "newest";
+            }
 
             // Tương thích sẵn với ô tìm kiếm nhanh trên Trang chủ (area = hcm | hn | remote)
             if (!string.IsNullOrWhiteSpace(area))
@@ -92,7 +130,8 @@ namespace Source.Controllers
                 normalizedSort,
                 page,
                 DefaultPageSize,
-                tagFilter);
+                tagFilter,
+                matchCv ? cvData!.ToCriteria(useRegion, useExperience) : null);
 
             int totalPages = totalCount <= 0 ? 1 : (int)Math.Ceiling(totalCount / (double)DefaultPageSize);
             int currentPage = Math.Clamp(page, 1, totalPages);
@@ -133,7 +172,8 @@ namespace Source.Controllers
                     PublishedAt = p.PublishedAt,
                     HasEnglishTranslation = content.HasEnglish,
                     HighlightSkills = orderedSkills.Take(maxVisibleSkills).ToList(),
-                    ExtraSkillCount = Math.Max(0, orderedSkills.Count - maxVisibleSkills)
+                    ExtraSkillCount = Math.Max(0, orderedSkills.Count - maxVisibleSkills),
+                    CvMatch = matchCv ? BuildCvMatch(p, cvData!) : null
                 };
             }).ToList();
 
@@ -145,6 +185,11 @@ namespace Source.Controllers
                 JobType = jobType,
                 WorkMode = workMode,
                 TagId = tagId,
+                MatchCv = matchCv,
+                IsStudent = isStudent,
+                CvProfile = cvData,
+                CvUseRegion = useRegion,
+                CvUseExperience = useExperience,
                 SortBy = normalizedSort,
                 Language = normalizedLang,
                 CurrentPage = currentPage,
@@ -161,7 +206,7 @@ namespace Source.Controllers
 
         // GET: /Jobs/Details/{id}?lang=vi|en
         [HttpGet]
-        public async Task<IActionResult> Details(Guid id, string? lang = null)
+        public async Task<IActionResult> Details(Guid id, string? lang = null, Guid? cvId = null)
         {
             if (id == Guid.Empty)
             {
@@ -239,16 +284,128 @@ namespace Source.Controllers
                 CompanyIndustryName = JobPostingLocalizationHelper.GetIndustryName(company.Industry, normalizedLang),
                 CompanySizeLabel = PublicJobDetailViewModel.GetCompanySizeLabel(company.CompanySize, normalizedLang),
                 CompanyAddressDisplay = FormatAddress(company.StreetAddress, company.WardCodeNavigation?.Name, company.ProvinceCodeNavigation?.Name),
-                JobAddressDisplay = FormatAddress(posting.StreetAddress, posting.WardCodeNavigation?.Name, posting.ProvinceCodeNavigation?.Name)
+                JobAddressDisplay = FormatAddress(posting.StreetAddress, posting.WardCodeNavigation?.Name, posting.ProvinceCodeNavigation?.Name),
+                CvMatch = await BuildCvMatchViewModelAsync(posting, cvId)
             };
 
             return View(viewModel);
+        }
+
+        // POST: /Jobs/AiMatch/{id} (AI so sánh CV của sinh viên với tin, lưu kết quả rồi quay lại trang chi tiết)
+        [HttpPost]
+        [Authorize(Roles = AppRoles.Student)]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AiMatch(Guid id, Guid cvId, string? lang = null, CancellationToken cancellationToken = default)
+        {
+            StudentProfile? profile = Guid.TryParse(_userManager.GetUserId(User), out Guid userId)
+                ? await _studentProfileService.GetByUserIdAsync(userId)
+                : null;
+            if (profile == null)
+            {
+                return Challenge();
+            }
+
+            try
+            {
+                CvJobMatchSnapshot snapshot = await _cvJobMatchService.AnalyzeAsync(profile, cvId, id, cancellationToken);
+                TempData["CvMatchSuccess"] = $"AI đã đánh giá xong: CV phù hợp {snapshot.Detail.Score}% với tin này.";
+            }
+            catch (KeyNotFoundException ex)
+            {
+                TempData["CvMatchError"] = ex.Message;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or CvAiAnalysisException)
+            {
+                TempData["CvMatchError"] = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi AI so sánh CV {CvId} với tin {JobPostingId}", cvId, id);
+                TempData["CvMatchError"] = "Đã xảy ra lỗi khi so sánh CV, vui lòng thử lại.";
+            }
+
+            string? langValue = JobPostingLocalizationHelper.NormalizeLanguage(lang) == LanguageCodes.English ? LanguageCodes.English : null;
+            return RedirectToAction(nameof(Details), "Jobs", new { id, cvId, lang = langValue }, "cv-match");
+        }
+
+        // Dữ liệu khối so sánh CV: chỉ sinh viên đăng nhập mới có CV để so sánh.
+        private async Task<JobCvMatchViewModel> BuildCvMatchViewModelAsync(JobPosting posting, Guid? cvId)
+        {
+            bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+            bool isStudent = isAuthenticated && User.IsInRole(AppRoles.Student);
+            if (!isStudent || !Guid.TryParse(_userManager.GetUserId(User), out Guid userId))
+            {
+                return new JobCvMatchViewModel { IsAuthenticated = isAuthenticated, IsStudent = false };
+            }
+
+            StudentProfile? profile = await _studentProfileService.GetByUserIdAsync(userId);
+            if (profile == null)
+            {
+                return new JobCvMatchViewModel { IsAuthenticated = true, IsStudent = true };
+            }
+
+            List<CV> cvs = await _cvService.GetByStudentAsync(profile.Id);
+            CV? selected = cvs.FirstOrDefault(cv => cv.Id == cvId)
+                ?? cvs.FirstOrDefault(cv => cv.IsDefault)
+                ?? cvs.FirstOrDefault();
+
+            CvJobMatchSnapshot? latest = selected == null ? null : await _cvJobMatchService.GetLatestAsync(selected.Id, posting.Id);
+            bool isStale = latest != null
+                && ((posting.UpdatedAt ?? posting.CreatedAt) > latest.Result.ComputedAt
+                    || (selected!.ParsedAt.HasValue && selected.ParsedAt.Value > latest.Result.ComputedAt));
+
+            return new JobCvMatchViewModel
+            {
+                IsAuthenticated = true,
+                IsStudent = true,
+                AllowAIProcessing = profile.AllowAIProcessing,
+                Cvs = cvs,
+                SelectedCv = selected,
+                Latest = latest,
+                IsStale = isStale
+            };
+        }
+
+        // Hồ sơ lọc theo CV mặc định của sinh viên đang đăng nhập; null nếu chưa có hồ sơ hoặc chưa có CV.
+        private async Task<CvMatchProfile?> LoadCvMatchProfileAsync()
+        {
+            if (!Guid.TryParse(_userManager.GetUserId(User), out Guid userId))
+            {
+                return null;
+            }
+
+            StudentProfile? profile = await _studentProfileService.GetByUserIdAsync(userId);
+            return profile == null ? null : await _cvMatchProfileService.BuildAsync(profile);
+        }
+
+        // Tính mức khớp của một tin với CV (trên dữ liệu đã nạp của thẻ tin).
+        private static CvMatchInfo BuildCvMatch(JobPosting posting, CvMatchProfile cvData)
+        {
+            List<JobPostingSkill> activeSkills = posting.JobPostingSkills
+                .Where(js => js.Skill != null && js.Skill.IsActive)
+                .ToList();
+            List<JobPostingSkill> matched = activeSkills
+                .Where(js => cvData.SkillIds.Contains(js.SkillId))
+                .OrderByDescending(js => js.IsRequired)
+                .ThenBy(js => js.Skill.Name)
+                .ToList();
+
+            return new CvMatchInfo
+            {
+                MatchedSkillCount = matched.Count,
+                TotalSkillCount = activeSkills.Count,
+                MatchedRequiredCount = matched.Count(js => js.IsRequired),
+                RequiredSkillCount = activeSkills.Count(js => js.IsRequired),
+                MatchedTagCount = posting.JobPostingTags.Count(link => cvData.TagIds.Contains(link.TagId)),
+                MatchedSkillNames = matched.Select(js => js.Skill.Name).ToList()
+            };
         }
 
         private static string NormalizeSort(string? sortBy)
         {
             return (sortBy ?? "newest").Trim().ToLowerInvariant() switch
             {
+                "match" => "match",
                 "deadline" => "deadline",
                 "salary" => "salary",
                 _ => "newest"

@@ -101,6 +101,13 @@ namespace Source.Repositories
             return result;
         }
 
+        // CV đã được dùng trong hồ sơ ứng tuyển nào chưa.
+        public async Task<bool> IsUsedInApplicationsAsync(Guid cvId)
+        {
+            bool used = await _context.Applications.AnyAsync(application => application.CVId == cvId);
+            return used;
+        }
+
         // Lấy các CV chờ phân tích.
         public async Task<List<CV>> GetPendingParseAsync(int take)
         {

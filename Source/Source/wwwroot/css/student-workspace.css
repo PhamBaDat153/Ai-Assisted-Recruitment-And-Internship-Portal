@@ -322,12 +322,14 @@
   list-style: none;
 }
 
+/* Thẻ CV: biểu tượng tệp | thông tin; hàng nút thao tác nằm riêng bên dưới phần thông tin
+   để nhiều nút không ép cột thông tin bị hẹp lại. */
 .ws-cv {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 16px;
   padding: 18px 20px;
 }
 
@@ -413,11 +415,19 @@
 }
 
 .ws-cv-actions {
+  grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   gap: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ut-border);
+}
+
+/* Nút xóa dạt về cuối hàng, tách khỏi các thao tác thường dùng. */
+.ws-cv-actions .ws-cv-delete {
+  margin-left: auto;
 }
 
 .ws-delete {
@@ -543,13 +553,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ws-cv {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .ws-cv-actions {
     grid-column: 1 / -1;
-    justify-content: flex-start;
   }
 }
 
@@ -1169,7 +1174,7 @@
 
 .ws-skill {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 12px;
   padding: 10px 0;
@@ -1355,4 +1360,93 @@
   padding: 14px;
   border-radius: var(--ut-radius);
   background: var(--ut-surface-muted);
+}
+
+/* Form sửa kỹ năng: hàng riêng bên dưới tên kỹ năng. */
+.ws-skill-edit-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+/* Dòng kỹ năng đang sửa giãn hết chiều ngang danh sách để form không bị bó trong một ô hẹp. */
+.ws-skill:has(.ws-skill-form:not([hidden])) {
+  grid-column: 1 / -1;
+}
+
+.ws-skill-form {
+  grid-column: 1 / -1;
+  justify-self: start;               /* rộng vừa nội dung, không kéo hết hàng */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-surface-muted);
+}
+
+.ws-skill-form[hidden] {
+  display: none;
+}
+
+.ws-skill-form-field {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--ut-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ws-skill-form-field span {
+  white-space: nowrap;
+}
+
+.ws-skill-form .ut-select,
+.ws-skill-form .ut-input {
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.85rem;
+}
+
+.ws-skill-form .ut-select {
+  width: 160px;
+}
+
+.ws-skill-form .ut-input {
+  width: 160px;   /* bằng ô mức thành thạo, đủ chỗ cho chữ gợi ý */
+}
+
+.ws-skill-form-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.ws-skill-form-actions .ut-btn {
+  height: 32px;
+  padding: 0 12px;
+}
+
+/* Khung chọn ngành thu gọn: ẩn các ngành sau 5 ngành đầu cho tới khi bấm "Xem thêm". */
+.ws-tag-picker:not(.is-expanded) .ws-tag-option.is-extra {
+  display: none;
+}
+
+.ws-tag-more {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed var(--ut-blue-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ut-blue);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-tag-more:hover {
+  background: var(--ut-blue-soft);
 }

@@ -1,5 +1,6 @@
 using Source.Constants;
 using Source.Models.Entities;
+using Source.Models.Search;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
 
@@ -85,7 +86,8 @@ namespace Source.Services
             string? sortBy,
             int page,
             int pageSize,
-            IReadOnlyCollection<Guid>? tagIds = null)
+            IReadOnlyCollection<Guid>? tagIds = null,
+            CvMatchCriteria? cvMatch = null)
         {
             if (page < 1)
             {
@@ -98,7 +100,7 @@ namespace Source.Services
 
             string? trimmedKeyword = TextHelper.TrimOrNull(keyword);
             return await _jobPostingRepository.SearchPublishedPagedAsync( trimmedKeyword,  industryId,  provinceCode,
-                jobType, workMode, sortBy, Today(),  page,  pageSize,  tagIds);
+                jobType, workMode, sortBy, Today(),  page,  pageSize,  tagIds, cvMatch);
         }
 
         // Lấy tất cả tin của một công ty.
@@ -106,6 +108,20 @@ namespace Source.Services
         {
             List<JobPosting> postings = await _jobPostingRepository.GetByCompanyAsync(companyId);
             return postings;
+        }
+
+        // Tìm tin cho trang quản trị.
+        public async Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take = 200)
+        {
+            List<JobPosting> postings = await _jobPostingRepository.SearchForAdminAsync(status, keyword, take);
+            return postings;
+        }
+
+        // Đếm tin theo trạng thái.
+        public async Task<Dictionary<byte, int>> CountByStatusAsync()
+        {
+            Dictionary<byte, int> counts = await _jobPostingRepository.CountByStatusAsync();
+            return counts;
         }
 
         // Lấy hàng đợi chờ kiểm duyệt.

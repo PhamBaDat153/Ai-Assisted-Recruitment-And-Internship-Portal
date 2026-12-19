@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Source.Constants;
 using Source.Data;
+using Source.Models.AI;
 using Source.Models.Entities;
 using Source.Models.ViewModels;
 using Source.Services.Interfaces;
@@ -23,6 +24,9 @@ namespace Source.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly ICvTextExtractor _cvTextExtractor;
         private readonly IRecruitmentTagService _tagService;
+        private readonly ICvSkillExtractor _cvSkillExtractor;
+        private readonly ICvAiAnalysisService _cvAiAnalysisService;
+        private readonly ILogger<CVController> _logger;
 
         public CVController(
             ICVService cvService,
@@ -33,8 +37,14 @@ namespace Source.Controllers
             AppDbContext dbContext,
             IWebHostEnvironment env,
             ICvTextExtractor cvTextExtractor,
-            IRecruitmentTagService tagService)
+            IRecruitmentTagService tagService,
+            ICvSkillExtractor cvSkillExtractor,
+            ICvAiAnalysisService cvAiAnalysisService,
+            ILogger<CVController> logger)
         {
+            _cvAiAnalysisService = cvAiAnalysisService;
+            _logger = logger;
+            _cvSkillExtractor = cvSkillExtractor;
             _cvService = cvService;
             _fileStorageService = fileStorageService;
             _studentProfileService = studentProfileService;
@@ -124,9 +134,27 @@ namespace Source.Controllers
                 {
                     await _cvService.SetTagsAsync(profile.Id, createdCv.Id, tagIds);
                 }
-                TempData["SuccessMessage"] = cvText is null
-                    ? $"Đã tải lên CV \"{createdCv.Title}\". Không đọc được chữ trong tệp (có thể là ảnh scan), nên AI sẽ không phân tích được CV này."
-                    : $"Đã tải lên CV \"{createdCv.Title}\" và đọc được nội dung để AI phân tích.";
+                if (cvText is null)
+                {
+                    TempData["SuccessMessage"] = $"Đã tải lên CV \"{createdCv.Title}\". Không đọc được chữ trong tệp (có thể là ảnh scan), nên hệ thống không tìm được kỹ năng trong CV này.";
+                }
+                else
+                {
+                    // 4. Dò kỹ năng trong CV bằng từ điển kỹ năng (dùng cho bộ lọc "Phù hợp với CV").
+                    // CV đã lưu xong: lỗi ở bước này không được rơi xuống catch bên dưới (sẽ xóa nhầm tệp trên cloud).
+                    int? foundCount;
+                    try
+                    {
+                        foundCount = await AnalyzeSkillsAsync(createdCv.Id, cvText);
+                    }
+                    catch (Exception)
+                    {
+                        foundCount = 0;
+                    }
+                    TempData["SuccessMessage"] = foundCount is null
+                        ? $"Đã tải lên CV \"{createdCv.Title}\". Bạn chưa cho phép hệ thống tự phân tích hồ sơ nên kỹ năng chưa được trích xuất."
+                        : $"Đã tải lên CV \"{createdCv.Title}\" và tìm thấy {foundCount} kỹ năng. Hãy xác nhận kỹ năng để hồ sơ chính xác hơn.";
+                }
             }
             catch (Exception ex)
             {
@@ -140,6 +168,193 @@ namespace Source.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // GET: /CV/Edit/{id}
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            StudentProfile? profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            CV? cv = await _cvService.GetForStudentAsync(profile.Id, id);
+            if (cv == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy CV yêu cầu.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(await BuildEditViewModelAsync(cv));
+        }
+
+        // POST: /CV/Edit/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Guid id, CVEditViewModel model)
+        {
+            StudentProfile? profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            CV? cv = await _cvService.GetForStudentAsync(profile.Id, id);
+            if (cv == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy CV yêu cầu.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(await BuildEditViewModelAsync(cv, model));
+            }
+
+            // Bước 1: đổi tiêu đề và ngôn ngữ.
+            try
+            {
+                await _cvService.UpdateInfoAsync(profile.Id, id, model.Title, model.LanguageCode);
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return View(await BuildEditViewModelAsync(cv, model));
+            }
+
+            if (model.NewFile == null || model.NewFile.Length == 0)
+            {
+                TempData["SuccessMessage"] = "Đã cập nhật thông tin CV.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Bước 2: thay tệp. Tải tệp mới lên kho trước; lưu DB lỗi thì xóa tệp mới để không để rác trên cloud.
+            FileUploadResult? uploadResult = null;
+            try
+            {
+                uploadResult = await _fileStorageService.UploadCvAsync(model.NewFile);
+                string? cvText = await _cvTextExtractor.ExtractAsync(model.NewFile, uploadResult.ContentType);
+
+                var fileInfo = new CV
+                {
+                    FileName = uploadResult.FileName,
+                    StoragePath = uploadResult.StoragePath,
+                    ContentType = uploadResult.ContentType,
+                    FileSizeBytes = uploadResult.FileSizeBytes,
+                    FileHashSha256 = uploadResult.FileHashSha256,
+                    ParsedText = cvText
+                };
+                string oldStoragePath = await _cvService.ReplaceFileAsync(profile.Id, id, fileInfo);
+                uploadResult = null;   // đã lưu vào DB: từ đây không được xóa tệp mới nữa
+
+                await _fileStorageService.DeleteFileAsync(oldStoragePath);
+
+                // Dò lại kỹ năng bằng từ điển cho tệp mới (giống lúc tải lên).
+                string message = "Đã cập nhật CV và thay tệp mới.";
+                if (cvText == null)
+                {
+                    message += " Không đọc được chữ trong tệp mới (có thể là ảnh scan).";
+                }
+                else
+                {
+                    try
+                    {
+                        int? foundCount = await AnalyzeSkillsAsync(id, cvText);
+                        if (foundCount != null)
+                        {
+                            message += $" Tìm thấy {foundCount} kỹ năng trong tệp mới.";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Lỗi khi dò kỹ năng cho CV {CvId} sau khi thay tệp", id);
+                    }
+                }
+                TempData["SuccessMessage"] = message;
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or KeyNotFoundException)
+            {
+                ModelState.AddModelError(nameof(CVEditViewModel.NewFile), ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi thay tệp CV {CvId}", id);
+                ModelState.AddModelError(nameof(CVEditViewModel.NewFile), "Không thay được tệp, vui lòng thử lại.");
+            }
+
+            if (uploadResult != null)
+            {
+                await _fileStorageService.DeleteFileAsync(uploadResult.StoragePath);
+            }
+            // Tiêu đề / ngôn ngữ đã lưu ở bước 1; chỉ phần thay tệp bị lỗi.
+            CV? refreshed = await _cvService.GetForStudentAsync(profile.Id, id);
+            return View(await BuildEditViewModelAsync(refreshed ?? cv, model));
+        }
+
+        // GET: /CV/AiAnalysis/{id} (xem kết quả phân tích AI mới nhất)
+        [HttpGet]
+        public async Task<IActionResult> AiAnalysis(Guid id)
+        {
+            StudentProfile? profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            CV? cv = await _cvService.GetForStudentAsync(profile.Id, id);
+            if (cv == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy CV yêu cầu.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var latest = await _cvAiAnalysisService.GetLatestAsync(cv.Id);
+            var viewModel = new CVAiAnalysisViewModel
+            {
+                CV = cv,
+                Analysis = latest?.Analysis,
+                AnalyzedAt = latest?.Record.CreatedAt,
+                ModelVersion = latest?.Record.ModelVersion,
+                AllowAIProcessing = profile.AllowAIProcessing
+            };
+            return View(viewModel);
+        }
+
+        // POST: /CV/AiAnalyze/{id} (gửi CV cho Gemini phân tích rồi lưu kết quả)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AiAnalyze(Guid id, CancellationToken cancellationToken)
+        {
+            StudentProfile? profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            try
+            {
+                var (_, matchedCount) = await _cvAiAnalysisService.AnalyzeAsync(profile, id, cancellationToken);
+                TempData["SuccessMessage"] = $"AI đã phân tích xong CV và tìm thấy {matchedCount} kỹ năng thuộc danh mục.";
+            }
+            catch (KeyNotFoundException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or CvAiAnalysisException)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi phân tích CV {CvId} bằng AI", id);
+                TempData["ErrorMessage"] = "Đã xảy ra lỗi khi phân tích CV, vui lòng thử lại.";
+            }
+
+            return RedirectToAction(nameof(AiAnalysis), new { id });
         }
 
         // POST: /CV/UpdateTags/{id}
@@ -334,6 +549,49 @@ namespace Source.Controllers
             return RedirectToAction(nameof(ReviewSkills), new { id = model.CVId });
         }
 
+        // POST: /CV/AnalyzeSkills/{id} (dò lại kỹ năng từ nội dung CV đã đọc, dùng cho CV tải lên trước đây)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AnalyzeSkills(Guid id)
+        {
+            StudentProfile? profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            CV? cv = await _cvService.GetForStudentAsync(profile.Id, id);
+            if (cv == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy CV yêu cầu.";
+                return RedirectToAction(nameof(Index));
+            }
+            if (string.IsNullOrWhiteSpace(cv.ParsedText))
+            {
+                TempData["ErrorMessage"] = "Không đọc được chữ trong CV này (có thể là ảnh scan). Hãy tải bản PDF xuất từ Word/Canva.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                int? foundCount = await AnalyzeSkillsAsync(cv.Id, cv.ParsedText);
+                if (foundCount is null)
+                {
+                    TempData["ErrorMessage"] = "Bạn chưa cho phép hệ thống tự phân tích hồ sơ (mục Quyền riêng tư).";
+                }
+                else
+                {
+                    TempData["SuccessMessage"] = $"Đã phân tích CV \"{cv.Title}\": tìm thấy {foundCount} kỹ năng.";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
         // GET: /CV/SearchSkills?term=... (Gợi ý kỹ năng từ danh mục)
         [HttpGet]
         public async Task<IActionResult> SearchSkills(string term)
@@ -346,6 +604,38 @@ namespace Source.Controllers
             List<Skill> skills = await _skillService.SearchAsync(term.Trim());
             var result = skills.Select(s => new { id = s.Id, name = s.Name });
             return Json(result);
+        }
+
+        // Dữ liệu cho trang sửa CV; posted != null thì giữ lại giá trị người dùng vừa nhập.
+        private async Task<CVEditViewModel> BuildEditViewModelAsync(CV cv, CVEditViewModel? posted = null)
+        {
+            return new CVEditViewModel
+            {
+                Id = cv.Id,
+                Title = posted?.Title ?? cv.Title,
+                LanguageCode = posted?.LanguageCode ?? cv.LanguageCode.Trim(),
+                CurrentFileName = cv.FileName,
+                CurrentFileUrl = cv.StoragePath,
+                CurrentFileSizeBytes = cv.FileSizeBytes,
+                CanReplaceFile = !await _cvService.IsUsedInApplicationsAsync(cv.Id)
+            };
+        }
+
+        // Dò kỹ năng trong nội dung CV rồi lưu vào CVParsedSkills (thay kết quả cũ).
+        // Trả về số kỹ năng tìm thấy, hoặc null nếu sinh viên không cho phép tự động xử lý hồ sơ.
+        private async Task<int?> AnalyzeSkillsAsync(Guid cvId, string cvText)
+        {
+            List<CVParsedSkill> parsedSkills = await _cvSkillExtractor.ExtractAsync(cvText);
+            try
+            {
+                await _cvService.SaveParseResultAsync(cvId, cvText, _cvSkillExtractor.ModelVersion, parsedSkills);
+            }
+            catch (InvalidOperationException)
+            {
+                // SaveParseResultAsync chặn khi AllowAIProcessing = false.
+                return null;
+            }
+            return parsedSkills.Count;
         }
 
         // ===== Lấy hồ sơ sinh viên hiện tại (hỗ trợ chạy thử dữ liệu mẫu khi chưa có trang Login) =====

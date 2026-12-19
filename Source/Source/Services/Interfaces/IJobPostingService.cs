@@ -1,4 +1,5 @@
 using Source.Models.Entities;
+using Source.Models.Search;
 
 namespace Source.Services.Interfaces
 {
@@ -20,11 +21,19 @@ namespace Source.Services.Interfaces
         // Tìm tin đang đăng theo bộ lọc, trả về danh sách trang hiện tại kèm tổng số kết quả.
         Task<(List<JobPosting> Items, int TotalCount)> SearchPagedAsync(
             string? keyword, Guid? industryId,int? provinceCode,  byte? jobType,byte? workMode,
-            string? sortBy,int page,int pageSize,IReadOnlyCollection<Guid>? tagIds = null);
+            string? sortBy,int page,int pageSize,IReadOnlyCollection<Guid>? tagIds = null,
+            // Lọc "phù hợp với CV" (khác null là bật); sortBy = "match" để sắp theo độ phù hợp.
+            CvMatchCriteria? cvMatch = null);
 
 
         // Lấy tất cả tin của một công ty (trang quản lý của nhà tuyển dụng).
         Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
+
+        // Tìm tin cho trang quản trị (null = mọi trạng thái trừ nháp).
+        Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take = 200);
+
+        // Đếm số tin theo từng trạng thái (để hiện trên các tab lọc của Admin).
+        Task<Dictionary<byte, int>> CountByStatusAsync();
 
         // Lấy hàng đợi tin chờ kiểm duyệt (cho quản trị viên).
         Task<List<JobPosting>> GetPendingReviewAsync();

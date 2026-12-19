@@ -641,6 +641,45 @@ public class StudentProfileController(
         }
     }
 
+    // Sửa mức thành thạo / số năm kinh nghiệm của một kỹ năng đã có trong hồ sơ.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateSkill(Guid skillId, byte proficiencyLevel, decimal? yearsOfExperience)
+    {
+        StudentProfile? profile = await GetCurrentProfileAsync();
+        if (profile is null)
+        {
+            TempData["ErrorMessage"] = "Không tìm thấy hồ sơ sinh viên của tài khoản này.";
+            return RedirectToAction("ChooseRole", "Account");
+        }
+
+        // Chỉ sửa kỹ năng đã có; thêm kỹ năng mới phải đi qua AddSkill (chỉ nhận kỹ năng đã duyệt).
+        List<StudentSkill> skills = await studentProfileService.GetSkillsAsync(profile.Id);
+        StudentSkill? existing = skills.FirstOrDefault(item => item.SkillId == skillId);
+        if (existing is null)
+        {
+            TempData["ErrorMessage"] = "Kỹ năng này không có trong hồ sơ của bạn.";
+            return RedirectToAction(nameof(Experience));
+        }
+
+        try
+        {
+            await studentProfileService.SetSkillAsync(profile.Id, skillId, proficiencyLevel, yearsOfExperience);
+            TempData["SuccessMessage"] = $"Đã cập nhật kỹ năng {existing.Skill?.Name}.";
+        }
+        catch (ArgumentException ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Lỗi khi cập nhật kỹ năng {SkillId} của hồ sơ {StudentProfileId}", skillId, profile.Id);
+            TempData["ErrorMessage"] = "Không thể cập nhật kỹ năng lúc này. Vui lòng thử lại.";
+        }
+
+        return RedirectToAction(nameof(Experience), null, null, "skills");
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveSkill(Guid skillId)

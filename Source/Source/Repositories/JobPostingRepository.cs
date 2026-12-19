@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Source.Constants;
 using Source.Data;
 using Source.Models.Entities;
+using Source.Models.Search;
 using Source.Repositories.Interfaces;
 
 namespace Source.Repositories
@@ -57,7 +58,62 @@ namespace Source.Repositories
                 .Include(nameof(JobPosting.WardCodeNavigation))
                 .Include(nameof(JobPosting.JobPostingTranslations))
                 .Include(nameof(JobPosting.JobPostingSkills) + "." + nameof(JobPostingSkill.Skill))
+                .Include(nameof(JobPosting.CreatedByEmployerProfile) + "." + nameof(EmployerProfile.User))
                 .FirstOrDefaultAsync();
+            return result;
+        }
+
+        // Tìm tin cho trang quản trị (không gồm tin nháp vì tin nháp chưa gửi duyệt).
+        public async Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take)
+        {
+            // Bước 1: chỉ lấy tin chưa xóa và không phải nháp.
+            IQueryable<JobPosting> query =
+                from posting in _dbSet
+                where posting.DeletedAt == null && posting.Status != JobPostingStatuses.Draft
+                select posting;
+
+            // Bước 2: lọc theo trạng thái nếu có chọn.
+            if (status != null)
+            {
+                query = query.Where(posting => posting.Status == status.Value);
+            }
+
+            // Bước 3: lọc theo từ khóa trên tiêu đề (mọi ngôn ngữ) hoặc tên công ty.
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string text = keyword.Trim();
+                query = query.Where(posting =>
+                    posting.JobPostingTranslations.Any(translation => translation.Title.Contains(text))
+                    || posting.Company.NameVi.Contains(text)
+                    || (posting.Company.ShortName != null && posting.Company.ShortName.Contains(text)));
+            }
+
+            // Bước 4: hàng đợi chờ duyệt xếp tin gửi sớm nhất trước; các trạng thái khác mới nhất trước.
+            query = status == JobPostingStatuses.PendingReview
+                ? query.OrderBy(posting => posting.UpdatedAt ?? posting.CreatedAt)
+                : query.OrderByDescending(posting => posting.UpdatedAt ?? posting.CreatedAt);
+
+            List<JobPosting> result = await query
+                .Take(take)
+                .Include(nameof(JobPosting.Company))
+                .Include(nameof(JobPosting.Industry))
+                .Include(nameof(JobPosting.ProvinceCodeNavigation))
+                .Include(nameof(JobPosting.JobPostingTranslations))
+                .AsNoTracking()
+                .ToListAsync();
+            return result;
+        }
+
+        // Đếm tin theo trạng thái (bỏ qua tin đã xóa).
+        public async Task<Dictionary<byte, int>> CountByStatusAsync()
+        {
+            var query =
+                from posting in _dbSet
+                where posting.DeletedAt == null
+                group posting by posting.Status into statusGroup
+                select new { Status = statusGroup.Key, Total = statusGroup.Count() };
+
+            Dictionary<byte, int> result = await query.ToDictionaryAsync(row => row.Status, row => row.Total);
             return result;
         }
 
@@ -170,8 +226,19 @@ namespace Source.Repositories
             DateOnly today,
             int page,
             int pageSize,
-            IReadOnlyCollection<Guid>? tagIds = null)
+            IReadOnlyCollection<Guid>? tagIds = null,
+            CvMatchCriteria? cvMatch = null)
         {
+            // Chế độ "phù hợp với CV": bật khi truyền điều kiện của CV.
+            bool matchMode = cvMatch != null;
+            Guid[] cvSkillIds = cvMatch?.SkillIds.ToArray() ?? Array.Empty<Guid>();
+            Guid[] cvTagIds = cvMatch?.TagIds.ToArray() ?? Array.Empty<Guid>();
+            if (matchMode && cvSkillIds.Length == 0 && cvTagIds.Length == 0)
+            {
+                // CV chưa có kỹ năng hay tag nào thì không có tin nào được coi là phù hợp.
+                return (new List<JobPosting>(), 0);
+            }
+
             // Bước 1: điều kiện công khai (đang đăng, chưa xóa mềm, còn hạn nộp, công ty đang hoạt động).
             IQueryable<JobPosting> query = _dbSet
                 .AsNoTracking()
@@ -202,6 +269,28 @@ namespace Source.Repositories
                 query = query.Where(p => p.JobPostingTags.Any(link => tagIds.Contains(link.TagId)));
             }
 
+            // Phù hợp với CV: tin có ít nhất một kỹ năng (đang hoạt động) trùng với CV, hoặc một tag trùng với tag của CV.
+            if (cvMatch != null)
+            {
+                query = query.Where(p =>
+                    p.JobPostingSkills.Any(js => js.Skill.IsActive && cvSkillIds.Contains(js.SkillId))
+                    || p.JobPostingTags.Any(link => cvTagIds.Contains(link.TagId)));
+
+                // Khu vực: cùng tỉnh với sinh viên, hoặc tin làm từ xa (không cần có mặt ở tỉnh nào).
+                if (cvMatch.ProvinceCode.HasValue)
+                {
+                    int cvProvince = cvMatch.ProvinceCode.Value;
+                    query = query.Where(p => p.ProvinceCode == cvProvince || p.WorkMode == WorkModes.Remote);
+                }
+
+                // Không yêu cầu kinh nghiệm cao hơn mức sinh viên đáp ứng được.
+                if (cvMatch.MaxExperienceLevel.HasValue)
+                {
+                    byte maxLevel = cvMatch.MaxExperienceLevel.Value;
+                    query = query.Where(p => p.ExperienceLevel <= maxLevel);
+                }
+            }
+
             // Bước 3: tìm kiếm từ khóa theo tiêu đề (VI/EN), tên kỹ năng hoặc tên công ty.
             if (!string.IsNullOrWhiteSpace(keyword))
             {
@@ -229,6 +318,14 @@ namespace Source.Repositories
             string normalizedSort = (sortBy ?? "newest").Trim().ToLowerInvariant();
             IOrderedQueryable<JobPosting> orderedQuery = normalizedSort switch
             {
+                // Phù hợp nhất (chỉ khi đang lọc theo CV): khớp nhiều kỹ năng BẮT BUỘC trước,
+                // rồi tổng số kỹ năng khớp, rồi số tag khớp, cuối cùng là tin mới nhất.
+                "match" when matchMode => query
+                    .OrderByDescending(p => p.JobPostingSkills.Count(js => js.IsRequired && js.Skill.IsActive && cvSkillIds.Contains(js.SkillId)))
+                    .ThenByDescending(p => p.JobPostingSkills.Count(js => js.Skill.IsActive && cvSkillIds.Contains(js.SkillId)))
+                    .ThenByDescending(p => p.JobPostingTags.Count(link => cvTagIds.Contains(link.TagId)))
+                    .ThenByDescending(p => p.PublishedAt ?? p.CreatedAt),
+
                 "deadline" => query
                     .OrderBy(p => p.ApplicationDeadline)
                     .ThenByDescending(p => p.PublishedAt ?? p.CreatedAt),
@@ -253,6 +350,7 @@ namespace Source.Repositories
                 .Include(p => p.JobPostingTranslations)
                 .Include(p => p.JobPostingSkills)
                     .ThenInclude(js => js.Skill)
+                .Include(p => p.JobPostingTags)
                 .AsSplitQuery()
                 .ToListAsync();
 

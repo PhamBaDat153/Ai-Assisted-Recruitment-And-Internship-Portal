@@ -1,0 +1,194 @@
+@model Source.Models.ViewModels.PublicJobDetailViewModel
+@using Source.Models.ViewModels
+@{
+    var match = Model.CvMatch;
+    var latest = match.Latest;
+    var detail = latest?.Detail;
+    bool isEn = Model.Content.IsEnglishActive;
+    string? langRoute = isEn ? "en" : null;
+}
+
+<article class="ut-card cvm" id="cv-match" aria-labelledby="cvMatchTitle">
+    <div class="cvm-head">
+        <h2 class="ut-card-title mb-0" id="cvMatchTitle">
+            <i class="bi bi-stars ut-text-blue me-1" aria-hidden="true"></i>Mức độ phù hợp với CV của bạn
+        </h2>
+        <span class="ut-badge ut-badge-blue">AI</span>
+    </div>
+
+    @if (TempData["CvMatchSuccess"] is string matchSuccess)
+    {
+        <div class="alert alert-success rounded-4 py-2 mt-3 mb-0" role="status">
+            <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@matchSuccess
+        </div>
+    }
+    @if (TempData["CvMatchError"] is string matchError)
+    {
+        <div class="alert alert-danger rounded-4 py-2 mt-3 mb-0" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>@matchError
+        </div>
+    }
+
+    @if (!match.IsStudent)
+    {
+        <p class="cvm-note">
+            @if (!match.IsAuthenticated)
+            {
+                <span>Đăng nhập bằng tài khoản sinh viên để AI so sánh CV của bạn với tin này và cho biết mức độ phù hợp.</span>
+                <a class="ut-btn ut-btn-primary ut-btn-sm ms-1" asp-controller="Account" asp-action="Login"
+                   asp-route-returnUrl="@($"{Context.Request.Path}#cv-match")">Đăng nhập</a>
+            }
+            else
+            {
+                <span>Chức năng so sánh CV chỉ dành cho tài khoản sinh viên.</span>
+            }
+        </p>
+    }
+    else if (match.Cvs.Count == 0)
+    {
+        <p class="cvm-note">
+            Bạn chưa có CV nào. <a asp-controller="CV" asp-action="Index">Tải CV lên</a> để AI đánh giá mức độ phù hợp với tin này.
+        </p>
+    }
+    else
+    {
+        @* Chọn CV để so sánh (đổi CV thì tải lại trang để xem kết quả đã lưu của CV đó). *@
+        <form method="get" asp-controller="Jobs" asp-action="Details" asp-route-id="@Model.Posting.Id" asp-fragment="cv-match" class="cvm-cv-picker">
+            @if (isEn) { <input type="hidden" name="lang" value="en" /> }
+            <label for="cvMatchCv" class="ut-small mb-0">So sánh bằng CV:</label>
+            <select id="cvMatchCv" name="cvId" class="ut-select" onchange="this.form.submit()">
+                @foreach (var cv in match.Cvs)
+                {
+                    <option value="@cv.Id" selected="@(cv.Id == match.SelectedCv?.Id)">@cv.Title@(cv.IsDefault ? " (mặc định)" : "")</option>
+                }
+            </select>
+            <noscript><button type="submit" class="ut-btn ut-btn-outline ut-btn-sm">Chọn</button></noscript>
+        </form>
+
+        @if (!match.AllowAIProcessing)
+        {
+            <p class="cvm-note">
+                Bạn chưa cho phép AI xử lý hồ sơ. Bật tùy chọn này ở trang
+                <a asp-controller="StudentProfile" asp-action="Privacy">Quyền riêng tư</a> để dùng chức năng so sánh.
+            </p>
+        }
+        else if (string.IsNullOrWhiteSpace(match.SelectedCv?.ParsedText))
+        {
+            <p class="cvm-note">
+                Không đọc được chữ trong CV này (có thể là ảnh scan).
+                <a asp-controller="CV" asp-action="Edit" asp-route-id="@match.SelectedCv?.Id">Thay bằng bản PDF</a> hoặc chọn CV khác.
+            </p>
+        }
+
+        @if (detail != null)
+        {
+            var rate = JobCvMatchViewModel.Rate(detail.Score);
+            <div class="cvm-result">
+                <div class="cvm-score @rate.Css" style="--score: @detail.Score" role="img" aria-label="Mức độ phù hợp @detail.Score trên 100, @rate.Label">
+                    <span class="cvm-score-value">@detail.Score<small>%</small></span>
+                </div>
+                <div class="cvm-summary">
+                    <span class="cvm-rate @rate.Css">@rate.Label</span>
+                    <p class="mb-2">@detail.Summary</p>
+                    <div class="cvm-bars">
+                        @foreach (var part in new[] { ("Kỹ năng", detail.SkillScore), ("Kinh nghiệm", detail.ExperienceScore), ("Học vấn", detail.EducationScore) })
+                        {
+                            <div class="cvm-bar">
+                                <span class="cvm-bar-label">@part.Item1</span>
+                                <span class="cvm-bar-track" aria-hidden="true"><span style="width: @part.Item2%"></span></span>
+                                <span class="cvm-bar-value">@part.Item2</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (detail.MatchedSkills.Count > 0 || detail.MissingSkills.Count > 0)
+            {
+                <div class="cvm-skills">
+                    @foreach (var skill in detail.MatchedSkills)
+                    {
+                        <span class="ut-badge cvm-skill is-matched"><i class="bi bi-check2 me-1" aria-hidden="true"></i><span class="visually-hidden">Có: </span>@skill</span>
+                    }
+                    @foreach (var skill in detail.MissingSkills)
+                    {
+                        <span class="ut-badge cvm-skill is-missing"><i class="bi bi-x me-1" aria-hidden="true"></i><span class="visually-hidden">Thiếu: </span>@skill</span>
+                    }
+                </div>
+            }
+
+            <div class="cvm-columns">
+                @if (detail.Strengths.Count > 0)
+                {
+                    <div>
+                        <h3 class="cvm-subtitle"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i>Điểm phù hợp</h3>
+                        <ul class="cvm-list">
+                            @foreach (var item in detail.Strengths) { <li>@item</li> }
+                        </ul>
+                    </div>
+                }
+                @if (detail.Gaps.Count > 0)
+                {
+                    <div>
+                        <h3 class="cvm-subtitle"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Điểm còn thiếu</h3>
+                        <ul class="cvm-list">
+                            @foreach (var item in detail.Gaps) { <li>@item</li> }
+                        </ul>
+                    </div>
+                }
+            </div>
+
+            @if (detail.Recommendations.Count > 0)
+            {
+                <div class="cvm-tips">
+                    <h3 class="cvm-subtitle"><i class="bi bi-lightbulb" aria-hidden="true"></i>Gợi ý để tăng cơ hội</h3>
+                    <ul class="cvm-list">
+                        @foreach (var item in detail.Recommendations) { <li>@item</li> }
+                    </ul>
+                </div>
+            }
+
+            <p class="cvm-meta">
+                @if (match.IsStale)
+                {
+                    <span class="ut-text-red"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Tin hoặc CV đã thay đổi sau lần đánh giá này, nên đánh giá lại.</span>
+                }
+                <span>Đánh giá lúc @latest!.Result.ComputedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm") · @latest.Result.ModelVersion. Kết quả do AI tạo ra, chỉ mang tính tham khảo.</span>
+            </p>
+        }
+        else if (match.CanAnalyze)
+        {
+            <p class="cvm-note">AI sẽ đọc CV <strong>@match.SelectedCv!.Title</strong> và nội dung tin này để chấm mức độ phù hợp, chỉ ra kỹ năng còn thiếu và gợi ý cách tăng cơ hội trúng tuyển.</p>
+        }
+
+        @if (match.CanAnalyze)
+        {
+            <form method="post" asp-controller="Jobs" asp-action="AiMatch" asp-route-id="@Model.Posting.Id" asp-route-lang="@langRoute"
+                  class="mt-3" data-cvm-form
+                  onsubmit="return confirm('Nội dung chữ của CV sẽ được gửi tới Google Gemini để so sánh với tin này. Tiếp tục?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="cvId" value="@match.SelectedCv!.Id" />
+                <button type="submit" class="ut-btn @(detail == null ? "ut-btn-primary" : "ut-btn-outline")">
+                    <i class="bi bi-stars" aria-hidden="true"></i>
+                    <span data-cvm-label>@(detail == null ? "Đánh giá mức độ phù hợp bằng AI" : "Đánh giá lại")</span>
+                </button>
+            </form>
+        }
+    }
+</article>
+
+@if (match.CanAnalyze)
+{
+    <div class="cvm-loading" id="cvmLoading" role="status" aria-live="polite" hidden>
+        <div class="cvm-loading-card">
+            <div class="cvm-loading-spinner" aria-hidden="true"></div>
+            <p class="cvm-loading-title">AI đang so sánh CV với tin tuyển dụng</p>
+            <p class="cvm-loading-step" data-cvm-step>Đang gửi CV và nội dung tin…</p>
+            <div class="cvm-loading-bar" aria-hidden="true"><span data-cvm-bar></span></div>
+            <p class="cvm-loading-note">
+                Đã chờ <strong data-cvm-elapsed>0</strong> giây · thường mất 10–60 giây.<br />
+                Vui lòng không đóng hoặc tải lại trang.
+            </p>
+        </div>
+    </div>
+}

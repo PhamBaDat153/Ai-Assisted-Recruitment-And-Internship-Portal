@@ -1,3 +1,4 @@
+using Source.Constants;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
@@ -25,6 +26,20 @@ namespace Source.Services
         {
             List<AISuggestion> suggestions = await _suggestionRepository.GetByStudentAsync(studentProfileId, take);
             return suggestions;
+        }
+
+        // Lấy góp ý mới nhất cho một CV.
+        public async Task<AISuggestion?> GetLatestForCVAsync(Guid cvId)
+        {
+            AISuggestion? suggestion = await _suggestionRepository.GetLatestByCVAsync(cvId, AISuggestionTargets.CV);
+            return suggestion;
+        }
+
+        // Lấy nhận xét so sánh CV - tin mới nhất.
+        public async Task<AISuggestion?> GetLatestForCVAndJobAsync(Guid cvId, Guid jobPostingId)
+        {
+            AISuggestion? suggestion = await _suggestionRepository.GetLatestByCVAndJobAsync(cvId, jobPostingId);
+            return suggestion;
         }
 
         // Lưu gợi ý mới.

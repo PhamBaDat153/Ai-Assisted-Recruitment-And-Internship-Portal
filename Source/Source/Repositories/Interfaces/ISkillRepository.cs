@@ -13,6 +13,9 @@ namespace Source.Repositories.Interfaces
         // Tìm kỹ năng đang hoạt động và đã được duyệt theo từ khóa.
         Task<List<Skill>> SearchAsync(string normalizedKeyword, int take);
 
+        // Lấy toàn bộ kỹ năng đang hoạt động (từ điển để dò kỹ năng trong CV).
+        Task<List<Skill>> GetActiveAsync();
+
         // Lấy các kỹ năng người dùng tự thêm, đang chờ quản trị viên duyệt.
         Task<List<Skill>> GetPendingApprovalAsync();
     }

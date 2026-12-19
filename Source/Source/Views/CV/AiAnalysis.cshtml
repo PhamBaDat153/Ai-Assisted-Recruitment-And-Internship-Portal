@@ -1,0 +1,402 @@
+@model Source.Models.ViewModels.CVAiAnalysisViewModel
+@{
+    ViewData["Title"] = "Phân tích CV bằng AI";
+    ViewData["WorkspaceSection"] = "cv";
+    var analysis = Model.Analysis;
+
+    string ExperienceLabel(string? level) => level switch
+    {
+        "student" => "Sinh viên",
+        "fresh_graduate" => "Mới tốt nghiệp",
+        "junior" => "Junior (1–2 năm)",
+        "middle_plus" => "Middle trở lên",
+        _ => "Chưa xác định"
+    };
+
+    string ScoreClass(int score) => score >= 75 ? "ut-badge-solid" : score >= 50 ? "ut-badge-blue" : "ut-badge-red";
+    bool canAnalyze = Model.HasText && Model.AllowAIProcessing;
+}
+
+@section Styles {
+    <style>
+        .ai-score {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .ai-score-value {
+            display: grid;
+            place-items: center;
+            width: 84px;
+            height: 84px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            border: 6px solid var(--ut-blue-soft);
+            color: var(--ut-blue);
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+        .ai-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .ai-list li {
+            display: flex;
+            gap: 10px;
+        }
+        .ai-list .bi {
+            flex: 0 0 auto;
+            margin-top: 2px;
+        }
+        .ai-improvement {
+            padding: 12px 14px;
+            border-radius: var(--ut-radius);
+            background: var(--ut-surface-muted);
+        }
+        .ai-improvement + .ai-improvement {
+            margin-top: 10px;
+        }
+        .ai-evidence {
+            color: var(--ut-muted);
+            font-size: 0.82rem;
+            font-style: italic;
+        }
+        .ai-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Màn hình chờ trong lúc Gemini phân tích (10-60 giây). */
+        .ai-loading {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: rgba(12, 42, 65, 0.55);
+            backdrop-filter: blur(3px);
+        }
+        .ai-loading[hidden] {
+            display: none;
+        }
+        .ai-loading-card {
+            width: min(420px, 100%);
+            padding: 28px 24px;
+            border-radius: var(--ut-radius-lg);
+            background: var(--ut-surface);
+            box-shadow: var(--ut-shadow-lg);
+            text-align: center;
+        }
+        .ai-loading-spinner {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            border: 5px solid var(--ut-blue-soft);
+            border-top-color: var(--ut-blue);
+            border-radius: 50%;
+            animation: ai-spin 0.9s linear infinite;
+        }
+        .ai-loading-title {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+        .ai-loading-step {
+            min-height: 1.5em;
+            margin: 0 0 14px;
+            color: var(--ut-blue);
+            font-weight: 600;
+        }
+        .ai-loading-bar {
+            height: 6px;
+            overflow: hidden;
+            border-radius: var(--ut-pill);
+            background: var(--ut-blue-soft);
+        }
+        .ai-loading-bar span {
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--ut-blue);
+            transition: width 1s linear;
+        }
+        .ai-loading-note {
+            margin: 12px 0 0;
+            color: var(--ut-muted);
+            font-size: 0.82rem;
+        }
+        @@keyframes ai-spin {
+            to { transform: rotate(360deg); }
+        }
+        @@media (prefers-reduced-motion: reduce) {
+            .ai-loading-spinner { animation-duration: 3s; }
+            .ai-loading-bar span { transition: none; }
+        }
+    </style>
+}
+
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
+
+    <div class="ut-main">
+        <nav class="ut-breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="LandingPage" asp-action="Index">Trang chủ</a>
+            <span>/</span>
+            <a asp-controller="CV" asp-action="Index">Quản lý CV</a>
+            <span>/</span>
+            <span>Phân tích AI</span>
+        </nav>
+
+        <div class="ut-page-head">
+            <div>
+                <h1 class="ut-page-title">Phân tích CV bằng AI: @Model.CV.Title</h1>
+                <p class="ut-page-sub">Gemini đọc nội dung CV, chấm điểm, chỉ ra điểm mạnh, góp ý cải thiện và trích xuất kỹ năng vào hồ sơ.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (canAnalyze)
+                {
+                    <form asp-controller="CV" asp-action="AiAnalyze" asp-route-id="@Model.CV.Id" method="post" class="m-0" data-ai-form
+                          onsubmit="return confirm('Nội dung chữ của CV sẽ được gửi tới Google Gemini để phân tích. Tiếp tục?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="ut-btn ut-btn-primary">
+                            <i class="bi bi-stars" aria-hidden="true"></i>
+                            <span data-ai-label>@(analysis == null ? "Phân tích bằng AI" : "Phân tích lại")</span>
+                        </button>
+                    </form>
+                }
+                <a asp-controller="CV" asp-action="Index" class="ut-btn ut-btn-outline">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>Danh sách CV
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show rounded-4 mb-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        @if (!Model.AllowAIProcessing)
+        {
+            <div class="ut-suggestion mb-3">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <div>
+                    <strong>Bạn chưa cho phép AI xử lý hồ sơ</strong>
+                    <p class="mb-0">Bật tùy chọn này ở trang <a asp-controller="StudentProfile" asp-action="Privacy">Quyền riêng tư</a> để dùng chức năng phân tích CV bằng AI.</p>
+                </div>
+            </div>
+        }
+        else if (!Model.HasText)
+        {
+            <div class="ut-suggestion mb-3">
+                <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
+                <div>
+                    <strong>Không đọc được chữ trong CV này</strong>
+                    <p class="mb-0">Tệp có thể là ảnh scan. Hãy <a asp-controller="CV" asp-action="Edit" asp-route-id="@Model.CV.Id">thay bằng bản PDF</a> xuất từ Word hoặc Canva.</p>
+                </div>
+            </div>
+        }
+
+        @if (analysis == null)
+        {
+            <div class="ut-card ws-empty">
+                <i class="bi bi-robot" aria-hidden="true"></i>
+                <div>
+                    <strong>CV chưa được phân tích bằng AI</strong>
+                    <p>Bấm "Phân tích bằng AI" để nhận điểm đánh giá, góp ý cải thiện và danh sách kỹ năng trích xuất từ CV. Quá trình mất khoảng 10–60 giây.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="ut-detail-grid">
+                <div class="ut-stack">
+                    <section class="ut-card">
+                        <div class="ai-score">
+                            <span class="ai-score-value" aria-label="Điểm CV @analysis.OverallScore trên 100">@analysis.OverallScore</span>
+                            <div>
+                                <h2 class="ut-card-title mb-1">Tổng quan</h2>
+                                <div class="ai-chips mb-2">
+                                    <span class="ut-badge @ScoreClass(analysis.OverallScore)">Điểm CV: @analysis.OverallScore/100</span>
+                                    <span class="ut-badge">@ExperienceLabel(analysis.ExperienceLevel)</span>
+                                </div>
+                                <p class="mb-0">@analysis.Summary</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="ut-card">
+                        <h2 class="ut-card-title"><i class="bi bi-hand-thumbs-up ut-text-blue me-2" aria-hidden="true"></i>Điểm mạnh</h2>
+                        <ul class="ai-list">
+                            @foreach (var strength in analysis.Strengths)
+                            {
+                                <li><i class="bi bi-check-circle-fill ut-text-blue" aria-hidden="true"></i><span>@strength</span></li>
+                            }
+                        </ul>
+                    </section>
+
+                    <section class="ut-card">
+                        <h2 class="ut-card-title"><i class="bi bi-lightbulb ut-text-blue me-2" aria-hidden="true"></i>Góp ý cải thiện</h2>
+                        @foreach (var item in analysis.Improvements)
+                        {
+                            <div class="ai-improvement">
+                                <strong class="d-block mb-1">@item.Issue</strong>
+                                <span>@item.Suggestion</span>
+                            </div>
+                        }
+                    </section>
+                </div>
+
+                <div class="ut-stack">
+                    <section class="ut-card">
+                        <div class="ut-card-head">
+                            <h2 class="ut-card-title">Kỹ năng trích xuất</h2>
+                            <span class="ut-badge ut-badge-blue">@analysis.Skills.Count</span>
+                        </div>
+                        @if (analysis.Skills.Count == 0)
+                        {
+                            <p class="ws-hint mb-0">AI không tìm thấy kỹ năng nào thuộc danh mục.</p>
+                        }
+                        else
+                        {
+                            <ul class="ai-list">
+                                @foreach (var skill in analysis.Skills)
+                                {
+                                    <li>
+                                        <i class="bi bi-cpu ut-text-blue" aria-hidden="true"></i>
+                                        <div>
+                                            <strong>@skill.Name</strong>
+                                            <span class="ws-hint">· tin cậy @Math.Round(skill.Confidence * 100)%</span>
+                                            @if (!string.IsNullOrWhiteSpace(skill.Evidence))
+                                            {
+                                                <div class="ai-evidence">“@skill.Evidence”</div>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                            <a asp-controller="CV" asp-action="ReviewSkills" asp-route-id="@Model.CV.Id" class="ut-btn ut-btn-soft ut-btn-sm mt-3">
+                                <i class="bi bi-person-check" aria-hidden="true"></i>Xác nhận kỹ năng vào hồ sơ
+                            </a>
+                        }
+
+                        @if (analysis.OtherSkills.Count > 0)
+                        {
+                            <hr />
+                            <p class="ws-hint mb-2">Kỹ năng khác (chưa có trong danh mục, có thể thêm thủ công khi xác nhận kỹ năng):</p>
+                            <div class="ai-chips">
+                                @foreach (var other in analysis.OtherSkills)
+                                {
+                                    <span class="ut-badge">@other</span>
+                                }
+                            </div>
+                        }
+                    </section>
+
+                    @if (analysis.SuggestedRoles.Count > 0)
+                    {
+                        <section class="ut-card">
+                            <h2 class="ut-card-title">Vị trí phù hợp</h2>
+                            <div class="ai-chips">
+                                @foreach (var role in analysis.SuggestedRoles)
+                                {
+                                    <a class="ut-badge ut-badge-blue text-decoration-none" asp-controller="Jobs" asp-action="Index" asp-route-q="@role">@role</a>
+                                }
+                            </div>
+                        </section>
+                    }
+
+                    <p class="ws-hint mb-0">
+                        Phân tích lúc @Model.AnalyzedAt?.AddHours(7).ToString("dd/MM/yyyy HH:mm") · @Model.ModelVersion.
+                        Kết quả do AI tạo ra, chỉ mang tính tham khảo.
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="ai-loading" id="aiLoading" role="status" aria-live="polite" hidden>
+    <div class="ai-loading-card">
+        <div class="ai-loading-spinner" aria-hidden="true"></div>
+        <p class="ai-loading-title">AI đang phân tích CV của bạn</p>
+        <p class="ai-loading-step" data-ai-step>Đang gửi nội dung CV…</p>
+        <div class="ai-loading-bar" aria-hidden="true"><span data-ai-bar></span></div>
+        <p class="ai-loading-note">
+            Đã chờ <strong data-ai-elapsed>0</strong> giây · thường mất 10–60 giây.<br />
+            Vui lòng không đóng hoặc tải lại trang.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const overlay = document.getElementById("aiLoading");
+            const stepText = overlay?.querySelector("[data-ai-step]");
+            const bar = overlay?.querySelector("[data-ai-bar]");
+            const elapsedText = overlay?.querySelector("[data-ai-elapsed]");
+            const steps = [
+                "Đang gửi nội dung CV…",
+                "Đang đọc kinh nghiệm và học vấn…",
+                "Đang đối chiếu kỹ năng với danh mục…",
+                "Đang chấm điểm CV…",
+                "Đang viết góp ý cải thiện…",
+                "Sắp xong, đang lưu kết quả…"
+            ];
+            let timer = null;
+
+            function showOverlay() {
+                if (!overlay) return;
+                let seconds = 0;
+                overlay.hidden = false;
+                timer = setInterval(() => {
+                    seconds++;
+                    if (elapsedText) elapsedText.textContent = seconds;
+                    // Thanh tiến trình chỉ để báo "đang chạy": tiến chậm dần, không bao giờ chạm 100%.
+                    if (bar) bar.style.width = (95 * (1 - Math.exp(-seconds / 25))).toFixed(1) + "%";
+                    if (stepText) stepText.textContent = steps[Math.min(steps.length - 1, Math.floor(seconds / 8))];
+                }, 1000);
+            }
+
+            function hideOverlay() {
+                if (!overlay) return;
+                overlay.hidden = true;
+                clearInterval(timer);
+            }
+
+            document.querySelectorAll("[data-ai-form]").forEach(form => {
+                form.addEventListener("submit", event => {
+                    if (event.defaultPrevented) return;   // người dùng bấm "Hủy" ở hộp xác nhận
+                    const button = form.querySelector("button[type=submit]");
+                    const label = form.querySelector("[data-ai-label]");
+                    if (button) button.disabled = true;   // tránh gửi hai lần
+                    if (label) label.textContent = "Đang phân tích...";
+                    showOverlay();
+                });
+            });
+
+            // Quay lại trang bằng nút Back (trình duyệt lấy trang từ bộ nhớ đệm): ẩn màn hình chờ, mở lại nút.
+            window.addEventListener("pageshow", event => {
+                if (!event.persisted) return;
+                hideOverlay();
+                document.querySelectorAll("[data-ai-form] button[type=submit]").forEach(button => button.disabled = false);
+            });
+        })();
+    </script>
+}

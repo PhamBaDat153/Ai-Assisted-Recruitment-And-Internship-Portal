@@ -1,4 +1,5 @@
 using Source.Models.Entities;
+using Source.Models.Search;
 
 namespace Source.Repositories.Interfaces
 {
@@ -12,6 +13,12 @@ namespace Source.Repositories.Interfaces
 
         // Lấy tất cả tin của một công ty (mọi trạng thái), mới nhất trước.
         Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
+
+        // Tìm tin cho trang quản trị theo trạng thái (null = mọi trạng thái trừ nháp) và từ khóa (tiêu đề / tên công ty).
+        Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take);
+
+        // Đếm số tin theo từng trạng thái.
+        Task<Dictionary<byte, int>> CountByStatusAsync();
 
         // Lấy các tin theo trạng thái (ví dụ: hàng đợi chờ kiểm duyệt).
         Task<List<JobPosting>> GetByStatusAsync(byte status);
@@ -27,7 +34,10 @@ namespace Source.Repositories.Interfaces
         Task<(List<JobPosting> Items, int TotalCount)> SearchPublishedPagedAsync( string? keyword,
             Guid? industryId, int? provinceCode, byte? jobType, byte? workMode,
             string? sortBy,  DateOnly today,  int page,  int pageSize,
-            IReadOnlyCollection<Guid>? tagIds = null);
+            IReadOnlyCollection<Guid>? tagIds = null,
+            // Lọc "phù hợp với CV" (khác null là bật): trùng ít nhất 1 kỹ năng hoặc 1 tag, cộng các điều kiện
+            // khu vực / kinh nghiệm có trong cvMatch. sortBy = "match" sắp theo số kỹ năng khớp.
+            CvMatchCriteria? cvMatch = null);
 
 
 

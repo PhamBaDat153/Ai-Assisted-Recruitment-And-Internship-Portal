@@ -160,7 +160,7 @@
                                 </p>
                                 @if (cv.ParseStatus == CVParseStatuses.Parsed)
                                 {
-                                    <p class="ws-cv-status is-done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>AI đã đọc xong, kỹ năng chờ bạn xác nhận</p>
+                                    <p class="ws-cv-status is-done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>@(cv.ParserModelVersion?.StartsWith("gemini") == true ? "AI đã phân tích CV" : "Đã dò kỹ năng trong CV"), kỹ năng chờ bạn xác nhận</p>
                                 }
                                 else if (cv.ParseStatus == CVParseStatuses.Failed)
                                 {
@@ -172,14 +172,29 @@
                                 }
                                 else
                                 {
-                                    <p class="ws-cv-status"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Đã đọc nội dung CV, đang chờ AI phân tích kỹ năng</p>
+                                    <p class="ws-cv-status"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Đã đọc nội dung CV, chưa phân tích kỹ năng. Bấm "Phân tích AI" hoặc "Dò kỹ năng nhanh" để dùng bộ lọc việc làm phù hợp.</p>
                                 }
                             </div>
 
                             <div class="ws-cv-actions">
-                                <a asp-controller="CV" asp-action="ReviewSkills" asp-route-id="@cv.Id" class="ut-btn ut-btn-soft ut-btn-sm">
-                                    <i class="bi bi-stars" aria-hidden="true"></i>Xác nhận kỹ năng
+                                <a asp-controller="CV" asp-action="AiAnalysis" asp-route-id="@cv.Id" class="ut-btn ut-btn-primary ut-btn-sm">
+                                    <i class="bi bi-stars" aria-hidden="true"></i>Phân tích AI
                                 </a>
+                                <a asp-controller="CV" asp-action="ReviewSkills" asp-route-id="@cv.Id" class="ut-btn ut-btn-soft ut-btn-sm">
+                                    <i class="bi bi-person-check" aria-hidden="true"></i>Xác nhận kỹ năng
+                                </a>
+                                <a asp-controller="CV" asp-action="Edit" asp-route-id="@cv.Id" class="ut-btn ut-btn-outline ut-btn-sm">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>Sửa
+                                </a>
+                                @if (!string.IsNullOrWhiteSpace(cv.ParsedText))
+                                {
+                                    <form asp-controller="CV" asp-action="AnalyzeSkills" asp-route-id="@cv.Id" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="ut-btn ut-btn-outline ut-btn-sm">
+                                            <i class="bi bi-search" aria-hidden="true"></i>Dò kỹ năng nhanh
+                                        </button>
+                                    </form>
+                                }
                                 <a href="@cv.StoragePath" target="_blank" rel="noopener noreferrer" class="ut-btn ut-btn-outline ut-btn-sm">
                                     Xem tệp<span class="visually-hidden"> (mở trong thẻ mới)</span>
                                 </a>
@@ -190,7 +205,7 @@
                                         <button type="submit" class="ut-btn ut-btn-outline ut-btn-sm">Đặt mặc định</button>
                                     </form>
                                 }
-                                <form asp-controller="CV" asp-action="Delete" asp-route-id="@cv.Id" method="post" class="m-0"
+                                <form asp-controller="CV" asp-action="Delete" asp-route-id="@cv.Id" method="post" class="m-0 ws-cv-delete"
                                       onsubmit="return confirm('Xóa CV &quot;@cv.Title&quot;? Thao tác này không hoàn tác được.');">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="ut-btn ut-btn-ghost ut-btn-sm ws-delete" aria-label="Xóa CV @cv.Title" title="Xóa CV">

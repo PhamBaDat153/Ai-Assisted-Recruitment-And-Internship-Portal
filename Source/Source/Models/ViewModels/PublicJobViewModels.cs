@@ -25,6 +25,24 @@ namespace Source.Models.ViewModels
         public bool HasEnglishTranslation { get; init; }
         public List<string> HighlightSkills { get; init; } = new();
         public int ExtraSkillCount { get; init; }
+
+        // Độ phù hợp với CV mặc định (chỉ có khi đang lọc theo CV; null nếu không).
+        public CvMatchInfo? CvMatch { get; init; }
+    }
+
+    /// <summary>
+    /// Mức khớp giữa một tin và CV mặc định của sinh viên, dùng để hiện badge trên thẻ việc làm.
+    /// </summary>
+    public class CvMatchInfo
+    {
+        public int MatchedSkillCount { get; init; }
+        public int TotalSkillCount { get; init; }
+        public int MatchedRequiredCount { get; init; }
+        public int RequiredSkillCount { get; init; }
+        public int MatchedTagCount { get; init; }
+
+        // Tên các kỹ năng khớp (bắt buộc trước) để hiện trong tooltip.
+        public List<string> MatchedSkillNames { get; init; } = new();
     }
 
     /// <summary>
@@ -41,6 +59,19 @@ namespace Source.Models.ViewModels
         public Guid? TagId { get; init; }
         public string SortBy { get; init; } = "newest";
         public string Language { get; init; } = LanguageCodes.Vietnamese;
+
+        // Lọc "Phù hợp với CV mặc định"
+        public bool MatchCv { get; init; }
+
+        // true khi người xem là sinh viên đã đăng nhập (mới hiện công tắc lọc theo CV).
+        public bool IsStudent { get; init; }
+
+        // Tiêu chí suy ra từ CV mặc định của sinh viên; null nếu chưa có CV nào.
+        public Source.Models.Search.CvMatchProfile? CvProfile { get; init; }
+
+        // Các tiêu chí phụ đang bật khi lọc theo CV.
+        public bool CvUseRegion { get; init; }
+        public bool CvUseExperience { get; init; }
 
         // Phân trang
         public int CurrentPage { get; init; } = 1;
@@ -60,9 +91,41 @@ namespace Source.Models.ViewModels
             || ProvinceCode.HasValue
             || JobType.HasValue
             || WorkMode.HasValue
-            || TagId.HasValue;
+            || TagId.HasValue
+            || MatchCv;
 
         public bool IsEnglish => string.Equals(Language, LanguageCodes.English, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Dữ liệu khối AI so sánh CV với tin trên trang chi tiết việc làm.
+    /// </summary>
+    public class JobCvMatchViewModel
+    {
+        public bool IsAuthenticated { get; init; }
+        public bool IsStudent { get; init; }
+        public bool AllowAIProcessing { get; init; }
+
+        // Các CV của sinh viên (để chọn CV so sánh) và CV đang chọn.
+        public List<CV> Cvs { get; init; } = new();
+        public CV? SelectedCv { get; init; }
+
+        // Kết quả so sánh mới nhất của CV đang chọn với tin; null nếu chưa so sánh.
+        public Source.Services.Interfaces.CvJobMatchSnapshot? Latest { get; init; }
+
+        // Tin hoặc CV đã thay đổi sau lần so sánh gần nhất.
+        public bool IsStale { get; init; }
+
+        public bool CanAnalyze => IsStudent && AllowAIProcessing && !string.IsNullOrWhiteSpace(SelectedCv?.ParsedText);
+
+        // Nhãn và màu theo thang điểm 0-100.
+        public static (string Label, string Css) Rate(int score) => score switch
+        {
+            >= 80 => ("Rất phù hợp", "is-high"),
+            >= 60 => ("Phù hợp", "is-good"),
+            >= 40 => ("Phù hợp một phần", "is-mid"),
+            _ => ("Chưa phù hợp", "is-low")
+        };
     }
 
     /// <summary>
@@ -84,6 +147,9 @@ namespace Source.Models.ViewModels
         public string? CompanySizeLabel { get; init; }
         public string CompanyAddressDisplay { get; init; } = "—";
         public string JobAddressDisplay { get; init; } = "—";
+
+        // Khối "Mức độ phù hợp với CV" (AI so sánh CV với tin).
+        public JobCvMatchViewModel CvMatch { get; init; } = new();
 
         public static string BuildInitials(string? name)
         {
