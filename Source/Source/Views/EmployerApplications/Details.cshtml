@@ -1,0 +1,124 @@
+@using Source.Utilities
+@model ApplicationDetailViewModel
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Chi tiết ứng viên";
+    var application = Model.Application;
+    var now = DateTime.UtcNow;
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+        <div>
+            <h1 class="h3 mb-1">@application.StudentProfile.FullName</h1>
+            <p class="text-muted mb-0">@JobPostingLocalizationHelper.ResolveContent(application.JobPosting, LanguageCodes.Vietnamese).Title</p>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a class="btn btn-light" asp-action="Index" asp-route-jobId="@application.JobPostingId">Danh sách ứng viên</a>
+        @if (Model.CanCreateInterview)
+        {
+            <a class="btn btn-primary" asp-action="Schedule" asp-route-id="@application.Id">Thêm giờ phỏng vấn</a>
+        }
+        else if (Model.Interviews.Count > 0)
+        {
+            <a class="btn btn-outline-primary" href="#interviews">Quản lý lịch phỏng vấn</a>
+        }
+    </div>
+</div>
+
+<partial name="_ApplicationAlerts" />
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-lg-7">
+        <section class="panel mb-3">
+            <div class="panel-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h5 mb-0">Hồ sơ đã nộp</h2>
+                    <span class="badge text-bg-light border">@application.CurrentStatus.NameVi</span>
+                </div>
+                <p class="small text-muted mb-2">@VietnamTime.FromUtc(application.SubmittedAt).ToString("dd/MM/yyyy HH:mm")</p>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a class="btn btn-outline-primary btn-sm" asp-action="CvDetails" asp-route-id="@application.Id">Xem chi tiết CV</a>
+                    <span class="text-break">@application.CV.Title</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(application.CoverLetter))
+                {
+                    <p class="mt-3 mb-0 text-break" style="white-space: pre-line">@application.CoverLetter</p>
+                }
+                @if (Model.NextStatuses.Count > 0)
+                {
+                    <form method="post" asp-action="UpdateStatus" asp-route-id="@application.Id" class="mt-3 pt-3 border-top">
+                        <input type="hidden" name="expectedStatus" value="@application.CurrentStatusId" />
+                        @if (application.CanProposeInterview)
+                        {
+                            <p class="small text-muted mb-2">Để mời phỏng vấn, dùng mục Lịch phỏng vấn. Đề nghị nhận việc là bước mời ứng viên vào làm.</p>
+                        }
+                        <label class="form-label" for="next-status">Trạng thái mới</label>
+                        <select class="form-select mb-2" name="statusId" id="next-status" required>
+                            <option value="">Chọn trạng thái</option>
+                            @foreach (var status in Model.NextStatuses)
+                            {
+                                <option value="@status.Id">@status.NameVi</option>
+                            }
+                        </select>
+                        <label class="form-label" for="status-note">Ghi chú hiển thị cho sinh viên (không bắt buộc)</label>
+                        <textarea class="form-control mb-2" id="status-note" name="note" maxlength="1000" rows="2"></textarea>
+                        <button class="btn btn-primary" type="submit">Cập nhật trạng thái</button>
+                    </form>
+                }
+            </div>
+        </section>
+
+        <section class="panel" id="interviews">
+            <div class="panel-body">
+                <h2 class="h5 mb-3">Phỏng vấn</h2>
+                @if (Model.Interviews.Count == 0)
+                {
+                    <p class="text-muted mb-0">@(application.CanProposeInterview
+                        ? "Chưa có vòng phỏng vấn. Chọn Thêm giờ phỏng vấn để gửi các khung giờ cho ứng viên."
+                        : "Trạng thái hiện tại của hồ sơ không cho phép tạo vòng phỏng vấn.")</p>
+                }
+                @foreach (var round in Model.Interviews)
+                {
+                    bool canModify = round.IsActive &&
+                        (round.SelectedSlot is null || round.SelectedSlot.StartAt > now);
+                    <article class="border rounded p-3 mb-2">
+                        <partial name="_InterviewSummary" model="round" />
+                        @if (round.Status == InterviewStatuses.SlotsOffered)
+                        {
+                            <ul class="small mb-2">
+                                @foreach (var slot in round.InterviewSlots.OrderBy(slot => slot.StartAt))
+                                {
+                                    <li>@VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM/yyyy HH:mm")–@VietnamTime.FromUtc(slot.EndAt).ToString("HH:mm")</li>
+                                }
+                            </ul>
+                        }
+                        @if (canModify)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @if (application.CanUseExistingInterview)
+                                {
+                                    <a class="btn btn-outline-primary btn-sm" asp-action="Schedule" asp-route-id="@application.Id" asp-route-interviewId="@round.Id">Đổi lịch</a>
+                                }
+                                <form method="post" asp-action="CancelInterview" asp-route-id="@application.Id" onsubmit="return confirm('Hủy vòng phỏng vấn này?');">
+                                    <input type="hidden" name="interviewId" value="@round.Id" />
+                                    <input type="hidden" name="version" value="@Convert.ToBase64String(round.RowVersion)" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hủy lịch</button>
+                                </form>
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        <section class="panel">
+            <div class="panel-body">
+                <partial name="_ApplicationHistory" model="Model.History" />
+            </div>
+        </section>
+    </div>
+</div>

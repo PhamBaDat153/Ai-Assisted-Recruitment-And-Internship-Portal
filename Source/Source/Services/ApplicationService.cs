@@ -1,3 +1,5 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Source.Constants;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
@@ -20,6 +22,7 @@ namespace Source.Services
         private readonly ICVRepository _cvRepository;
         private readonly IStudentProfileRepository _studentProfileRepository;
         private readonly IRecruitmentTagRepository _tagRepository;
+        private readonly IInterviewRepository _interviewRepository;
 
         public ApplicationService(
             IApplicationRepository applicationRepository,
@@ -28,9 +31,11 @@ namespace Source.Services
             IJobPostingRepository jobPostingRepository,
             ICVRepository cvRepository,
             IStudentProfileRepository studentProfileRepository,
-            IRecruitmentTagRepository tagRepository)
+            IRecruitmentTagRepository tagRepository,
+            IInterviewRepository interviewRepository)
         {
             _tagRepository = tagRepository;
+            _interviewRepository = interviewRepository;
             _applicationRepository = applicationRepository;
             _historyRepository = historyRepository;
             _statusRepository = statusRepository;
@@ -52,6 +57,9 @@ namespace Source.Services
             List<Application> applications = await _applicationRepository.GetByStudentAsync(studentProfileId);
             return applications;
         }
+
+        public Task<Application?> GetForPostingAsync(Guid studentProfileId, Guid jobPostingId) =>
+            _applicationRepository.GetByStudentAndPostingAsync(studentProfileId, jobPostingId);
 
         // Lấy các hồ sơ của một tin.
         public async Task<List<Application>> GetByJobPostingAsync(Guid jobPostingId, byte? statusId)
@@ -103,7 +111,7 @@ namespace Source.Services
 
             // Bước 2: CV phải thuộc về sinh viên và chưa bị xóa.
             CV? cv = await _cvRepository.GetByIdAsync(cvId);
-            if (cv == null || cv.StudentProfileId != studentProfileId)
+            if (cv == null || cv.StudentProfileId != studentProfileId || cv.DeletedAt.HasValue)
             {
                 throw new KeyNotFoundException("Không tìm thấy CV.");
             }
@@ -145,7 +153,14 @@ namespace Source.Services
             await _historyRepository.AddAsync(firstHistory);
 
             // Bước 6: lưu cả 2 bảng trong một transaction.
-            await _applicationRepository.SaveChangesAsync();
+            try
+            {
+                await _applicationRepository.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                throw new InvalidOperationException("Bạn đã ứng tuyển tin này rồi.", ex);
+            }
             return newApplication;
         }
 
@@ -159,6 +174,13 @@ namespace Source.Services
             }
 
             Application application = await GetApplicationOrThrowAsync(applicationId);
+            if (newStatusId == ApplicationStatusIds.Offered && application.CurrentStatusId != newStatusId &&
+                await _interviewRepository.Query().AnyAsync(interview =>
+                    interview.ApplicationId == applicationId && interview.Status == InterviewStatuses.SlotsOffered))
+            {
+                throw new InvalidOperationException("Ứng viên chưa chọn giờ phỏng vấn. Hãy đợi xác nhận giờ hoặc hủy lịch trước khi gửi đề nghị nhận việc.");
+            }
+
             await MoveToStatusAsync(application, newStatusId, changedByUserId, note);
         }
 

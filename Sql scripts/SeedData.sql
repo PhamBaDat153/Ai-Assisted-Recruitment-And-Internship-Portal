@@ -3452,7 +3452,7 @@ USING (VALUES
     (1, 'SUBMITTED',    N'Đã nộp',       N'Submitted',    1, 0),
     (2, 'REVIEWING',    N'Đang xem xét', N'Reviewing',    2, 0),
     (3, 'INTERVIEWING', N'Phỏng vấn',    N'Interviewing', 3, 0),
-    (4, 'OFFERED',      N'Đã đề nghị',   N'Offered',      4, 0),
+    (4, 'OFFERED',      N'Đã gửi đề nghị nhận việc', N'Job offer sent', 4, 0),
     (5, 'HIRED',        N'Đã tuyển',     N'Hired',        5, 1),
     (6, 'REJECTED',     N'Từ chối',      N'Rejected',     6, 1),
     (7, 'WITHDRAWN',    N'Đã rút hồ sơ', N'Withdrawn',    7, 1)

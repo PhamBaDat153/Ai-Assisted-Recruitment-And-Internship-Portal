@@ -1,5 +1,5 @@
 ﻿@* Cột trái dùng chung cho khu "Hồ sơ & CV" của sinh viên.
-   Trang gọi đặt ViewData["WorkspaceSection"] = "info" | "education" | "experience" | "privacy" | "cv". *@
+   Trang gọi đặt ViewData["WorkspaceSection"] theo mục đang mở. *@
 @using System.Security.Claims
 @using Source.Services.Interfaces
 @inject IStudentProfileService StudentProfiles
@@ -81,6 +81,7 @@
 
         <p class="ws-nav-group">Ứng tuyển</p>
         <ul class="ut-menu">
+            <li><a class="@Active("applications")" aria-current="@Current("applications")" asp-controller="StudentApplications" asp-action="Index"><i class="bi bi-send" aria-hidden="true"></i>Đơn đã nộp</a></li>
             <li>
                 <a class="@Active("cv")" aria-current="@Current("cv")" asp-controller="CV" asp-action="Index">
                     <i class="bi bi-file-earmark-person" aria-hidden="true"></i>Quản lý CV

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Source.Constants;
 using Source.Data;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
@@ -66,6 +67,8 @@ namespace Source.Repositories
             List<Application> result = await query
                 .Include(nameof(Application.StudentProfile))
                 .Include(nameof(Application.CurrentStatus))
+                .Include(application => application.Interviews.Where(round =>
+                    round.Status == InterviewStatuses.SlotsOffered || round.Status == InterviewStatuses.Scheduled))
                 .AsNoTracking()
                 .ToListAsync();
             return result;

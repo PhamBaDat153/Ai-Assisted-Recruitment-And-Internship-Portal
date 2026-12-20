@@ -6,6 +6,8 @@
 | `SeedData.sql` | Toàn bộ dữ liệu mẫu: tỉnh / phường, danh mục, và dữ liệu demo. |
 | `2026-12-14_AddStudentProfileCoverUrl.sql` | Cập nhật CSDL cũ: thêm cột ảnh bìa `StudentProfiles.CoverUrl`. |
 | `2026-12-14_AddRecruitmentTags.sql` | Cập nhật CSDL cũ: thêm tag tuyển dụng (`RecruitmentTags`, `JobPostingTags`, `CVTags`), danh mục 14 tag và gắn tag cho dữ liệu demo đang có. |
+| `2026-12-20_AddInterviewRowVersion.sql` | Cập nhật CSDL cũ: thêm `Interviews.RowVersion` để phát hiện các thao tác chọn, đổi và hủy lịch cùng lúc. |
+| `2026-12-20_ClarifyApplicationOfferStatus.sql` | Cập nhật CSDL cũ: đổi tên hiển thị của trạng thái `OFFERED` để phân biệt với lời mời phỏng vấn. |
 
 CSDL tạo mới từ `InitDatabase.sql` + `SeedData.sql` đã có sẵn mọi thay đổi; chỉ chạy các file cập nhật
 (theo thứ tự ngày trong tên) cho CSDL tạo **trước** khi có thay đổi đó. Các file cập nhật chạy lại được.

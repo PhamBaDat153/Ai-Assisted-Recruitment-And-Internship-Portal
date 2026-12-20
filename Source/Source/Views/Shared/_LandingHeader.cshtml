@@ -33,7 +33,7 @@
         int at = email.IndexOf('@');
         displayName = at > 0 ? email[..at] : email;
     }
-    bool inStudentWorkspace = currentController is "StudentProfile" or "CV";
+    bool inStudentWorkspace = currentController is "StudentProfile" or "CV" or "StudentApplications";
 }
 
 <header class="ut-topbar">
@@ -97,6 +97,7 @@
                         {
                             <li><a class="dropdown-item @(currentController == "StudentProfile" ? "active" : null)" asp-controller="StudentProfile" asp-action="Index"><i class="bi bi-person-vcard" aria-hidden="true"></i>Hồ sơ cá nhân</a></li>
                             <li><a class="dropdown-item @(currentController == "CV" ? "active" : null)" asp-controller="CV" asp-action="Index"><i class="bi bi-file-earmark-person" aria-hidden="true"></i>Quản lý CV</a></li>
+                            <li><a class="dropdown-item @(currentController == "StudentApplications" ? "active" : null)" asp-controller="StudentApplications" asp-action="Index"><i class="bi bi-send" aria-hidden="true"></i>Đơn đã nộp</a></li>
                             <li><hr class="dropdown-divider" /></li>
                         }
                         else if (User.IsInRole(AppRoles.Admin))

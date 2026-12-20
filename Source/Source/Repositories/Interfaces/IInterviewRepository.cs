@@ -10,6 +10,8 @@ namespace Source.Repositories.Interfaces
         // Lấy các vòng phỏng vấn của một hồ sơ, theo thứ tự vòng, kèm các khung giờ.
         Task<List<Interview>> GetByApplicationAsync(Guid applicationId);
 
+        Task<List<Interview>> GetByCompanyAsync(Guid companyId);
+
         // Lấy một vòng phỏng vấn kèm khung giờ, khung giờ đã chọn và hồ sơ ứng tuyển.
         Task<Interview?> GetDetailAsync(Guid id);
 

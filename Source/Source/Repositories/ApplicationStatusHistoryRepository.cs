@@ -20,7 +20,7 @@ namespace Source.Repositories
             IQueryable<ApplicationStatusHistory> query =
                 from history in _dbSet
                 where history.ApplicationId == applicationId
-                orderby history.ChangedAt
+                orderby history.ChangedAt, history.Id
                 select history;
 
             // Nạp tên trạng thái trước / sau và người đổi để hiển thị dòng thời gian.

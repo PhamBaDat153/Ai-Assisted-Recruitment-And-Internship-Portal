@@ -8,6 +8,8 @@
 
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool inInterviews = currentController == "EmployerApplications" && currentAction == "Interviews";
     bool IsCurrent(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
     string LinkClass(string controller) => IsCurrent(controller) ? "nav-link active" : "nav-link";
@@ -76,11 +78,11 @@
                 <span class="nav-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
                 <span class="nav-text">Tin tuyển dụng</span>
             </a>
-            <a class="@LinkClass("EmployerApplications")" aria-current="@Current("EmployerApplications")" asp-controller="EmployerApplications" asp-action="Index">
+            <a class="@(inInterviews ? "nav-link" : LinkClass("EmployerApplications"))" aria-current="@(inInterviews ? null : Current("EmployerApplications"))" asp-controller="EmployerApplications" asp-action="Index">
                 <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
                 <span class="nav-text">Ứng viên &amp; Đơn nộp</span>
             </a>
-            <a class="@LinkClass("EmployerInterviews")" aria-current="@Current("EmployerInterviews")" asp-controller="EmployerInterviews" asp-action="Index">
+            <a class="@(inInterviews ? "nav-link active" : "nav-link")" aria-current="@(inInterviews ? "page" : null)" asp-controller="EmployerApplications" asp-action="Interviews">
                 <span class="nav-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
                 <span class="nav-text">Lịch phỏng vấn</span>
             </a>

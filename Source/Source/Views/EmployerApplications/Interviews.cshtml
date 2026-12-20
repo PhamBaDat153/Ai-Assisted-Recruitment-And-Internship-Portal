@@ -1,0 +1,48 @@
+@using Source.Models.Entities
+@using Source.Utilities
+@model IReadOnlyList<Interview>
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Lịch phỏng vấn";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+        <h1 class="h3 mb-0">Lịch phỏng vấn</h1>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Ứng viên và đơn nộp</a>
+</div>
+
+<div class="panel mt-3">
+    <div class="panel-body">
+        @if (Model.Count == 0)
+        {
+            <p class="mb-0">Công ty chưa có lịch phỏng vấn.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th scope="col">Ứng viên</th><th scope="col">Vòng phỏng vấn</th><th scope="col">Giờ đã chọn</th><th scope="col">Trạng thái</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var round in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="fw-semibold" asp-action="Details" asp-route-id="@round.ApplicationId" asp-fragment="interviews">@round.Application.StudentProfile.FullName</a>
+                                    <div class="small text-muted">@JobPostingLocalizationHelper.ResolveContent(round.Application.JobPosting, LanguageCodes.Vietnamese).Title</div>
+                                </td>
+                                <td>@round.RoundNumber · @round.Title</td>
+                                <td>@(round.SelectedSlot is { } slot ? VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                                <td><span class="badge text-bg-light border">@InterviewDisplay.GetStatusLabel(round.Status)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

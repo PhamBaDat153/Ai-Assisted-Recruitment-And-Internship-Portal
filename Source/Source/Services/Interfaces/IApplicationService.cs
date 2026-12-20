@@ -14,6 +14,8 @@ namespace Source.Services.Interfaces
         // Lấy các hồ sơ sinh viên đã nộp.
         Task<List<Application>> GetByStudentAsync(Guid studentProfileId);
 
+        Task<Application?> GetForPostingAsync(Guid studentProfileId, Guid jobPostingId);
+
         // Lấy các hồ sơ nộp vào một tin. statusId = null nghĩa là mọi trạng thái.
         Task<List<Application>> GetByJobPostingAsync(Guid jobPostingId, byte? statusId);
 

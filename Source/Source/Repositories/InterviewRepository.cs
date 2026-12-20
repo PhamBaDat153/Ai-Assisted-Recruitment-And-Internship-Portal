@@ -31,6 +31,15 @@ namespace Source.Repositories
             return result;
         }
 
+        public Task<List<Interview>> GetByCompanyAsync(Guid companyId) => _dbSet
+            .Where(interview => interview.Application.JobPosting.CompanyId == companyId)
+            .Include(interview => interview.Application.StudentProfile)
+            .Include(interview => interview.Application.JobPosting.JobPostingTranslations)
+            .Include(interview => interview.SelectedSlot)
+            .OrderByDescending(interview => interview.CreatedAt)
+            .AsNoTracking()
+            .ToListAsync();
+
         // Lấy một vòng phỏng vấn đầy đủ.
         public async Task<Interview?> GetDetailAsync(Guid id)
         {

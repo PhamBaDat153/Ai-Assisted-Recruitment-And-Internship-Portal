@@ -590,6 +590,7 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
                 .IsUnicode(false);
             entity.Property(e => e.Title).HasMaxLength(150);
             entity.Property(e => e.UpdatedAt).HasPrecision(0);
+            entity.Property(e => e.RowVersion).IsRowVersion();
 
             entity.HasOne(d => d.Application).WithMany(p => p.Interviews)
                 .HasForeignKey(d => d.ApplicationId)

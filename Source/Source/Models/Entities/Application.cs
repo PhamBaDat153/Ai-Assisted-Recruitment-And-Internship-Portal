@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using Source.Constants;
+
 namespace Source.Models.Entities;
 
 public partial class Application
@@ -16,6 +18,11 @@ public partial class Application
     public string? CoverLetter { get; set; }
 
     public byte CurrentStatusId { get; set; }
+
+    public bool CanProposeInterview => CurrentStatusId is
+        ApplicationStatusIds.Submitted or ApplicationStatusIds.Reviewing or ApplicationStatusIds.Interviewing;
+
+    public bool CanUseExistingInterview => CanProposeInterview || CurrentStatusId == ApplicationStatusIds.Offered;
 
     public DateTime SubmittedAt { get; set; }
 

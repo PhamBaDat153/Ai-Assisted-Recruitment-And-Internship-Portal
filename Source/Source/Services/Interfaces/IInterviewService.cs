@@ -12,17 +12,21 @@ namespace Source.Services.Interfaces
         // Lấy các vòng phỏng vấn của một hồ sơ.
         Task<List<Interview>> GetByApplicationAsync(Guid applicationId);
 
+        Task<List<Interview>> GetByCompanyAsync(Guid companyId);
+
         // Lấy một vòng phỏng vấn đầy đủ. Trả về null nếu không có.
         Task<Interview?> GetDetailAsync(Guid interviewId);
 
         // Nhà tuyển dụng tạo vòng phỏng vấn mới với ít nhất một khung giờ. Số vòng được tự tăng.
-        Task<Interview> CreateAsync(Guid applicationId, Interview interviewData, List<InterviewSlot> slots, Guid employerProfileId);
+        Task<Interview> CreateAsync(Guid applicationId, Interview interviewData, List<InterviewSlot> slots, Guid employerProfileId, Guid employerUserId);
 
         // Sinh viên chọn một khung giờ.
-        Task SelectSlotAsync(Guid interviewId, Guid slotId, Guid studentProfileId);
+        Task SelectSlotAsync(Guid interviewId, Guid slotId, Guid studentProfileId, string? version);
+
+        Task RescheduleAsync(Guid interviewId, Interview interviewData, List<InterviewSlot> slots, string? version);
 
         // Hủy vòng phỏng vấn.
-        Task CancelAsync(Guid interviewId);
+        Task CancelAsync(Guid interviewId, string? version);
 
         // Ghi kết quả phỏng vấn (Đạt / Không đạt / Chờ) và nhận xét.
         Task CompleteAsync(Guid interviewId, byte outcome, string? feedback);

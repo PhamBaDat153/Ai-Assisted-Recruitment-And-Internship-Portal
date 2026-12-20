@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using Source.Constants;
+
 namespace Source.Models.Entities;
 
 public partial class Interview
@@ -25,6 +27,8 @@ public partial class Interview
 
     public byte Status { get; set; }
 
+    public bool IsActive => Status is InterviewStatuses.SlotsOffered or InterviewStatuses.Scheduled;
+
     public byte? Outcome { get; set; }
 
     public string? Feedback { get; set; }
@@ -34,6 +38,8 @@ public partial class Interview
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+
+    public byte[] RowVersion { get; set; } = null!;
 
     public virtual Application Application { get; set; } = null!;
 

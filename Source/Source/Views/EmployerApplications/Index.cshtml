@@ -1,0 +1,88 @@
+@using Source.Utilities
+@model EmployerApplicationsViewModel
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Ứng viên và đơn nộp";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+        <h1 class="h3 mb-0">Ứng viên và đơn nộp</h1>
+    </div>
+</div>
+
+<section class="panel mt-3">
+    <div class="panel-body">
+        @if (Model.Postings.Count == 0)
+        {
+            <p class="mb-0">Công ty chưa có tin tuyển dụng.</p>
+            <a asp-controller="EmployerJobs" asp-action="Create">Tạo tin tuyển dụng</a>
+        }
+        else
+        {
+            <form method="get" asp-action="Index" class="row g-3 align-items-end mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="job-filter">Tin tuyển dụng</label>
+                    <select name="jobId" id="job-filter" class="form-select">
+                        @foreach (var posting in Model.Postings)
+                        {
+                            <option value="@posting.Id" selected="@(Model.SelectedPosting?.Id == posting.Id)">@JobPostingLocalizationHelper.ResolveContent(posting, LanguageCodes.Vietnamese).Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="status-filter">Trạng thái</label>
+                    <select name="statusId" id="status-filter" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        @foreach (var status in Model.Statuses)
+                        {
+                            <option value="@status.Id" selected="@(status.Id == Model.SelectedStatus)">@status.NameVi</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary">Lọc ứng viên</button>
+                </div>
+            </form>
+
+            @if (Model.Applications.Count == 0)
+            {
+                <p class="text-muted mb-0">Chưa có hồ sơ phù hợp với bộ lọc.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Ứng viên</th><th scope="col">Ngày nộp</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var application in Model.Applications)
+                            {
+                                <tr>
+                                    <td><a class="fw-semibold" asp-action="Details" asp-route-id="@application.Id">@application.StudentProfile.FullName</a></td>
+                                    <td>@VietnamTime.FromUtc(application.SubmittedAt).ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="badge text-bg-light border">@application.CurrentStatus.NameVi</span></td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a class="btn btn-outline-primary btn-sm" asp-action="CvDetails" asp-route-id="@application.Id">Xem CV</a>
+                                            @if (application.Interviews.Count > 0)
+                                            {
+                                                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@application.Id" asp-fragment="interviews">Quản lý lịch</a>
+                                            }
+                                            else if (application.CanProposeInterview)
+                                            {
+                                                <a class="btn btn-primary btn-sm" asp-action="Schedule" asp-route-id="@application.Id">Thêm giờ phỏng vấn</a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </div>
+</section>

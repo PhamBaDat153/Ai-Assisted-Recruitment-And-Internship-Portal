@@ -1,0 +1,57 @@
+@using Source.Models.Entities
+@using Source.Utilities
+@model Application
+@{
+    Layout = "_EmployerLayout";
+    ViewData["Title"] = "Chi tiết CV";
+    var cv = Model.CV;
+    bool isPdf = cv.ContentType == "application/pdf";
+    bool hasFile = Uri.TryCreate(cv.StoragePath, UriKind.Absolute, out var fileUrl) && fileUrl.Scheme is "http" or "https";
+    bool canPreview = isPdf && hasFile && fileUrl!.Scheme == Uri.UriSchemeHttps &&
+        fileUrl.Host.Equals("res.cloudinary.com", StringComparison.OrdinalIgnoreCase);
+    bool hasText = !string.IsNullOrWhiteSpace(cv.ParsedText);
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-file-earmark-person" aria-hidden="true"></i></span>
+        <div>
+            <h1 class="h3 mb-1 text-break">@cv.Title</h1>
+            <p class="text-muted mb-0">@Model.StudentProfile.FullName · @JobPostingLocalizationHelper.ResolveContent(Model.JobPosting, LanguageCodes.Vietnamese).Title</p>
+        </div>
+    </div>
+    <a class="btn btn-light" asp-action="Details" asp-route-id="@Model.Id">Quay lại hồ sơ</a>
+</div>
+
+<section class="panel mt-3">
+    <div class="panel-body">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+            <div class="text-break">
+                <h2 class="h5 mb-1">Tệp CV đã nộp</h2>
+                <div>@cv.FileName</div>
+                <small class="text-muted">@(isPdf ? "PDF" : "DOCX") · @((cv.FileSizeBytes / 1024d).ToString("0.#")) KB</small>
+            </div>
+            @if (hasFile)
+            {
+                <a class="btn btn-primary" href="@fileUrl" target="_blank" rel="noopener noreferrer">Mở tệp gốc</a>
+            }
+        </div>
+        @if (!hasFile)
+        {
+            <p class="text-muted mt-3 mb-0">Tệp CV gốc không có trong kho lưu trữ.</p>
+        }
+        @if (canPreview)
+        {
+            <iframe class="d-block w-100 border rounded mt-3" style="height: 65vh" title="Xem trước CV PDF"
+                    src="@fileUrl" referrerpolicy="no-referrer"></iframe>
+            <p class="small text-muted mt-2 mb-0">Nếu bản xem trước không hiển thị, chọn Mở tệp gốc.</p>
+        }
+        @if (hasText)
+        {
+            <div class="border-top mt-3 pt-3">
+                <h2 class="h6 mb-2">Văn bản trích xuất từ CV</h2>
+                <p class="text-break mb-0" style="white-space: pre-wrap">@cv.ParsedText</p>
+            </div>
+        }
+    </div>
+</section>

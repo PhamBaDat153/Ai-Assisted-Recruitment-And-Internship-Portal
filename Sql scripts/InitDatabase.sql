@@ -824,6 +824,7 @@ CREATE TABLE dbo.Interviews (
     CreatedByEmployerProfileId  UNIQUEIDENTIFIER NOT NULL,  -- Nhà tuyển dụng tạo lịch phỏng vấn
     CreatedAt                   DATETIME2(0)   NOT NULL CONSTRAINT DF_Interviews_CreatedAt DEFAULT (SYSUTCDATETIME()),  -- Thời điểm tạo (UTC)
     UpdatedAt                   DATETIME2(0)   NULL,  -- Thời điểm cập nhật gần nhất (UTC)
+    RowVersion                  ROWVERSION     NOT NULL,  -- Chống ghi đè khi chọn / đổi / hủy giờ đồng thời
     CONSTRAINT PK_Interviews PRIMARY KEY (Id),
     CONSTRAINT UQ_Interviews_Application_Round UNIQUE (ApplicationId, RoundNumber),
     CONSTRAINT FK_Interviews_Applications FOREIGN KEY (ApplicationId) REFERENCES dbo.Applications (Id),

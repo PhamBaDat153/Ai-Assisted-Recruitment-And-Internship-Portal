@@ -150,6 +150,7 @@ namespace Source.Models.ViewModels
 
         // Khối "Mức độ phù hợp với CV" (AI so sánh CV với tin).
         public JobCvMatchViewModel CvMatch { get; init; } = new();
+        public Guid? ApplicationId { get; init; }
 
         public static string BuildInitials(string? name)
         {

@@ -1,0 +1,78 @@
+@using Source.Utilities
+@model ApplicationDetailViewModel
+@{
+    var application = Model.Application;
+    ViewData["Title"] = "Chi tiết đơn ứng tuyển";
+    ViewData["WorkspaceSection"] = "applications";
+    var now = DateTime.UtcNow;
+}
+
+<div class="ut-shell ws-shell">
+    <partial name="_StudentWorkspaceRail" />
+    <div class="ut-main">
+        <div class="ut-page-head">
+            <div>
+                <a class="small" asp-action="Index">Đơn đã nộp</a>
+                <h1 class="ut-page-title">@JobPostingLocalizationHelper.ResolveContent(application.JobPosting, LanguageCodes.Vietnamese).Title</h1>
+                <p class="ut-page-sub">@application.JobPosting.Company?.NameVi</p>
+            </div>
+            <a class="ut-btn ut-btn-outline" asp-controller="Jobs" asp-action="Details" asp-route-id="@application.JobPostingId">Xem tin tuyển dụng</a>
+        </div>
+        <partial name="_ApplicationAlerts" />
+
+        <div class="ut-stack">
+            <section class="ut-card">
+                <span class="badge text-bg-light border">@application.CurrentStatus.NameVi</span>
+                <p class="mt-2 mb-1">Ngày nộp @VietnamTime.FromUtc(application.SubmittedAt).ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-1">CV đã nộp <strong>@application.CV.Title</strong></p>
+                @if (!string.IsNullOrWhiteSpace(application.CoverLetter))
+                {
+                    <p class="mb-0 text-break" style="white-space: pre-line">@application.CoverLetter</p>
+                }
+            </section>
+
+            <section class="ut-card" id="interviews">
+                <h2 class="h5 mb-3">Lịch phỏng vấn</h2>
+                @if (Model.Interviews.Count == 0)
+                {
+                    <p class="text-muted mb-0">Bạn chưa có lịch phỏng vấn cho đơn này.</p>
+                }
+                @foreach (var round in Model.Interviews)
+                {
+                    <article class="border rounded p-3 mb-2">
+                        <partial name="_InterviewSummary" model="round" />
+                        @if (round.Status == InterviewStatuses.SlotsOffered && application.CanUseExistingInterview)
+                        {
+                            var slots = round.InterviewSlots.Where(slot => !slot.IsBooked && slot.StartAt > now).OrderBy(slot => slot.StartAt).ToList();
+                            @if (slots.Count == 0)
+                            {
+                                <p class="text-muted mb-0">Không còn khung giờ có thể chọn.</p>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="SelectSlot" asp-route-id="@application.Id" class="d-flex flex-wrap align-items-end gap-2">
+                                    <input type="hidden" name="interviewId" value="@round.Id" />
+                                    <input type="hidden" name="version" value="@Convert.ToBase64String(round.RowVersion)" />
+                                    <div>
+                                        <label class="form-label" for="slot-@round.Id">Khung giờ (giờ Việt Nam)</label>
+                                        <select class="form-select" id="slot-@round.Id" name="slotId" required>
+                                            <option value="">Chọn khung giờ</option>
+                                            @foreach (var slot in slots)
+                                            {
+                                                <option value="@slot.Id">@VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM/yyyy HH:mm")–@VietnamTime.FromUtc(slot.EndAt).ToString("HH:mm")</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="ut-btn ut-btn-primary">Xác nhận giờ</button>
+                                </form>
+                            }
+                        }
+                    </article>
+                }
+            </section>
+            <section class="ut-card">
+                <partial name="_ApplicationHistory" model="Model.History" />
+            </section>
+        </div>
+    </div>
+</div>

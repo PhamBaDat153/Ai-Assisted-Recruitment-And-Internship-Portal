@@ -25,6 +25,7 @@ namespace Source.Controllers
         private readonly UserManager<User> _userManager;
         private readonly ICvMatchProfileService _cvMatchProfileService;
         private readonly ICvJobMatchService _cvJobMatchService;
+        private readonly IApplicationService _applicationService;
         private readonly ILogger<JobsController> _logger;
 
         public JobsController(
@@ -38,9 +39,11 @@ namespace Source.Controllers
             UserManager<User> userManager,
             ICvMatchProfileService cvMatchProfileService,
             ICvJobMatchService cvJobMatchService,
+            IApplicationService applicationService,
             ILogger<JobsController> logger)
         {
             _cvJobMatchService = cvJobMatchService;
+            _applicationService = applicationService;
             _logger = logger;
             _cvMatchProfileService = cvMatchProfileService;
             _cvService = cvService;
@@ -271,6 +274,14 @@ namespace Source.Controllers
                 ? company.NameEn
                 : company.NameVi;
 
+            StudentProfile? student = User.IsInRole(AppRoles.Student)
+                && Guid.TryParse(_userManager.GetUserId(User), out Guid studentUserId)
+                ? await _studentProfileService.GetByUserIdAsync(studentUserId)
+                : null;
+            Application? application = student is null
+                ? null
+                : await _applicationService.GetForPostingAsync(student.Id, id);
+
             var viewModel = new PublicJobDetailViewModel
             {
                 Posting = posting,
@@ -285,7 +296,8 @@ namespace Source.Controllers
                 CompanySizeLabel = PublicJobDetailViewModel.GetCompanySizeLabel(company.CompanySize, normalizedLang),
                 CompanyAddressDisplay = FormatAddress(company.StreetAddress, company.WardCodeNavigation?.Name, company.ProvinceCodeNavigation?.Name),
                 JobAddressDisplay = FormatAddress(posting.StreetAddress, posting.WardCodeNavigation?.Name, posting.ProvinceCodeNavigation?.Name),
-                CvMatch = await BuildCvMatchViewModelAsync(posting, cvId)
+                CvMatch = await BuildCvMatchViewModelAsync(posting, cvId, student),
+                ApplicationId = application?.Id
             };
 
             return View(viewModel);
@@ -329,16 +341,15 @@ namespace Source.Controllers
         }
 
         // Dữ liệu khối so sánh CV: chỉ sinh viên đăng nhập mới có CV để so sánh.
-        private async Task<JobCvMatchViewModel> BuildCvMatchViewModelAsync(JobPosting posting, Guid? cvId)
+        private async Task<JobCvMatchViewModel> BuildCvMatchViewModelAsync(JobPosting posting, Guid? cvId, StudentProfile? profile)
         {
             bool isAuthenticated = User.Identity?.IsAuthenticated == true;
             bool isStudent = isAuthenticated && User.IsInRole(AppRoles.Student);
-            if (!isStudent || !Guid.TryParse(_userManager.GetUserId(User), out Guid userId))
+            if (!isStudent)
             {
                 return new JobCvMatchViewModel { IsAuthenticated = isAuthenticated, IsStudent = false };
             }
 
-            StudentProfile? profile = await _studentProfileService.GetByUserIdAsync(userId);
             if (profile == null)
             {
                 return new JobCvMatchViewModel { IsAuthenticated = true, IsStudent = true };

@@ -1,0 +1,28 @@
+@using Source.Models.Entities
+@using Source.Utilities
+@model Interview
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <h3 class="h6 mb-0">Vòng @Model.RoundNumber · @Model.Title</h3>
+    <span class="badge text-bg-light border">@InterviewDisplay.GetStatusLabel(Model.Status)</span>
+</div>
+<p class="small text-muted mb-2">
+    @(Model.Mode switch { InterviewModes.Online => "Trực tuyến", InterviewModes.Onsite => "Trực tiếp", _ => "Điện thoại" })
+    · @Model.DurationMinutes phút
+</p>
+@if (Model.SelectedSlot is { } booked)
+{
+    <p class="mb-2">
+        @(Model.Status == InterviewStatuses.Cancelled ? "Giờ đã hủy" : "Giờ đã chọn")
+        <strong>@VietnamTime.FromUtc(booked.StartAt).ToString("dd/MM/yyyy HH:mm")–@VietnamTime.FromUtc(booked.EndAt).ToString("HH:mm")</strong>
+    </p>
+}
+@if (Model.Status == InterviewStatuses.Scheduled && Model.Mode == InterviewModes.Online &&
+    Uri.TryCreate(Model.MeetingUrl, UriKind.Absolute, out var meetingUrl) && meetingUrl.Scheme is "http" or "https")
+{
+    <a class="d-inline-block mb-2" href="@meetingUrl" target="_blank" rel="noopener noreferrer">Mở link phỏng vấn</a>
+}
+@if (Model.Mode == InterviewModes.Onsite && !string.IsNullOrWhiteSpace(Model.Location))
+{
+    <p class="mb-2 text-break">@Model.Location</p>
+}

@@ -1,0 +1,59 @@
+@model PublicJobDetailViewModel
+@{
+    bool english = Model.Content.IsEnglishActive;
+    string language = Model.Content.ActiveLanguage;
+    string? error = TempData["ApplicationError"] as string;
+}
+
+@if (Model.ApplicationId.HasValue || error is not null ||
+    (Model.IsOpenForApplications && (!Model.CvMatch.IsAuthenticated || Model.CvMatch.IsStudent)))
+{
+    <section id="apply" class="ut-card" aria-labelledby="apply-heading">
+        <h2 id="apply-heading" class="ut-card-title">@(english ? "Apply for this job" : "Ứng tuyển bằng CV")</h2>
+        @if (error is not null)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        @if (Model.ApplicationId is Guid applicationId)
+        {
+            <a class="ut-btn ut-btn-outline" asp-controller="StudentApplications" asp-action="Details" asp-route-id="@applicationId">
+                @(english ? "View submitted application" : "Xem đơn đã nộp")
+            </a>
+        }
+        else if (Model.IsOpenForApplications)
+        {
+            @if (!Model.CvMatch.IsAuthenticated)
+            {
+                <a class="ut-btn ut-btn-primary" asp-controller="Account" asp-action="Login"
+                   asp-route-returnUrl="@Url.Action("Details", "Jobs", new { id = Model.Posting.Id, lang = language }, null, null, "apply")">
+                    @(english ? "Sign in to apply" : "Đăng nhập để ứng tuyển")
+                </a>
+            }
+            else if (Model.CvMatch.Cvs.Count == 0)
+            {
+                <a class="ut-btn ut-btn-outline" asp-controller="CV" asp-action="Index">
+                    @(english ? "Upload a CV" : "Tải CV để ứng tuyển")
+                </a>
+            }
+            else
+            {
+                <form method="post" asp-controller="StudentApplications" asp-action="Apply" asp-route-id="@Model.Posting.Id" asp-route-lang="@language">
+                    <div class="mb-3">
+                        <label class="form-label" for="apply-cv">@(english ? "CV to submit" : "CV nộp kèm")</label>
+                        <select id="apply-cv" name="CvId" class="form-select" required>
+                            @foreach (var cv in Model.CvMatch.Cvs)
+                            {
+                                <option value="@cv.Id" selected="@(cv.Id == Model.CvMatch.SelectedCv?.Id)">@cv.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="apply-letter">@(english ? "Cover letter (optional)" : "Thư giới thiệu (không bắt buộc)")</label>
+                        <textarea id="apply-letter" name="CoverLetter" class="form-control" maxlength="4000" rows="3"></textarea>
+                    </div>
+                    <button class="ut-btn ut-btn-primary" type="submit">@(english ? "Submit application" : "Nộp hồ sơ")</button>
+                </form>
+            }
+        }
+    </section>
+}

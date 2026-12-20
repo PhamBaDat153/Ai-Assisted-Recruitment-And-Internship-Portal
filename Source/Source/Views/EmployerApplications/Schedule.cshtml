@@ -1,0 +1,101 @@
+@model InterviewFormViewModel
+@{
+    Layout = "_EmployerLayout";
+    string title = Model.InterviewId.HasValue ? "Đổi lịch phỏng vấn" : "Thêm giờ phỏng vấn";
+    ViewData["Title"] = title;
+    int count = Math.Clamp(Model.StartTimes.Count, 2, 10);
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+        <div>
+            <h1 class="h3 mb-1">@title</h1>
+            <p class="text-muted mb-0">@Model.ApplicantName</p>
+        </div>
+    </div>
+    <a class="btn btn-light" asp-action="Details" asp-route-id="@Model.ApplicationId" asp-fragment="interviews">Quay lại hồ sơ</a>
+</div>
+
+<section class="panel mt-3">
+    <div class="panel-body">
+        <form asp-action="Schedule" asp-route-id="@Model.ApplicationId" method="post">
+            <input type="hidden" asp-for="InterviewId" />
+            <input type="hidden" asp-for="Version" />
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Title" class="form-label">Tiêu đề</label>
+                    <input asp-for="Title" class="form-control" maxlength="150" required />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Mode" class="form-label">Hình thức</label>
+                    <select asp-for="Mode" class="form-select" id="interview-mode">
+                        <option value="@InterviewModes.Online">Trực tuyến</option>
+                        <option value="@InterviewModes.Onsite">Trực tiếp</option>
+                        <option value="@InterviewModes.Phone">Điện thoại</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DurationMinutes" class="form-label">Thời lượng (phút)</label>
+                    <input asp-for="DurationMinutes" class="form-control" min="1" max="480" required />
+                </div>
+                <div class="col-12" id="meeting-field">
+                    <label asp-for="MeetingUrl" class="form-label">Link họp trực tuyến</label>
+                    <input asp-for="MeetingUrl" type="url" class="form-control" maxlength="500" />
+                </div>
+                <div class="col-12" id="location-field">
+                    <label asp-for="Location" class="form-label">Địa điểm phỏng vấn</label>
+                    <input asp-for="Location" class="form-control" maxlength="255" />
+                </div>
+                <fieldset class="col-12">
+                    <legend class="h6 mb-2">Giờ bắt đầu (giờ Việt Nam)</legend>
+                    <div id="interview-slots">
+                        @for (int index = 0; index < count; index++)
+                        {
+                            string? time = index < Model.StartTimes.Count
+                                ? Model.StartTimes[index]?.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)
+                                : null;
+                            <input type="datetime-local" class="form-control mb-2" name="StartTimes" value="@time" aria-label="Khung giờ @(index + 1)" />
+                        }
+                    </div>
+                    <button type="button" id="add-slot" class="btn btn-outline-secondary btn-sm" hidden>Thêm khung giờ</button>
+                </fieldset>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Gửi khung giờ</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const mode = document.querySelector("#interview-mode");
+        const meeting = document.querySelector("#meeting-field");
+        const locationField = document.querySelector("#location-field");
+        const slots = document.querySelector("#interview-slots");
+        const addSlot = document.querySelector("#add-slot");
+
+        function updateMode() {
+            meeting.hidden = mode.value !== "1";
+            locationField.hidden = mode.value !== "2";
+            meeting.querySelector("input").disabled = meeting.hidden;
+            locationField.querySelector("input").disabled = locationField.hidden;
+        }
+
+        mode.addEventListener("change", updateMode);
+        updateMode();
+        addSlot.hidden = slots.children.length >= 10;
+        addSlot.addEventListener("click", () => {
+            const input = document.createElement("input");
+            input.type = "datetime-local";
+            input.name = "StartTimes";
+            input.className = "form-control mb-2";
+            input.setAttribute("aria-label", "Khung giờ " + (slots.children.length + 1));
+            slots.append(input);
+            input.focus();
+            addSlot.hidden = slots.children.length >= 10;
+        });
+    </script>
+}

@@ -5,6 +5,9 @@ public static class VietnamTime
 {
     private static readonly TimeZoneInfo TimeZone = ResolveTimeZone();
 
+    public static DateTime ToUtc(DateTime vietnamTime) =>
+        TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(vietnamTime, DateTimeKind.Unspecified), TimeZone);
+
     public static DateTime FromUtc(DateTime value)
     {
         DateTime utcValue = value.Kind switch
