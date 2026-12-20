@@ -4,45 +4,230 @@
 @{
     Layout = "_EmployerLayout";
     ViewData["Title"] = "Lịch phỏng vấn";
+    var now = DateTime.UtcNow;
+    DateTime today = VietnamTime.FromUtc(now).Date;
+    string currentUrl = Context.Request.Path + Context.Request.QueryString;
+
+    // Sắp diễn ra: đã chốt giờ và chưa kết thúc. Chờ chọn giờ: đã gửi khung giờ. Còn lại là đã qua / đã hủy.
+    var upcoming = Model
+        .Where(round => round.Status == InterviewStatuses.Scheduled && round.SelectedSlot is { } slot && slot.EndAt > now)
+        .OrderBy(round => round.SelectedSlot!.StartAt)
+        .ToList();
+    var waiting = Model
+        .Where(round => round.Status == InterviewStatuses.SlotsOffered)
+        .OrderBy(round => round.InterviewSlots.Where(slot => slot.StartAt > now).Select(slot => (DateTime?)slot.StartAt).Min() ?? DateTime.MaxValue)
+        .ToList();
+    var past = Model.Except(upcoming).Except(waiting)
+        .OrderByDescending(round => round.SelectedSlot?.StartAt ?? round.UpdatedAt ?? round.CreatedAt)
+        .ToList();
+
+    int todayCount = upcoming.Count(round => VietnamTime.FromUtc(round.SelectedSlot!.StartAt).Date == today);
+    int weekCount = upcoming.Count(round => VietnamTime.FromUtc(round.SelectedSlot!.StartAt).Date < today.AddDays(7));
+
+    string DayLabel(DateTime day) =>
+        day == today ? "Hôm nay · " + InterviewDisplay.FormatDay(day)
+        : day == today.AddDays(1) ? "Ngày mai · " + InterviewDisplay.FormatDay(day)
+        : InterviewDisplay.FormatDay(day);
+
+    bool CanModify(Interview round) => round.IsActive && round.Application.CanUseExistingInterview &&
+        (round.SelectedSlot is null || round.SelectedSlot.StartAt > now);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employer-applications.css" asp-append-version="true" />
 }
 
 <div class="page-heading">
     <div class="page-heading-copy">
         <span class="page-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
-        <h1 class="h3 mb-0">Lịch phỏng vấn</h1>
+        <div>
+            <p class="eyebrow mb-1">Tuyển dụng</p>
+            <h1 class="h3 mb-1">Lịch phỏng vấn</h1>
+            <p class="text-muted mb-0">Các buổi đã chốt giờ, vòng đang chờ ứng viên chọn giờ và lịch sử phỏng vấn của công ty.</p>
+        </div>
     </div>
-    <a class="btn btn-light" asp-action="Index">Ứng viên và đơn nộp</a>
+    <div class="heading-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i> Ứng viên và đơn nộp</a>
+    </div>
 </div>
 
-<div class="panel mt-3">
-    <div class="panel-body">
-        @if (Model.Count == 0)
+<partial name="_ApplicationAlerts" />
+
+<section class="apl-metrics mb-3" aria-label="Tổng quan lịch phỏng vấn">
+    <div class="apl-metric"><div class="apl-metric-label">Hôm nay</div><div class="apl-metric-value">@todayCount</div></div>
+    <div class="apl-metric"><div class="apl-metric-label">7 ngày tới</div><div class="apl-metric-value">@weekCount</div></div>
+    <div class="apl-metric"><div class="apl-metric-label">Chờ ứng viên chọn giờ</div><div class="apl-metric-value">@waiting.Count</div></div>
+    <div class="apl-metric"><div class="apl-metric-label">Đã qua / đã hủy</div><div class="apl-metric-value">@past.Count</div></div>
+</section>
+
+@if (Model.Count == 0)
+{
+    <section class="panel">
+        <div class="panel-body apl-empty">
+            <i class="bi bi-calendar-x" aria-hidden="true"></i>
+            <p class="mb-2">Công ty chưa có lịch phỏng vấn.</p>
+            <a class="btn btn-primary btn-sm" asp-action="Index">Chọn ứng viên để mời phỏng vấn</a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="ivs-section" aria-labelledby="upcoming-heading">
+        <h2 class="ivs-section-title" id="upcoming-heading"><i class="bi bi-calendar-check" aria-hidden="true"></i>Sắp diễn ra <span class="apl-count">@upcoming.Count</span></h2>
+        @if (upcoming.Count == 0)
         {
-            <p class="mb-0">Công ty chưa có lịch phỏng vấn.</p>
+            <p class="apd-empty">Chưa có buổi nào được chốt giờ.</p>
+        }
+        @foreach (var day in upcoming.GroupBy(round => VietnamTime.FromUtc(round.SelectedSlot!.StartAt).Date))
+        {
+            <div class="ivs-day @(day.Key == today ? "is-today" : "")">@DayLabel(day.Key)</div>
+            @foreach (var round in day)
+            {
+                var slot = round.SelectedSlot!;
+                var meeting = InterviewDisplay.SafeMeetingUrl(round.MeetingUrl);
+                <article class="ivs-item">
+                    <div class="ivs-time">
+                        @VietnamTime.FromUtc(slot.StartAt).ToString("HH:mm")
+                        <small>đến @VietnamTime.FromUtc(slot.EndAt).ToString("HH:mm")</small>
+                    </div>
+                    <div class="ivs-who">
+                        <a class="apl-name" asp-action="Details" asp-route-id="@round.ApplicationId" asp-fragment="interviews">@round.Application.StudentProfile.FullName</a>
+                        <div class="apl-sub text-truncate">@JobPostingLocalizationHelper.ResolveContent(round.Application.JobPosting, LanguageCodes.Vietnamese).Title · Vòng @round.RoundNumber · @round.Title</div>
+                        <div class="apl-sub">
+                            <i class="bi @InterviewDisplay.GetModeIcon(round.Mode)" aria-hidden="true"></i> @InterviewDisplay.GetModeLabel(round.Mode)
+                            @if (round.Mode == InterviewModes.Onsite && !string.IsNullOrWhiteSpace(round.Location))
+                            {
+                                <span> · @round.Location</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="ivs-actions">
+                        @if (meeting is not null && slot.StartAt <= now.AddMinutes(30))
+                        {
+                            <a class="btn btn-primary btn-sm" href="@meeting" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video" aria-hidden="true"></i> Vào phòng họp</a>
+                        }
+                        else if (meeting is not null)
+                        {
+                            <a class="btn btn-outline-secondary btn-sm" href="@meeting" target="_blank" rel="noopener noreferrer"><i class="bi bi-link-45deg" aria-hidden="true"></i> Link họp</a>
+                        }
+                        @if (CanModify(round))
+                        {
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-id="@round.ApplicationId" asp-route-interviewId="@round.Id">Đổi lịch</a>
+                            <form method="post" asp-action="CancelInterview" asp-route-id="@round.ApplicationId"
+                                  data-confirm="Hủy buổi phỏng vấn với @round.Application.StudentProfile.FullName?">
+                                <input type="hidden" name="interviewId" value="@round.Id" />
+                                <input type="hidden" name="version" value="@Convert.ToBase64String(round.RowVersion)" />
+                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Hủy</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        }
+    </section>
+
+    <section class="ivs-section" aria-labelledby="waiting-heading">
+        <h2 class="ivs-section-title" id="waiting-heading"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Chờ ứng viên chọn giờ <span class="apl-count">@waiting.Count</span></h2>
+        @if (waiting.Count == 0)
+        {
+            <p class="apd-empty">Không có vòng nào đang chờ ứng viên chọn giờ.</p>
+        }
+        @foreach (var round in waiting)
+        {
+            var open = round.InterviewSlots.Where(slot => slot.StartAt > now).OrderBy(slot => slot.StartAt).ToList();
+            <article class="ivs-item">
+                <div class="ivs-time">
+                    @open.Count
+                    <small>khung giờ còn mở</small>
+                </div>
+                <div class="ivs-who">
+                    <a class="apl-name" asp-action="Details" asp-route-id="@round.ApplicationId" asp-fragment="interviews">@round.Application.StudentProfile.FullName</a>
+                    <div class="apl-sub text-truncate">@JobPostingLocalizationHelper.ResolveContent(round.Application.JobPosting, LanguageCodes.Vietnamese).Title · Vòng @round.RoundNumber · @round.Title</div>
+                    @if (open.Count > 0)
+                    {
+                        <div class="ivf-chips mt-1">
+                            @foreach (var slot in open.Take(4))
+                            {
+                                <span class="ivf-chip is-static">@VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM HH:mm")</span>
+                            }
+                            @if (open.Count > 4)
+                            {
+                                <span class="apl-sub align-self-center">+@(open.Count - 4)</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="apl-sub text-danger">Mọi khung giờ đã qua, hãy đổi lịch để gửi khung giờ mới.</div>
+                    }
+                </div>
+                <div class="ivs-actions">
+                    @if (CanModify(round))
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-id="@round.ApplicationId" asp-route-interviewId="@round.Id">Đổi lịch</a>
+                        <form method="post" asp-action="CancelInterview" asp-route-id="@round.ApplicationId"
+                              data-confirm="Hủy vòng phỏng vấn với @round.Application.StudentProfile.FullName?">
+                            <input type="hidden" name="interviewId" value="@round.Id" />
+                            <input type="hidden" name="version" value="@Convert.ToBase64String(round.RowVersion)" />
+                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Hủy</button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+
+    <section class="ivs-section" aria-labelledby="past-heading">
+        <h2 class="ivs-section-title" id="past-heading"><i class="bi bi-clock-history" aria-hidden="true"></i>Đã qua và đã hủy <span class="apl-count">@past.Count</span></h2>
+        @if (past.Count == 0)
+        {
+            <p class="apd-empty">Chưa có buổi phỏng vấn nào đã qua.</p>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr><th scope="col">Ứng viên</th><th scope="col">Vòng phỏng vấn</th><th scope="col">Giờ đã chọn</th><th scope="col">Trạng thái</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var round in Model)
-                        {
-                            <tr>
-                                <td>
-                                    <a class="fw-semibold" asp-action="Details" asp-route-id="@round.ApplicationId" asp-fragment="interviews">@round.Application.StudentProfile.FullName</a>
-                                    <div class="small text-muted">@JobPostingLocalizationHelper.ResolveContent(round.Application.JobPosting, LanguageCodes.Vietnamese).Title</div>
-                                </td>
-                                <td>@round.RoundNumber · @round.Title</td>
-                                <td>@(round.SelectedSlot is { } slot ? VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM/yyyy HH:mm") : "—")</td>
-                                <td><span class="badge text-bg-light border">@InterviewDisplay.GetStatusLabel(round.Status)</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+            <section class="panel">
+                <div class="panel-body p-0">
+                    <div class="table-responsive">
+                        <table class="table apl-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="ps-3">Ứng viên</th>
+                                    <th scope="col">Vòng</th>
+                                    <th scope="col" class="apl-shrink">Thời gian</th>
+                                    <th scope="col" class="apl-shrink pe-3">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var round in past)
+                                {
+                                    <tr>
+                                        <td class="ps-3">
+                                            <a class="apl-name" asp-action="Details" asp-route-id="@round.ApplicationId" asp-fragment="interviews">@round.Application.StudentProfile.FullName</a>
+                                            <div class="apl-sub">@JobPostingLocalizationHelper.ResolveContent(round.Application.JobPosting, LanguageCodes.Vietnamese).Title</div>
+                                        </td>
+                                        <td>Vòng @round.RoundNumber · @round.Title</td>
+                                        <td class="apl-shrink">@(round.SelectedSlot is { } slot ? VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                                        @{ bool happened = round.Status == InterviewStatuses.Scheduled; }
+                                        <td class="apl-shrink pe-3"><span class="iv-status @(happened ? "is-done" : InterviewDisplay.GetStatusCss(round.Status))">@(happened ? "Đã diễn ra" : InterviewDisplay.GetStatusLabel(round.Status))</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         }
-    </div>
-</div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        // Hỏi lại trước khi hủy; chặn gửi hai lần.
+        document.querySelectorAll("form[data-confirm]").forEach(form => form.addEventListener("submit", event => {
+            if (!confirm(form.dataset.confirm)) { event.preventDefault(); return; }
+            form.querySelector("button[type=submit]").disabled = true;
+        }));
+    </script>
+}

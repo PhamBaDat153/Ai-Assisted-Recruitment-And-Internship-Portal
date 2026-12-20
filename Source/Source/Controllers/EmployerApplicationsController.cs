@@ -17,10 +17,11 @@ public sealed class EmployerApplicationsController(
     ICompanyRecruiterService recruiters,
     IJobPostingService jobs,
     IApplicationService applications,
-    IInterviewService interviews) : Controller
+    IInterviewService interviews,
+    IMatchingResultService matchingResults) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(Guid? jobId, byte? statusId)
+    public async Task<IActionResult> Index(Guid? jobId, byte? statusId, string? sort)
     {
         EmployerContext? employer = await GetEmployerAsync();
         if (employer is null) return Forbid();
@@ -31,13 +32,73 @@ public sealed class EmployerApplicationsController(
             : postings.Find(posting => posting.Status == JobPostingStatuses.Published) ?? postings.FirstOrDefault();
         if (jobId.HasValue && selected is null) return NotFound();
 
+        string sortKey = sort is EmployerApplicationsViewModel.SortNewest or EmployerApplicationsViewModel.SortOldest
+            ? sort
+            : EmployerApplicationsViewModel.SortScore;
+        List<ApplicationStatus> statuses = await applications.GetStatusesAsync();
+        if (selected is null)
+        {
+            return View(new EmployerApplicationsViewModel
+            {
+                Postings = postings,
+                SelectedStatus = statusId,
+                Sort = sortKey,
+                Statuses = statuses
+            });
+        }
+
+        // Toàn bộ hồ sơ của tin (để đếm theo trạng thái và xếp hạng), rồi mới lọc theo trạng thái đang chọn.
+        List<Application> all = await applications.GetByJobPostingAsync(selected.Id, null);
+        Dictionary<Guid, MatchingResult> scores = await matchingResults.GetLatestForCVsAsync(
+            selected.Id, all.Select(application => application.CVId).Distinct().ToList());
+
+        // Hạng theo điểm matching đã đánh giá (cao nhất = 1; điểm bằng nhau cùng hạng). Hồ sơ chưa có điểm không xếp hạng.
+        List<decimal> rankedScores = all
+            .Where(application => scores.ContainsKey(application.CVId))
+            .Select(application => scores[application.CVId].Score)
+            .OrderByDescending(score => score)
+            .ToList();
+
+        List<EmployerApplicantRow> rows = all
+            .Where(application => statusId is null || application.CurrentStatusId == statusId)
+            .Select(application =>
+            {
+                MatchingResult? match = scores.GetValueOrDefault(application.CVId);
+                return new EmployerApplicantRow
+                {
+                    Application = application,
+                    Match = match,
+                    Rank = match is null ? null : rankedScores.IndexOf(match.Score) + 1,
+                    NextStatuses = GetNextStatuses(application.CurrentStatusId, application.Interviews, statuses)
+                };
+            })
+            .ToList();
+
+        rows = sortKey switch
+        {
+            EmployerApplicationsViewModel.SortNewest => rows.OrderByDescending(row => row.Application.SubmittedAt).ToList(),
+            EmployerApplicationsViewModel.SortOldest => rows.OrderBy(row => row.Application.SubmittedAt).ToList(),
+            _ => rows
+                .OrderBy(row => row.Match is null)
+                .ThenByDescending(row => row.Match?.Score)
+                .ThenBy(row => row.Application.SubmittedAt)
+                .ToList()
+        };
+
         return View(new EmployerApplicationsViewModel
         {
             Postings = postings,
             SelectedPosting = selected,
             SelectedStatus = statusId,
-            Statuses = await applications.GetStatusesAsync(),
-            Applications = selected is null ? [] : await applications.GetByJobPostingAsync(selected.Id, statusId)
+            Sort = sortKey,
+            Statuses = statuses,
+            Rows = rows,
+            TotalCount = all.Count,
+            StatusCounts = all.GroupBy(application => application.CurrentStatusId)
+                .ToDictionary(group => group.Key, group => group.Count()),
+            ScoredCount = rankedScores.Count,
+            AverageScore = rankedScores.Count == 0 ? null : Math.Round(rankedScores.Average(), 1),
+            TopScore = rankedScores.Count == 0 ? null : rankedScores[0]
         });
     }
 
@@ -51,16 +112,14 @@ public sealed class EmployerApplicationsController(
         if (application is null) return NotFound();
 
         List<Interview> rounds = await interviews.GetByApplicationAsync(id);
+        MatchingResult? latestMatch = await matchingResults.GetLatestAsync(application.CVId, application.JobPostingId);
         return View(new ApplicationDetailViewModel
         {
+            Match = latestMatch is null ? null : await matchingResults.GetDetailAsync(latestMatch.Id),
             Application = application,
             History = await applications.GetHistoryAsync(id),
             Interviews = rounds,
-            NextStatuses = (await applications.GetStatusesAsync())
-                .Where(status => CanChangeStatus(application.CurrentStatusId, status.Id))
-                .Where(status => status.Id != ApplicationStatusIds.Offered ||
-                    !rounds.Any(round => round.Status == InterviewStatuses.SlotsOffered))
-                .ToList(),
+            NextStatuses = GetNextStatuses(application.CurrentStatusId, rounds, await applications.GetStatusesAsync()),
             CanCreateInterview = application.CanProposeInterview && !rounds.Any(round => round.IsActive)
         });
     }
@@ -79,7 +138,7 @@ public sealed class EmployerApplicationsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateStatus(Guid id, byte statusId, byte expectedStatus, string? note)
+    public async Task<IActionResult> UpdateStatus(Guid id, byte statusId, byte expectedStatus, string? note, string? returnUrl)
     {
         EmployerContext? employer = await GetEmployerAsync();
         if (employer is null) return Forbid();
@@ -87,11 +146,16 @@ public sealed class EmployerApplicationsController(
         Application? application = await FindApplicationAsync(id, employer.CompanyId);
         if (application is null) return NotFound();
 
+        // Cập nhật từ danh sách ứng viên thì quay lại đúng danh sách (giữ bộ lọc); còn lại về trang chi tiết.
+        IActionResult Back() => !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction(nameof(Details), new { id });
+
         if (!ModelState.IsValid || note?.Length > 1000 ||
             application.CurrentStatusId != expectedStatus || !CanChangeStatus(application.CurrentStatusId, statusId))
         {
             TempData["ErrorMessage"] = "Trạng thái không còn phù hợp hoặc ghi chú dài hơn 1.000 ký tự.";
-            return RedirectToAction(nameof(Details), new { id });
+            return Back();
         }
 
         try
@@ -108,7 +172,7 @@ public sealed class EmployerApplicationsController(
             TempData["ErrorMessage"] = ex.Message;
         }
 
-        return RedirectToAction(nameof(Details), new { id });
+        return Back();
     }
 
     [HttpGet]
@@ -132,7 +196,8 @@ public sealed class EmployerApplicationsController(
         var model = new InterviewFormViewModel
         {
             ApplicationId = id,
-            ApplicantName = application.StudentProfile.FullName
+            ApplicantName = application.StudentProfile.FullName,
+            JobTitle = JobPostingLocalizationHelper.ResolveContent(application.JobPosting, LanguageCodes.Vietnamese).Title
         };
 
         if (interviewId.HasValue)
@@ -147,6 +212,8 @@ public sealed class EmployerApplicationsController(
             }
 
             model.InterviewId = interview.Id;
+            model.RoundNumber = interview.RoundNumber;
+            model.CurrentSlotStart = interview.SelectedSlot is { } booked ? VietnamTime.FromUtc(booked.StartAt) : null;
             model.Version = Convert.ToBase64String(interview.RowVersion);
             model.Title = interview.Title;
             model.Mode = interview.Mode;
@@ -182,10 +249,13 @@ public sealed class EmployerApplicationsController(
         {
             Interview? interview = await interviews.GetDetailAsync(model.InterviewId.Value);
             if (interview is null || interview.ApplicationId != id) return NotFound();
+            model.RoundNumber = interview.RoundNumber;
+            model.CurrentSlotStart = interview.SelectedSlot is { } booked ? VietnamTime.FromUtc(booked.StartAt) : null;
         }
 
         model.ApplicationId = id;
         model.ApplicantName = application.StudentProfile.FullName;
+        model.JobTitle = JobPostingLocalizationHelper.ResolveContent(application.JobPosting, LanguageCodes.Vietnamese).Title;
         if (model.StartTimes.Count > 10)
         {
             ModelState.AddModelError(string.Empty, "Chỉ đề xuất tối đa 10 khung giờ cho một vòng.");
@@ -242,7 +312,7 @@ public sealed class EmployerApplicationsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CancelInterview(Guid id, Guid interviewId, string? version)
+    public async Task<IActionResult> CancelInterview(Guid id, Guid interviewId, string? version, string? returnUrl)
     {
         EmployerContext? employer = await GetEmployerAsync();
         if (employer is null) return Forbid();
@@ -267,7 +337,10 @@ public sealed class EmployerApplicationsController(
             TempData["ErrorMessage"] = ex.Message;
         }
 
-        return RedirectToAction(nameof(Details), null, new { id }, "interviews");
+        // Hủy từ trang Lịch phỏng vấn thì quay lại trang đó.
+        return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction(nameof(Details), null, new { id }, "interviews");
     }
 
     private async Task<Application?> FindApplicationAsync(Guid id, Guid companyId)
@@ -296,6 +369,17 @@ public sealed class EmployerApplicationsController(
         ApplicationStatusIds.Offered => next is ApplicationStatusIds.Hired or ApplicationStatusIds.Rejected,
         _ => false
     };
+
+    // Các trạng thái được chuyển tới từ trạng thái hiện tại.
+    // Chưa cho "Đề nghị nhận việc" khi còn vòng phỏng vấn đang chờ ứng viên chọn giờ.
+    private static List<ApplicationStatus> GetNextStatuses(byte current, IEnumerable<Interview> rounds, IEnumerable<ApplicationStatus> statuses)
+    {
+        bool waitingForSlot = rounds.Any(round => round.Status == InterviewStatuses.SlotsOffered);
+        return statuses
+            .Where(status => CanChangeStatus(current, status.Id))
+            .Where(status => status.Id != ApplicationStatusIds.Offered || !waitingForSlot)
+            .ToList();
+    }
 
     private static bool CanModify(Interview interview) => interview.IsActive &&
         (interview.SelectedSlot is null || interview.SelectedSlot.StartAt > DateTime.UtcNow);

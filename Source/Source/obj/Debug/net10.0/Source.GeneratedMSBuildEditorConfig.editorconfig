@@ -111,6 +111,26 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ1ZcUmV2aWV3U2tpbGxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/EmployerApplications/CvDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJBcHBsaWNhdGlvbnNcQ3ZEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/EmployerApplications/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJBcHBsaWNhdGlvbnNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/EmployerApplications/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJBcHBsaWNhdGlvbnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/EmployerApplications/Interviews.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJBcHBsaWNhdGlvbnNcSW50ZXJ2aWV3cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/EmployerApplications/Schedule.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJBcHBsaWNhdGlvbnNcU2NoZWR1bGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/EmployerDashboard/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJEYXNoYm9hcmRcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -143,6 +163,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Jobs/_Apply.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xfQXBwbHkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Jobs/_CvJobMatch.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xfQ3ZKb2JNYXRjaC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -161,6 +185,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_AdminSidebar.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BZG1pblNpZGViYXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_ApplicationAlerts.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BcHBsaWNhdGlvbkFsZXJ0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_ApplicationHistory.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BcHBsaWNhdGlvbkhpc3RvcnkuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_AuthLayout.cshtml]
@@ -191,6 +223,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9IZWFkZXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_InterviewSummary.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9JbnRlcnZpZXdTdW1tYXJ5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_LandingFooter.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYW5kaW5nRm9vdGVyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -209,6 +245,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/StudentApplications/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudEFwcGxpY2F0aW9uc1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/StudentApplications/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudEFwcGxpY2F0aW9uc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Projects/School/Advanced Web Application Development/Do An Web/Ai-Assisted-Recruitment-And-Internship-Portal/Source/Source/Views/StudentProfile/Education.cshtml]

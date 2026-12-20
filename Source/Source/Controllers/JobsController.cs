@@ -6,6 +6,7 @@ using Source.Models.AI;
 using Source.Models.Entities;
 using Source.Models.Search;
 using Source.Models.ViewModels;
+using Source.Services;
 using Source.Services.Interfaces;
 using Source.Utilities;
 
@@ -296,7 +297,7 @@ namespace Source.Controllers
                 CompanySizeLabel = PublicJobDetailViewModel.GetCompanySizeLabel(company.CompanySize, normalizedLang),
                 CompanyAddressDisplay = FormatAddress(company.StreetAddress, company.WardCodeNavigation?.Name, company.ProvinceCodeNavigation?.Name),
                 JobAddressDisplay = FormatAddress(posting.StreetAddress, posting.WardCodeNavigation?.Name, posting.ProvinceCodeNavigation?.Name),
-                CvMatch = await BuildCvMatchViewModelAsync(posting, cvId, student),
+                CvMatch = await BuildCvMatchViewModelAsync(posting, tags, cvId, student),
                 ApplicationId = application?.Id
             };
 
@@ -341,7 +342,7 @@ namespace Source.Controllers
         }
 
         // Dữ liệu khối so sánh CV: chỉ sinh viên đăng nhập mới có CV để so sánh.
-        private async Task<JobCvMatchViewModel> BuildCvMatchViewModelAsync(JobPosting posting, Guid? cvId, StudentProfile? profile)
+        private async Task<JobCvMatchViewModel> BuildCvMatchViewModelAsync(JobPosting posting, List<RecruitmentTag> postingTags, Guid? cvId, StudentProfile? profile)
         {
             bool isAuthenticated = User.Identity?.IsAuthenticated == true;
             bool isStudent = isAuthenticated && User.IsInRole(AppRoles.Student);
@@ -361,9 +362,20 @@ namespace Source.Controllers
                 ?? cvs.FirstOrDefault();
 
             CvJobMatchSnapshot? latest = selected == null ? null : await _cvJobMatchService.GetLatestAsync(selected.Id, posting.Id);
-            bool isStale = latest != null
-                && ((posting.UpdatedAt ?? posting.CreatedAt) > latest.Result.ComputedAt
-                    || (selected!.ParsedAt.HasValue && selected.ParsedAt.Value > latest.Result.ComputedAt));
+            bool isStale = latest != null && CvJobMatchRules.IsStale(latest.Result, posting, selected!);
+
+            // Luật tag (giống bước kiểm tra khi nộp): tin có tag thì CV phải có ít nhất một tag trùng.
+            Dictionary<Guid, bool> tagMatches = new Dictionary<Guid, bool>();
+            if (postingTags.Count > 0 && cvs.Count > 0)
+            {
+                HashSet<Guid> postingTagIds = postingTags.Select(tag => tag.Id).ToHashSet();
+                Dictionary<Guid, List<RecruitmentTag>> cvTags = await _recruitmentTagService.GetByCVsAsync(cvs.Select(cv => cv.Id).ToList());
+                foreach (CV cv in cvs)
+                {
+                    tagMatches[cv.Id] = cvTags.TryGetValue(cv.Id, out List<RecruitmentTag>? tagsOfCv)
+                        && tagsOfCv.Any(tag => postingTagIds.Contains(tag.Id));
+                }
+            }
 
             return new JobCvMatchViewModel
             {
@@ -373,7 +385,10 @@ namespace Source.Controllers
                 Cvs = cvs,
                 SelectedCv = selected,
                 Latest = latest,
-                IsStale = isStale
+                IsStale = isStale,
+                MinAiMatchScore = posting.MinAiMatchScore,
+                ApplyGates = await _cvJobMatchService.GetApplyGatesAsync(posting, cvs),
+                TagMatches = tagMatches
             };
         }
 

@@ -31,6 +31,8 @@ public partial class JobPosting
 
     public byte? DurationMonths { get; set; }
 
+    public byte? MinAiMatchScore { get; set; }
+
     public int ProvinceCode { get; set; }
 
     public int? WardCode { get; set; }

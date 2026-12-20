@@ -23,6 +23,7 @@ namespace Source.Services
         private readonly IStudentProfileRepository _studentProfileRepository;
         private readonly IRecruitmentTagRepository _tagRepository;
         private readonly IInterviewRepository _interviewRepository;
+        private readonly IMatchingResultRepository _matchingResultRepository;
 
         public ApplicationService(
             IApplicationRepository applicationRepository,
@@ -32,8 +33,10 @@ namespace Source.Services
             ICVRepository cvRepository,
             IStudentProfileRepository studentProfileRepository,
             IRecruitmentTagRepository tagRepository,
-            IInterviewRepository interviewRepository)
+            IInterviewRepository interviewRepository,
+            IMatchingResultRepository matchingResultRepository)
         {
+            _matchingResultRepository = matchingResultRepository;
             _tagRepository = tagRepository;
             _interviewRepository = interviewRepository;
             _applicationRepository = applicationRepository;
@@ -121,6 +124,27 @@ namespace Source.Services
             {
                 throw new InvalidOperationException(
                     "CV này chưa có tag ngành phù hợp với tin tuyển dụng. Hãy gắn tag tương ứng cho CV trong trang Quản lý CV rồi nộp lại.");
+            }
+
+            // Bước 2c: tin đặt mức phù hợp AI tối thiểu thì CV phải được AI đánh giá đạt ngưỡng (kết quả còn hiệu lực).
+            if (posting.MinAiMatchScore.HasValue)
+            {
+                MatchingResult? latestMatch = await _matchingResultRepository.GetLatestAsync(cvId, jobPostingId);
+                CvApplyGate gate = CvJobMatchRules.Evaluate(posting, cv, latestMatch);
+                switch (gate.Status)
+                {
+                    case CvApplyGateStatus.NotEvaluated:
+                        throw new InvalidOperationException(
+                            $"Nhà tuyển dụng yêu cầu CV phù hợp tối thiểu {gate.MinScore}% theo đánh giá AI. "
+                            + "Hãy bấm \"Đánh giá mức độ phù hợp bằng AI\" cho CV này rồi nộp lại.");
+                    case CvApplyGateStatus.Stale:
+                        throw new InvalidOperationException(
+                            "Tin tuyển dụng hoặc CV đã thay đổi sau lần đánh giá AI gần nhất. Hãy đánh giá lại rồi nộp hồ sơ.");
+                    case CvApplyGateStatus.BelowMinimum:
+                        throw new InvalidOperationException(
+                            $"CV này đạt {gate.Score}%, chưa đủ mức phù hợp tối thiểu {gate.MinScore}% nhà tuyển dụng yêu cầu. "
+                            + "Hãy chọn CV khác hoặc cập nhật CV rồi đánh giá lại.");
+                }
             }
 
             // Bước 3: mỗi sinh viên chỉ ứng tuyển một lần cho mỗi tin.

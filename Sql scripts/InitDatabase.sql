@@ -493,6 +493,7 @@ CREATE TABLE dbo.JobPostings (
     IsSalaryNegotiable          BIT            NOT NULL CONSTRAINT DF_JobPostings_IsSalaryNegotiable DEFAULT (0),  -- Lương thỏa thuận
     Headcount                   SMALLINT       NOT NULL CONSTRAINT DF_JobPostings_Headcount DEFAULT (1),  -- Số lượng cần tuyển (chỉ để hiển thị)
     DurationMonths              TINYINT        NULL,  -- Thời gian thực tập / thử việc (tháng)
+    MinAiMatchScore             TINYINT        NULL,  -- Mức phù hợp AI tối thiểu (1-100) để được ứng tuyển; NULL = không yêu cầu
     ProvinceCode                INT            NOT NULL,  -- Tỉnh / thành phố làm việc
     WardCode                    INT            NULL,  -- Phường / xã làm việc
     StreetAddress               NVARCHAR(255)  NULL,  -- Số nhà, tên đường
@@ -522,7 +523,8 @@ CREATE TABLE dbo.JobPostings (
     CONSTRAINT CK_JobPostings_SalaryMin CHECK (SalaryMin IS NULL OR SalaryMin >= 0),
     CONSTRAINT CK_JobPostings_SalaryRange CHECK (SalaryMax IS NULL OR SalaryMin IS NULL OR SalaryMax >= SalaryMin),
     CONSTRAINT CK_JobPostings_SalaryOrNegotiable CHECK (IsSalaryNegotiable = 1 OR SalaryMin IS NOT NULL),
-    CONSTRAINT CK_JobPostings_Headcount CHECK (Headcount >= 1)
+    CONSTRAINT CK_JobPostings_Headcount CHECK (Headcount >= 1),
+    CONSTRAINT CK_JobPostings_MinAiMatchScore CHECK (MinAiMatchScore IS NULL OR MinAiMatchScore BETWEEN 1 AND 100)
 );
 CREATE INDEX IX_JobPostings_Search ON dbo.JobPostings (Status, ApplicationDeadline)
     INCLUDE (CompanyId, JobType, WorkMode, ProvinceCode, IndustryId) WHERE DeletedAt IS NULL;

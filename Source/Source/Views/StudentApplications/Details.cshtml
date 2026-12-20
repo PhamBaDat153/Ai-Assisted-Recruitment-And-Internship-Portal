@@ -31,41 +31,100 @@
                 }
             </section>
 
-            <section class="ut-card" id="interviews">
-                <h2 class="h5 mb-3">Lịch phỏng vấn</h2>
+            <section class="ut-card" id="interviews" aria-labelledby="interviews-heading">
+                <h2 class="h5 mb-3" id="interviews-heading">Lịch phỏng vấn</h2>
                 @if (Model.Interviews.Count == 0)
                 {
-                    <p class="text-muted mb-0">Bạn chưa có lịch phỏng vấn cho đơn này.</p>
+                    <p class="text-muted mb-0">Bạn chưa có lịch phỏng vấn cho đơn này. Khi nhà tuyển dụng gửi khung giờ, bạn sẽ chọn giờ tại đây.</p>
                 }
-                @foreach (var round in Model.Interviews)
+                @foreach (var round in Model.Interviews.OrderByDescending(round => round.RoundNumber))
                 {
-                    <article class="border rounded p-3 mb-2">
-                        <partial name="_InterviewSummary" model="round" />
+                    var meeting = InterviewDisplay.SafeMeetingUrl(round.MeetingUrl);
+                    <article class="ivp-round @(round.IsActive ? "" : "is-inactive")">
+                        <div class="ivp-head">
+                            <div>
+                                <div class="ivp-title">Vòng @round.RoundNumber · @round.Title</div>
+                                <div class="ivp-meta">
+                                    <span><i class="bi @InterviewDisplay.GetModeIcon(round.Mode)" aria-hidden="true"></i> @InterviewDisplay.GetModeLabel(round.Mode)</span>
+                                    <span><i class="bi bi-hourglass" aria-hidden="true"></i> @round.DurationMinutes phút</span>
+                                </div>
+                            </div>
+                            <span class="ivp-status @InterviewDisplay.GetStatusCss(round.Status)">@InterviewDisplay.GetStatusLabel(round.Status)</span>
+                        </div>
+
                         @if (round.Status == InterviewStatuses.SlotsOffered && application.CanUseExistingInterview)
                         {
                             var slots = round.InterviewSlots.Where(slot => !slot.IsBooked && slot.StartAt > now).OrderBy(slot => slot.StartAt).ToList();
                             @if (slots.Count == 0)
                             {
-                                <p class="text-muted mb-0">Không còn khung giờ có thể chọn.</p>
+                                <p class="ivp-note">Các khung giờ đã qua. Nhà tuyển dụng sẽ gửi khung giờ mới.</p>
                             }
                             else
                             {
-                                <form method="post" asp-action="SelectSlot" asp-route-id="@application.Id" class="d-flex flex-wrap align-items-end gap-2">
+                                <form method="post" asp-action="SelectSlot" asp-route-id="@application.Id" data-ivp-form>
                                     <input type="hidden" name="interviewId" value="@round.Id" />
                                     <input type="hidden" name="version" value="@Convert.ToBase64String(round.RowVersion)" />
-                                    <div>
-                                        <label class="form-label" for="slot-@round.Id">Khung giờ (giờ Việt Nam)</label>
-                                        <select class="form-select" id="slot-@round.Id" name="slotId" required>
-                                            <option value="">Chọn khung giờ</option>
-                                            @foreach (var slot in slots)
-                                            {
-                                                <option value="@slot.Id">@VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM/yyyy HH:mm")–@VietnamTime.FromUtc(slot.EndAt).ToString("HH:mm")</option>
-                                            }
-                                        </select>
+                                    <fieldset>
+                                        <legend class="ivp-legend">Chọn một khung giờ phù hợp (giờ Việt Nam)</legend>
+                                        @foreach (var day in slots.GroupBy(slot => VietnamTime.FromUtc(slot.StartAt).Date))
+                                        {
+                                            <div class="ivp-day">@InterviewDisplay.FormatDay(day.Key)</div>
+                                            <div class="ivp-slots">
+                                                @foreach (var slot in day)
+                                                {
+                                                    <label class="ivp-slot">
+                                                        <input type="radio" name="slotId" value="@slot.Id" required />
+                                                        <span>
+                                                            <strong>@VietnamTime.FromUtc(slot.StartAt).ToString("HH:mm")</strong>
+                                                            <small>đến @VietnamTime.FromUtc(slot.EndAt).ToString("HH:mm")</small>
+                                                        </span>
+                                                    </label>
+                                                }
+                                            </div>
+                                        }
+                                    </fieldset>
+                                    <div class="ivp-actions">
+                                        <button type="submit" class="ut-btn ut-btn-primary" data-ivp-submit disabled>Xác nhận giờ đã chọn</button>
+                                        <span class="ivp-note mb-0" data-ivp-chosen>Chưa chọn khung giờ.</span>
                                     </div>
-                                    <button type="submit" class="ut-btn ut-btn-primary">Xác nhận giờ</button>
                                 </form>
                             }
+                        }
+                        else if (round.SelectedSlot is { } booked)
+                        {
+                            var start = VietnamTime.FromUtc(booked.StartAt);
+                            <div class="ivp-booked @(round.Status == InterviewStatuses.Scheduled ? "" : "is-muted")">
+                                <div class="ivp-date" aria-hidden="true"><b>@start.ToString("dd")</b><small>Tháng @start.Month</small></div>
+                                <div class="ivp-booked-body">
+                                    <div class="ivp-booked-day">@InterviewDisplay.FormatDay(start)</div>
+                                    <div class="ivp-booked-time">@start.ToString("HH:mm") – @VietnamTime.FromUtc(booked.EndAt).ToString("HH:mm")</div>
+                                    @if (round.Status == InterviewStatuses.Scheduled)
+                                    {
+                                        @if (round.Mode == InterviewModes.Online && meeting is not null)
+                                        {
+                                            <a class="ut-btn ut-btn-primary ut-btn-sm mt-2" href="@meeting" target="_blank" rel="noopener noreferrer">
+                                                <i class="bi bi-camera-video" aria-hidden="true"></i> Vào phòng họp
+                                            </a>
+                                        }
+                                        else if (round.Mode == InterviewModes.Onsite && !string.IsNullOrWhiteSpace(round.Location))
+                                        {
+                                            <div class="ivp-place"><i class="bi bi-geo-alt" aria-hidden="true"></i> @round.Location</div>
+                                        }
+                                        else if (round.Mode == InterviewModes.Phone)
+                                        {
+                                            <div class="ivp-place"><i class="bi bi-telephone" aria-hidden="true"></i> Nhà tuyển dụng sẽ gọi cho bạn vào giờ này.</div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            @if (round.Status == InterviewStatuses.Scheduled && booked.StartAt > now)
+                            {
+                                <p class="ivp-note">Nếu cần đổi giờ, hãy liên hệ nhà tuyển dụng. Khi nhà tuyển dụng gửi lịch mới, bạn sẽ chọn lại tại đây.</p>
+                            }
+                        }
+                        else if (round.Status == InterviewStatuses.Cancelled)
+                        {
+                            <p class="ivp-note">Nhà tuyển dụng đã hủy vòng phỏng vấn này.</p>
                         }
                     </article>
                 }
@@ -76,3 +135,21 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll("[data-ivp-form]").forEach(form => {
+            const submit = form.querySelector("[data-ivp-submit]");
+            const chosen = form.querySelector("[data-ivp-chosen]");
+            form.addEventListener("change", () => {
+                const picked = form.querySelector("input[name=slotId]:checked");
+                if (!picked) return;
+                const day = picked.closest(".ivp-slots").previousElementSibling.textContent.trim();
+                const time = picked.nextElementSibling.querySelector("strong").textContent.trim();
+                submit.disabled = false;
+                chosen.textContent = `Đã chọn: ${day} lúc ${time}`;
+            });
+            form.addEventListener("submit", () => { submit.disabled = true; });
+        });
+    </script>
+}

@@ -525,6 +525,10 @@ namespace Source.Services
             {
                 throw new ArgumentException("Số lượng tuyển phải từ 1 trở lên.");
             }
+            if (data.MinAiMatchScore != null && (data.MinAiMatchScore < 1 || data.MinAiMatchScore > 100))
+            {
+                throw new ArgumentException("Mức phù hợp AI tối thiểu phải từ 1 đến 100%.");
+            }
         }
 
         // Kiểm tra nội dung tin không bỏ trống các phần bắt buộc.
@@ -551,6 +555,7 @@ namespace Source.Services
             target.IsSalaryNegotiable = source.IsSalaryNegotiable;
             target.Headcount = source.Headcount;
             target.DurationMonths = source.DurationMonths;
+            target.MinAiMatchScore = source.MinAiMatchScore;
             target.ProvinceCode = source.ProvinceCode;
             target.WardCode = source.WardCode;
             target.StreetAddress = TextHelper.TrimOrNull(source.StreetAddress);

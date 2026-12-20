@@ -46,12 +46,15 @@ namespace Source.Services
             _httpClient.Timeout = TimeSpan.FromSeconds(Math.Clamp(_options.TimeoutSeconds, 10, 600));
         }
 
+        // Tiền tố ModelVersion của mọi kết quả do Gemini tạo (dùng để nhận ra kết quả AI).
+        public const string ModelVersionPrefix = "gemini:";
+
         // Tên model, ghi vào cột ModelVersion (tối đa 50 ký tự).
         public string ModelVersion
         {
             get
             {
-                string version = "gemini:" + _options.Model.Trim();
+                string version = ModelVersionPrefix + _options.Model.Trim();
                 return version.Length <= 50 ? version : version[..50];
             }
         }

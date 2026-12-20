@@ -28,6 +28,19 @@ namespace Source.Services
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
 
+        public async Task<Dictionary<Guid, CvApplyGate>> GetApplyGatesAsync(JobPosting posting, IEnumerable<CV> cvs)
+        {
+            Dictionary<Guid, CvApplyGate> gates = new Dictionary<Guid, CvApplyGate>();
+            foreach (CV cv in cvs)
+            {
+                MatchingResult? latest = posting.MinAiMatchScore.HasValue
+                    ? await matchingResultService.GetLatestAsync(cv.Id, posting.Id)
+                    : null;
+                gates[cv.Id] = CvJobMatchRules.Evaluate(posting, cv, latest);
+            }
+            return gates;
+        }
+
         public async Task<CvJobMatchSnapshot?> GetLatestAsync(Guid cvId, Guid jobPostingId)
         {
             MatchingResult? result = await matchingResultService.GetLatestAsync(cvId, jobPostingId);

@@ -251,6 +251,47 @@
             color: var(--ut-muted);
             font-size: 0.78rem;
         }
+        .cvm-gate {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 0 8px 8px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+        .cvm-gate.is-pass { color: #1a7f4b; }
+        .cvm-gate.is-fail { color: var(--ut-red); }
+
+        /* Ngưỡng phù hợp AI ở khối ứng tuyển. */
+        .apply-gate-note {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: var(--ut-radius);
+            background: var(--ut-blue-soft);
+            font-size: 0.875rem;
+        }
+        .apply-gate-note > .bi { color: var(--ut-blue); line-height: 1.4; }
+        .apply-gate-rules { margin: 0; padding-left: 1.1rem; }
+        .apply-gate-rules li + li { margin-top: 2px; }
+        .apply-gate-alert [hidden] { display: none; }
+        .apply-gate-alert {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border: 1px solid #f1c27d;
+            border-left: 4px solid #b26a00;
+            border-radius: var(--ut-radius);
+            background: #fff8ec;
+            font-size: 0.875rem;
+        }
+        .apply-gate-alert[hidden] { display: none; }
+        .apply-gate-alert > .bi { color: #b26a00; font-size: 1.1rem; line-height: 1.3; }
+        .apply-gate-alert strong { display: block; margin-bottom: 2px; color: #7a4a00; }
+        [data-apply-submit]:disabled { opacity: 0.5; cursor: not-allowed; }
+
         @@media (max-width: 575.98px) {
             .cvm-result { flex-direction: column; align-items: flex-start; }
             .cvm-columns { grid-template-columns: minmax(0, 1fr); }
@@ -474,6 +515,13 @@
                             <strong>@posting.DurationMonths @(isEn ? "months" : "tháng")</strong>
                         </li>
                     }
+                    @if (posting.MinAiMatchScore.HasValue)
+                    {
+                        <li>
+                            <span>@(isEn ? "Min. AI match to apply" : "Phù hợp AI tối thiểu")</span>
+                            <strong>@posting.MinAiMatchScore%</strong>
+                        </li>
+                    }
                     <li>
                         <span>@(isEn ? "Published date" : "Ngày đăng tin")</span>
                         <strong>
@@ -599,6 +647,36 @@
                 if (overlay) overlay.hidden = true;
                 clearInterval(timer);
                 document.querySelectorAll("[data-cvm-form] button[type=submit]").forEach(button => button.disabled = false);
+            });
+        })();
+
+        // Khối ứng tuyển: CV chưa đạt mức phù hợp AI tối thiểu thì khóa nút nộp và chỉ cách đánh giá.
+        (() => {
+            const form = document.querySelector("[data-apply-form]");
+            const select = form?.querySelector("#apply-cv");
+            const submit = form?.querySelector("[data-apply-submit]");
+            const message = form?.querySelector("#apply-gate-msg");
+            if (!select || !submit || !message) return;
+            const title = message.querySelector("[data-apply-gate-title]");
+            const text = message.querySelector("[data-apply-gate-text]");
+            const link = message.querySelector("[data-apply-gate-link]");
+            const linkLabel = message.querySelector("[data-apply-gate-label]");
+            const linkIcon = message.querySelector("[data-apply-gate-icon]");
+
+            select.addEventListener("change", () => {
+                const option = select.selectedOptions[0];
+                const canApply = option?.dataset.canApply !== "false";
+                submit.disabled = !canApply;
+                message.hidden = canApply;
+                if (title) title.textContent = option?.dataset.gateTitle ?? "";
+                if (text) text.textContent = option?.dataset.gateMessage ?? "";
+                if (link) {
+                    const url = option?.dataset.actionUrl ?? "";
+                    link.hidden = !url;
+                    if (url) link.href = url;
+                    if (linkLabel) linkLabel.textContent = option?.dataset.actionLabel ?? "";
+                    if (linkIcon) linkIcon.className = "bi " + (option?.dataset.actionIcon ?? "");
+                }
             });
         })();
     </script>

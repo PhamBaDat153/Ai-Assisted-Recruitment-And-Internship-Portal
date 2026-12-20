@@ -36,6 +36,7 @@ namespace Source.Repositories
             .Include(interview => interview.Application.StudentProfile)
             .Include(interview => interview.Application.JobPosting.JobPostingTranslations)
             .Include(interview => interview.SelectedSlot)
+            .Include(interview => interview.InterviewSlots)
             .OrderByDescending(interview => interview.CreatedAt)
             .AsNoTracking()
             .ToListAsync();

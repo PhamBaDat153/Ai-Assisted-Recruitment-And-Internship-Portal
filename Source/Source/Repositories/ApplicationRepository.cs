@@ -67,6 +67,7 @@ namespace Source.Repositories
             List<Application> result = await query
                 .Include(nameof(Application.StudentProfile))
                 .Include(nameof(Application.CurrentStatus))
+                .Include(nameof(Application.CV))
                 .Include(application => application.Interviews.Where(round =>
                     round.Status == InterviewStatuses.SlotsOffered || round.Status == InterviewStatuses.Scheduled))
                 .AsNoTracking()

@@ -1,8 +1,66 @@
 @model PublicJobDetailViewModel
+@using Source.Models.Entities
+@using Source.Services
+@using Source.Utilities
 @{
     bool english = Model.Content.IsEnglishActive;
     string language = Model.Content.ActiveLanguage;
     string? error = TempData["ApplicationError"] as string;
+    byte? minScore = Model.CvMatch.MinAiMatchScore;
+    string? langRoute = english ? language : null;
+    string jobTagNames = string.Join(", ", Model.Tags.Select(tag => JobPostingLocalizationHelper.GetTagName(tag, language)));
+
+    // Kiểm tra một CV trước khi nộp: luật tag trước, rồi đến mức phù hợp AI.
+    // Trả về nhãn ngắn sau tên CV và (khi chưa nộp được) tiêu đề, lời nhắc, nút gợi ý.
+    ApplyCheck Check(CV cv)
+    {
+        if (!Model.CvMatch.TagMatchesFor(cv.Id))
+        {
+            return new ApplyCheck(false,
+                english ? " (no matching category)" : " (thiếu tag ngành)",
+                english ? "CV has no matching category" : "CV chưa có tag ngành phù hợp",
+                english ? $"This job only accepts CVs tagged with at least one of: {jobTagNames}. Add a matching category to this CV."
+                        : $"Tin này chỉ nhận CV có ít nhất một tag ngành: {jobTagNames}. Hãy gắn tag phù hợp cho CV này.",
+                Url.Action("Index", "CV", null, null, null, "cvListTitle") ?? "#",
+                english ? "Edit CV categories" : "Gắn tag cho CV",
+                "bi-tags");
+        }
+
+        CvApplyGate? gate = Model.CvMatch.GateFor(cv.Id);
+        string evaluateUrl = Url.Action("Details", "Jobs", new { id = Model.Posting.Id, cvId = cv.Id, lang = langRoute }, null, null, "cv-match") ?? "#cv-match";
+        string privacyUrl = Url.Action("Privacy", "StudentProfile") ?? "#";
+        bool canUseAi = Model.CvMatch.AllowAIProcessing;
+        string aiActionUrl = canUseAi ? evaluateUrl : privacyUrl;
+        string aiActionLabel = canUseAi
+            ? (english ? "Evaluate with AI" : "Đánh giá bằng AI")
+            : (english ? "Allow AI processing" : "Bật cho phép AI xử lý");
+        string aiActionIcon = canUseAi ? "bi-stars" : "bi-shield-check";
+
+        return gate?.Status switch
+        {
+            CvApplyGateStatus.Passed => new ApplyCheck(true,
+                english ? $" ({gate.Score}%, meets requirement)" : $" ({gate.Score}%, đạt)", "", "", "", "", ""),
+            CvApplyGateStatus.BelowMinimum => new ApplyCheck(false,
+                english ? $" ({gate.Score}%, below {minScore}%)" : $" ({gate.Score}%, chưa đạt)",
+                english ? "CV does not meet the requirement" : "CV chưa đạt mức phù hợp yêu cầu",
+                english ? $"This CV scored {gate.Score}%, below the required {minScore}%. Choose another CV or improve it and re-evaluate."
+                        : $"CV này đạt {gate.Score}%, chưa đủ mức tối thiểu {minScore}%. Hãy chọn CV khác hoặc cập nhật CV rồi đánh giá lại.",
+                aiActionUrl, canUseAi ? (english ? "Re-evaluate" : "Đánh giá lại") : aiActionLabel, aiActionIcon),
+            CvApplyGateStatus.Stale => new ApplyCheck(false,
+                english ? " (needs re-evaluation)" : " (cần đánh giá lại)",
+                english ? "AI evaluation is out of date" : "Kết quả đánh giá AI đã cũ",
+                english ? "The job or this CV changed after the last AI evaluation. Re-evaluate before applying."
+                        : "Tin hoặc CV đã thay đổi sau lần đánh giá AI gần nhất. Hãy đánh giá lại trước khi nộp.",
+                aiActionUrl, canUseAi ? (english ? "Re-evaluate" : "Đánh giá lại") : aiActionLabel, aiActionIcon),
+            CvApplyGateStatus.NotEvaluated => new ApplyCheck(false,
+                english ? " (not evaluated)" : " (chưa đánh giá AI)",
+                english ? "CV has not been evaluated yet" : "CV chưa được đánh giá bằng AI",
+                english ? $"This job only accepts CVs with an AI match score of at least {minScore}%. Evaluate this CV with AI before applying."
+                        : $"Tin này chỉ nhận CV phù hợp từ {minScore}% trở lên theo đánh giá AI. Hãy đánh giá CV này bằng AI trước khi nộp hồ sơ.",
+                aiActionUrl, aiActionLabel, aiActionIcon),
+            _ => new ApplyCheck(true, "", "", "", "", "", "")
+        };
+    }
 }
 
 @if (Model.ApplicationId.HasValue || error is not null ||
@@ -22,6 +80,29 @@
         }
         else if (Model.IsOpenForApplications)
         {
+            @if (Model.Tags.Count > 0 || minScore.HasValue)
+            {
+                <div class="apply-gate-note" role="note">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <ul class="apply-gate-rules">
+                        @if (Model.Tags.Count > 0)
+                        {
+                            <li>
+                                @(english ? "CV must have at least one of these categories: " : "CV cần có ít nhất một tag ngành: ")
+                                <strong>@jobTagNames</strong>
+                            </li>
+                        }
+                        @if (minScore.HasValue)
+                        {
+                            <li>
+                                @(english ? "AI match score between your CV and the job description of at least " : "CV phù hợp với mô tả công việc tối thiểu ")
+                                <strong>@minScore%</strong>@(english ? "." : " theo đánh giá của AI.")
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+
             @if (!Model.CvMatch.IsAuthenticated)
             {
                 <a class="ut-btn ut-btn-primary" asp-controller="Account" asp-action="Login"
@@ -37,23 +118,52 @@
             }
             else
             {
-                <form method="post" asp-controller="StudentApplications" asp-action="Apply" asp-route-id="@Model.Posting.Id" asp-route-lang="@language">
+                CV selectedCv = Model.CvMatch.SelectedCv ?? Model.CvMatch.Cvs[0];
+                ApplyCheck selected = Check(selectedCv);
+
+                <form method="post" asp-controller="StudentApplications" asp-action="Apply" asp-route-id="@Model.Posting.Id" asp-route-lang="@language"
+                      data-apply-form>
                     <div class="mb-3">
                         <label class="form-label" for="apply-cv">@(english ? "CV to submit" : "CV nộp kèm")</label>
-                        <select id="apply-cv" name="CvId" class="form-select" required>
+                        <select id="apply-cv" name="CvId" class="form-select" required aria-describedby="apply-gate-msg">
                             @foreach (var cv in Model.CvMatch.Cvs)
                             {
-                                <option value="@cv.Id" selected="@(cv.Id == Model.CvMatch.SelectedCv?.Id)">@cv.Title</option>
+                                ApplyCheck check = Check(cv);
+                                <option value="@cv.Id" selected="@(cv.Id == selectedCv.Id)"
+                                        data-can-apply="@(check.CanApply ? "true" : "false")"
+                                        data-gate-title="@check.Title"
+                                        data-gate-message="@check.Message"
+                                        data-action-url="@check.ActionUrl"
+                                        data-action-label="@check.ActionLabel"
+                                        data-action-icon="@check.ActionIcon">@cv.Title@(check.Suffix)</option>
                             }
                         </select>
+                        <div id="apply-gate-msg" class="apply-gate-alert" role="status" aria-live="polite" hidden="@selected.CanApply">
+                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                            <div>
+                                <strong data-apply-gate-title>@selected.Title</strong>
+                                <p class="mb-2" data-apply-gate-text>@selected.Message</p>
+                                <a class="ut-btn ut-btn-outline ut-btn-sm" data-apply-gate-link href="@selected.ActionUrl" hidden="@string.IsNullOrEmpty(selected.ActionUrl)">
+                                    <i class="bi @selected.ActionIcon" aria-hidden="true" data-apply-gate-icon></i>
+                                    <span data-apply-gate-label>@selected.ActionLabel</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="apply-letter">@(english ? "Cover letter (optional)" : "Thư giới thiệu (không bắt buộc)")</label>
                         <textarea id="apply-letter" name="CoverLetter" class="form-control" maxlength="4000" rows="3"></textarea>
                     </div>
-                    <button class="ut-btn ut-btn-primary" type="submit">@(english ? "Submit application" : "Nộp hồ sơ")</button>
+                    <button class="ut-btn ut-btn-primary" type="submit" disabled="@(!selected.CanApply)" data-apply-submit>
+                        @(english ? "Submit application" : "Nộp hồ sơ")
+                    </button>
                 </form>
             }
         }
     </section>
+}
+
+@functions {
+    private sealed record ApplyCheck(bool CanApply, string Suffix, string Title, string Message,
+        string ActionUrl, string ActionLabel, string ActionIcon);
 }

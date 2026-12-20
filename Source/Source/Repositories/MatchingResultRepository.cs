@@ -27,6 +27,25 @@ namespace Source.Repositories
             return latest;
         }
 
+        // Kết quả mới nhất của các CV đã chọn với một tin (không lọc IsOpenToWork: dùng cho hồ sơ đã nộp).
+        public async Task<Dictionary<Guid, MatchingResult>> GetLatestForCVsAsync(Guid jobPostingId, IReadOnlyCollection<Guid> cvIds)
+        {
+            if (cvIds.Count == 0)
+            {
+                return new Dictionary<Guid, MatchingResult>();
+            }
+
+            List<MatchingResult> results = await (
+                from result in _dbSet
+                where result.JobPostingId == jobPostingId && result.IsLatest && cvIds.Contains(result.CVId)
+                select result)
+                .AsNoTracking()
+                .ToListAsync();
+
+            // IsLatest là duy nhất cho mỗi cặp CV - tin nên mỗi CV có tối đa một dòng.
+            return results.ToDictionary(result => result.CVId);
+        }
+
         // Lấy kết quả mới nhất của các CV cho một tin.
         public async Task<List<MatchingResult>> GetLatestByJobPostingAsync(Guid jobPostingId, int take)
         {

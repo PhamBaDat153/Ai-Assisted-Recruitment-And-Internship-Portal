@@ -37,6 +37,7 @@ public sealed class AuditLogSaveChangesInterceptor(IHttpContextAccessor httpCont
                 [nameof(JobPosting.CompanyId), nameof(JobPosting.IndustryId), nameof(JobPosting.JobType), nameof(JobPosting.WorkMode),
                     nameof(JobPosting.ExperienceLevel), nameof(JobPosting.SalaryMin), nameof(JobPosting.SalaryMax), nameof(JobPosting.SalaryPeriod),
                     nameof(JobPosting.IsSalaryNegotiable), nameof(JobPosting.Headcount), nameof(JobPosting.DurationMonths),
+                    nameof(JobPosting.MinAiMatchScore),
                     nameof(JobPosting.ProvinceCode), nameof(JobPosting.WardCode), nameof(JobPosting.ApplicationDeadline),
                     nameof(JobPosting.Status), nameof(JobPosting.PublishedAt), nameof(JobPosting.ClosedAt), nameof(JobPosting.ClosedReason),
                     nameof(JobPosting.DeletedAt)],

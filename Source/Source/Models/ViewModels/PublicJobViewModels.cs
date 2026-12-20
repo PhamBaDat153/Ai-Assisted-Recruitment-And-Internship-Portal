@@ -116,6 +116,17 @@ namespace Source.Models.ViewModels
         // Tin hoặc CV đã thay đổi sau lần so sánh gần nhất.
         public bool IsStale { get; init; }
 
+        // Mức phù hợp AI tối thiểu nhà tuyển dụng đặt (null = không yêu cầu) và trạng thái từng CV so với mức đó.
+        public byte? MinAiMatchScore { get; init; }
+        public Dictionary<Guid, Source.Services.CvApplyGate> ApplyGates { get; init; } = new();
+
+        public Source.Services.CvApplyGate? GateFor(Guid cvId) => ApplyGates.TryGetValue(cvId, out var gate) ? gate : null;
+
+        // Luật tag: CV có ít nhất một tag trùng với tin (tin chưa gắn tag thì mọi CV đều đạt). Khóa là CVId.
+        public Dictionary<Guid, bool> TagMatches { get; init; } = new();
+
+        public bool TagMatchesFor(Guid cvId) => !TagMatches.TryGetValue(cvId, out bool ok) || ok;
+
         public bool CanAnalyze => IsStudent && AllowAIProcessing && !string.IsNullOrWhiteSpace(SelectedCv?.ParsedText);
 
         // Nhãn và màu theo thang điểm 0-100.

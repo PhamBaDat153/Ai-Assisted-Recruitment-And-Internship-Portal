@@ -33,6 +33,11 @@ namespace Source.Services
             return result;
         }
 
+        public Task<Dictionary<Guid, MatchingResult>> GetLatestForCVsAsync(Guid jobPostingId, IReadOnlyCollection<Guid> cvIds)
+        {
+            return _resultRepository.GetLatestForCVsAsync(jobPostingId, cvIds);
+        }
+
         // Lấy các ứng viên phù hợp nhất với một tin.
         public async Task<List<MatchingResult>> GetTopCandidatesAsync(Guid jobPostingId, int take)
         {

@@ -95,6 +95,10 @@ namespace Source.Models.ViewModels
         [Range(1, 60, ErrorMessage = "Thời gian thực tập / thử việc phải từ 1 đến 60 tháng.")]
         public byte? DurationMonths { get; set; }
 
+        // Mức phù hợp AI tối thiểu (%) để sinh viên được nộp hồ sơ; bỏ trống = không yêu cầu.
+        [Range(1, 100, ErrorMessage = "Mức phù hợp tối thiểu phải từ 1 đến 100%.")]
+        public byte? MinAiMatchScore { get; set; }
+
         [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn Tỉnh / Thành phố làm việc.")]
         public int ProvinceCode { get; set; }
 

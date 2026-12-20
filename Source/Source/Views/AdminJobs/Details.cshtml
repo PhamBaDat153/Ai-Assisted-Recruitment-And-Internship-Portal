@@ -215,6 +215,9 @@
                         <dd class="col-7 mb-2">@posting.DurationMonths tháng</dd>
                     }
 
+                    <dt class="col-5 text-muted mb-2">Phù hợp AI tối thiểu</dt>
+                    <dd class="col-7 mb-2">@(posting.MinAiMatchScore.HasValue ? $"{posting.MinAiMatchScore}%" : "Không yêu cầu")</dd>
+
                     <dt class="col-5 text-muted mb-2">Hạn nộp</dt>
                     <dd class="col-7 fw-semibold mb-2 @(Model.IsDeadlinePassed ? "text-danger" : "")">@posting.ApplicationDeadline.ToString("dd/MM/yyyy")</dd>
 

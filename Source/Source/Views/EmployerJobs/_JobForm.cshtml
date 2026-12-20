@@ -321,6 +321,19 @@
                     </div>
                 </div>
 
+                <div class="mb-3">
+                    <label asp-for="MinAiMatchScore" class="form-label small fw-semibold">
+                        <i class="bi bi-stars" aria-hidden="true"></i> Mức phù hợp AI tối thiểu (%)
+                    </label>
+                    <input asp-for="MinAiMatchScore" type="number" min="1" max="100" step="1"
+                           class="form-control form-control-sm" placeholder="Bỏ trống nếu không yêu cầu"
+                           aria-describedby="MinAiMatchScoreHelp" />
+                    <div id="MinAiMatchScoreHelp" class="form-text small">
+                        Sinh viên chỉ nộp được hồ sơ khi AI đánh giá CV phù hợp với mô tả công việc từ mức này trở lên. Gợi ý: 50–60%.
+                    </div>
+                    <span asp-validation-for="MinAiMatchScore" class="text-danger small"></span>
+                </div>
+
                 <div class="mb-0">
                     <label asp-for="ApplicationDeadline" class="form-label small fw-semibold">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
                     <input type="date"

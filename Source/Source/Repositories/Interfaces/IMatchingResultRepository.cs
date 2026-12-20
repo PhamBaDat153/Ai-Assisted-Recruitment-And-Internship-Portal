@@ -14,6 +14,9 @@ namespace Source.Repositories.Interfaces
         // Lấy kết quả mới nhất của các CV cho một tin, điểm cao nhất trước (gợi ý ứng viên).
         Task<List<MatchingResult>> GetLatestByJobPostingAsync(Guid jobPostingId, int take);
 
+        // Kết quả mới nhất của các CV đã chọn với một tin (CV ứng tuyển vào tin), khóa là CVId.
+        Task<Dictionary<Guid, MatchingResult>> GetLatestForCVsAsync(Guid jobPostingId, IReadOnlyCollection<Guid> cvIds);
+
         // Lấy kết quả mới nhất của một CV với các tin, điểm cao nhất trước (gợi ý việc làm).
         Task<List<MatchingResult>> GetLatestByCVAsync(Guid cvId, int take);
 

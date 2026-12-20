@@ -260,6 +260,9 @@
                     <dd class="col-7 mb-2">@posting.DurationMonths @(isEn ? "month(s)" : "tháng")</dd>
                 }
 
+                <dt class="col-5 text-muted mb-2">@(isEn ? "Min. AI match" : "Phù hợp AI tối thiểu")</dt>
+                <dd class="col-7 mb-2">@(posting.MinAiMatchScore.HasValue ? $"{posting.MinAiMatchScore}%" : (isEn ? "Not required" : "Không yêu cầu"))</dd>
+
                 <dt class="col-5 text-muted mb-2">@(isEn ? "Deadline" : "Hạn nộp")</dt>
                 <dd class="col-7 fw-semibold mb-2">@posting.ApplicationDeadline.ToString("dd/MM/yyyy")</dd>
 

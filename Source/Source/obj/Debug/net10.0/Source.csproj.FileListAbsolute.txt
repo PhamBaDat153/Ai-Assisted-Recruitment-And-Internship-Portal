@@ -498,7 +498,6 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\ce2suxiu1l-{0}-61n19gt1b8-61n19gt1b8.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\1ig4e4x331-{0}-m0zlm7jh50-m0zlm7jh50.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\05gvm3kv41-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\orapov011m-{0}-l3i5dnegop-l3i5dnegop.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\q3g8py5n41-{0}-t1cqhe9u97-t1cqhe9u97.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\txvhsa4uly-{0}-c2jlpeoesf-c2jlpeoesf.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\kgemt50txn-{0}-sejl45xvog-sejl45xvog.gz
@@ -662,5 +661,20 @@ C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck\So
 C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck\Source.runtimeconfig.dev.json
 C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck\Source.dll
 C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck\Source.pdb
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-rbuow9bdzf-rbuow9bdzf.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\orapov011m-{0}-29pw17s6e5-29pw17s6e5.gz
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\appsettings.Development.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\appsettings.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\dotnet-tools.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Resources\dashboard-theme\assets\images\favicon\manifest.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Resources\employer-theme\assets\images\favicon\manifest.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.staticwebassets.runtime.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.staticwebassets.endpoints.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.exe
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.deps.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.runtimeconfig.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.runtimeconfig.dev.json
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.dll
+C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\Source.pdb
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-89s4d89mvl-89s4d89mvl.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\begbqa0p23-{0}-31qzjfrsev-31qzjfrsev.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

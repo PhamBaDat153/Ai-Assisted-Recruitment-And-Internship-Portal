@@ -1450,3 +1450,70 @@
 .ws-tag-more:hover {
   background: var(--ut-blue-soft);
 }
+
+/* ===== Lịch phỏng vấn của sinh viên (ivp-*) ===== */
+.ivp-round {
+  padding: 16px;
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius);
+  background: var(--ut-surface);
+}
+.ivp-round + .ivp-round { margin-top: 12px; }
+.ivp-round.is-inactive { background: var(--ut-surface-muted); }
+.ivp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ivp-title { font-weight: 700; color: var(--ut-text); }
+.ivp-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; color: var(--ut-muted); font-size: 0.85rem; }
+.ivp-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--ut-pill);
+  font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+.ivp-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ivp-status.is-waiting { --tone: #b26a00; }
+.ivp-status.is-scheduled { --tone: #1a7f4b; }
+.ivp-status.is-done { --tone: var(--ut-blue); }
+.ivp-status.is-cancelled, .ivp-status.is-muted { --tone: var(--ut-muted); }
+.ivp-status.is-noshow { --tone: var(--ut-red); }
+.ivp-legend { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+.ivp-day { margin: 12px 0 6px; color: var(--ut-text-soft); font-size: 0.82rem; font-weight: 700; }
+.ivp-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.ivp-slot { position: relative; margin: 0; cursor: pointer; }
+.ivp-slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ivp-slot span {
+  display: grid; justify-items: center; gap: 1px;
+  padding: 10px 8px;
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ivp-slot strong { font-size: 1.05rem; color: var(--ut-text); }
+.ivp-slot small { color: var(--ut-muted); font-size: 0.75rem; }
+.ivp-slot:hover span { border-color: var(--ut-blue-line); }
+.ivp-slot input:checked + span { border-color: var(--ut-blue); background: var(--ut-blue-soft); box-shadow: 0 0 0 3px rgba(var(--ut-blue-rgb), 0.15); }
+.ivp-slot input:checked + span strong { color: var(--ut-blue); }
+.ivp-slot input:focus-visible + span { outline: 2px solid var(--ut-blue); outline-offset: 2px; }
+.ivp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.ivp-actions .ut-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ivp-note { margin: 10px 0 0; color: var(--ut-muted); font-size: 0.85rem; }
+.ivp-booked {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-blue-soft);
+}
+.ivp-booked.is-muted { background: var(--ut-surface-muted); }
+.ivp-date {
+  flex: 0 0 auto;
+  display: grid; place-items: center; align-content: center;
+  width: 60px; height: 60px;
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-blue); color: #fff; line-height: 1.1;
+}
+.ivp-booked.is-muted .ivp-date { background: var(--ut-muted); }
+.ivp-date b { font-size: 1.35rem; }
+.ivp-date small { font-size: 0.68rem; font-weight: 600; }
+.ivp-booked-day { font-weight: 700; color: var(--ut-text); }
+.ivp-booked-time { color: var(--ut-text-soft); }
+.ivp-place { margin-top: 4px; color: var(--ut-text-soft); font-size: 0.88rem; overflow-wrap: anywhere; }

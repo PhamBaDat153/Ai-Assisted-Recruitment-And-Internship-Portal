@@ -1,101 +1,343 @@
 @model InterviewFormViewModel
 @{
     Layout = "_EmployerLayout";
-    string title = Model.InterviewId.HasValue ? "Đổi lịch phỏng vấn" : "Thêm giờ phỏng vấn";
+    bool isReschedule = Model.InterviewId.HasValue;
+    string title = isReschedule ? "Đổi lịch phỏng vấn" : "Tạo khung giờ phỏng vấn";
     ViewData["Title"] = title;
-    int count = Math.Clamp(Model.StartTimes.Count, 2, 10);
+    int count = Math.Clamp(Model.StartTimes.Count, 3, 10);
+    string minTime = Source.Utilities.VietnamTime.FromUtc(DateTime.UtcNow).AddMinutes(5).ToString("yyyy-MM-ddTHH:mm");
+    var titleSuggestions = new[] { "Phỏng vấn vòng 1", "Phỏng vấn chuyên môn", "Phỏng vấn với quản lý", "Trao đổi với HR" };
+    var durations = new short[] { 30, 45, 60, 90 };
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employer-applications.css" asp-append-version="true" />
+}
+
+<nav aria-label="Đường dẫn" class="mb-2 small">
+    <a asp-action="Details" asp-route-id="@Model.ApplicationId" asp-fragment="interviews"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại hồ sơ @Model.ApplicantName</a>
+</nav>
 
 <div class="page-heading">
     <div class="page-heading-copy">
-        <span class="page-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+        <span class="page-icon"><i class="bi @(isReschedule ? "bi-calendar2-range" : "bi-calendar-plus")" aria-hidden="true"></i></span>
         <div>
             <h1 class="h3 mb-1">@title</h1>
-            <p class="text-muted mb-0">@Model.ApplicantName</p>
+            <p class="text-muted mb-0">
+                @Model.ApplicantName@(Model.JobTitle is null ? "" : " · " + Model.JobTitle)@(Model.RoundNumber is byte round ? $" · Vòng {round}" : "")
+            </p>
         </div>
     </div>
-    <a class="btn btn-light" asp-action="Details" asp-route-id="@Model.ApplicationId" asp-fragment="interviews">Quay lại hồ sơ</a>
 </div>
 
-<section class="panel mt-3">
-    <div class="panel-body">
-        <form asp-action="Schedule" asp-route-id="@Model.ApplicationId" method="post">
-            <input type="hidden" asp-for="InterviewId" />
-            <input type="hidden" asp-for="Version" />
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            <div class="row g-3">
-                <div class="col-12">
-                    <label asp-for="Title" class="form-label">Tiêu đề</label>
-                    <input asp-for="Title" class="form-control" maxlength="150" required />
+@if (isReschedule)
+{
+    <div class="ivf-notice mb-3" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <div>
+            Gửi lịch mới sẽ chuyển vòng này về <strong>Chờ chọn giờ</strong> và ứng viên phải chọn lại một khung giờ.
+            @if (Model.CurrentSlotStart is DateTime current)
+            {
+                <span class="d-block mt-1">Giờ ứng viên đã chọn trước đó (<strong>@InterviewDisplay.FormatDay(current) lúc @current.ToString("HH:mm")</strong>) sẽ bị bỏ.</span>
+            }
+        </div>
+    </div>
+}
+
+<form asp-action="Schedule" asp-route-id="@Model.ApplicationId" method="post" data-ivf-form novalidate>
+    <input type="hidden" asp-for="InterviewId" />
+    <input type="hidden" asp-for="Version" />
+    <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3" role="alert"></div>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-7">
+            <section class="apd-card">
+                <div class="apd-card-head">
+                    <h2><i class="bi bi-card-text" aria-hidden="true"></i>Thông tin buổi phỏng vấn</h2>
                 </div>
-                <div class="col-md-6">
-                    <label asp-for="Mode" class="form-label">Hình thức</label>
-                    <select asp-for="Mode" class="form-select" id="interview-mode">
-                        <option value="@InterviewModes.Online">Trực tuyến</option>
-                        <option value="@InterviewModes.Onsite">Trực tiếp</option>
-                        <option value="@InterviewModes.Phone">Điện thoại</option>
-                    </select>
+                <div class="apd-card-body">
+                    <label asp-for="Title" class="form-label fw-bold small">Tiêu đề</label>
+                    <input asp-for="Title" class="form-control" maxlength="150" required placeholder="VD: Phỏng vấn vòng 1" />
+                    <div class="ivf-chips mt-2" aria-label="Gợi ý tiêu đề">
+                        @foreach (var suggestion in titleSuggestions)
+                        {
+                            <button type="button" class="ivf-chip" data-ivf-title="@suggestion">@suggestion</button>
+                        }
+                    </div>
+
+                    <fieldset class="mt-3">
+                        <legend class="form-label fw-bold small mb-2">Hình thức</legend>
+                        <div class="ivf-modes">
+                            @foreach (var mode in new[] { InterviewModes.Online, InterviewModes.Onsite, InterviewModes.Phone })
+                            {
+                                <label class="ivf-mode">
+                                    <input type="radio" asp-for="Mode" value="@mode" />
+                                    <span><i class="bi @InterviewDisplay.GetModeIcon(mode)" aria-hidden="true"></i>@InterviewDisplay.GetModeLabel(mode)</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <div class="mt-3" data-ivf-field="@InterviewModes.Online">
+                        <label asp-for="MeetingUrl" class="form-label fw-bold small">Link họp trực tuyến</label>
+                        <input asp-for="MeetingUrl" type="url" class="form-control" maxlength="500" placeholder="https://meet.google.com/..." />
+                    </div>
+                    <div class="mt-3" data-ivf-field="@InterviewModes.Onsite">
+                        <label asp-for="Location" class="form-label fw-bold small">Địa điểm phỏng vấn</label>
+                        <input asp-for="Location" class="form-control" maxlength="255" placeholder="VD: Tầng 5, 141 Điện Biên Phủ, Bình Thạnh" />
+                    </div>
+                    <p class="small text-muted mt-2 mb-0" data-ivf-field="@InterviewModes.Phone">Nhà tuyển dụng sẽ gọi vào số điện thoại ứng viên cung cấp.</p>
+
+                    <div class="mt-3">
+                        <label asp-for="DurationMinutes" class="form-label fw-bold small">Thời lượng mỗi buổi</label>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            @foreach (var minutes in durations)
+                            {
+                                <button type="button" class="ivf-chip" data-ivf-duration="@minutes">@minutes phút</button>
+                            }
+                            <div class="input-group input-group-sm ivf-duration">
+                                <input asp-for="DurationMinutes" class="form-control" min="1" max="480" required />
+                                <span class="input-group-text">phút</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-6">
-                    <label asp-for="DurationMinutes" class="form-label">Thời lượng (phút)</label>
-                    <input asp-for="DurationMinutes" class="form-control" min="1" max="480" required />
+            </section>
+
+            <section class="apd-card">
+                <div class="apd-card-head">
+                    <h2><i class="bi bi-clock" aria-hidden="true"></i>Khung giờ đề xuất</h2>
+                    <span class="apl-source" data-ivf-count>0/10</span>
                 </div>
-                <div class="col-12" id="meeting-field">
-                    <label asp-for="MeetingUrl" class="form-label">Link họp trực tuyến</label>
-                    <input asp-for="MeetingUrl" type="url" class="form-control" maxlength="500" />
-                </div>
-                <div class="col-12" id="location-field">
-                    <label asp-for="Location" class="form-label">Địa điểm phỏng vấn</label>
-                    <input asp-for="Location" class="form-control" maxlength="255" />
-                </div>
-                <fieldset class="col-12">
-                    <legend class="h6 mb-2">Giờ bắt đầu (giờ Việt Nam)</legend>
-                    <div id="interview-slots">
+                <div class="apd-card-body">
+                    <p class="small text-muted mb-3">Giờ Việt Nam. Đề xuất vài khung giờ để ứng viên chọn một; mỗi khung dài đúng thời lượng ở trên.</p>
+                    <ol class="ivf-slots" data-ivf-slots>
                         @for (int index = 0; index < count; index++)
                         {
                             string? time = index < Model.StartTimes.Count
                                 ? Model.StartTimes[index]?.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)
                                 : null;
-                            <input type="datetime-local" class="form-control mb-2" name="StartTimes" value="@time" aria-label="Khung giờ @(index + 1)" />
+                            <li class="ivf-slot" data-ivf-slot>
+                                <span class="ivf-slot-no" aria-hidden="true">@(index + 1)</span>
+                                <input type="datetime-local" class="form-control form-control-sm" name="StartTimes" value="@time" min="@minTime"
+                                       aria-label="Giờ bắt đầu khung @(index + 1)" />
+                                <span class="ivf-slot-end" data-ivf-end></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-ivf-remove aria-label="Xóa khung giờ @(index + 1)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                            </li>
                         }
+                    </ol>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-ivf-add><i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm khung giờ</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-ivf-next-day><i class="bi bi-calendar-plus" aria-hidden="true"></i> Thêm cùng giờ ngày hôm sau</button>
                     </div>
-                    <button type="button" id="add-slot" class="btn btn-outline-secondary btn-sm" hidden>Thêm khung giờ</button>
-                </fieldset>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-primary">Gửi khung giờ</button>
+                    <p class="ivf-error mt-2 mb-0" data-ivf-error role="alert" hidden></p>
                 </div>
-            </div>
-        </form>
+            </section>
+        </div>
+
+        <div class="col-12 col-xl-5">
+            <section class="apd-card apd-sticky">
+                <div class="apd-card-head">
+                    <h2><i class="bi bi-eye" aria-hidden="true"></i>Ứng viên sẽ thấy</h2>
+                </div>
+                <div class="apd-card-body">
+                    <div class="ivf-preview-title" data-ivf-preview-title>@(string.IsNullOrWhiteSpace(Model.Title) ? "Phỏng vấn" : Model.Title)</div>
+                    <div class="ivf-preview-meta" data-ivf-preview-meta></div>
+                    <div class="ivf-preview-days" data-ivf-preview></div>
+                    <p class="apd-empty small mt-2 mb-0" data-ivf-preview-empty>Chưa có khung giờ hợp lệ.</p>
+                    <hr />
+                    <button type="submit" class="btn btn-primary w-100" data-ivf-submit>
+                        <i class="bi bi-send" aria-hidden="true"></i> @(isReschedule ? "Gửi lịch mới cho ứng viên" : "Gửi khung giờ cho ứng viên")
+                    </button>
+                </div>
+            </section>
+        </div>
     </div>
-</section>
+</form>
+
+<template id="ivf-slot-template">
+    <li class="ivf-slot" data-ivf-slot>
+        <span class="ivf-slot-no" aria-hidden="true"></span>
+        <input type="datetime-local" class="form-control form-control-sm" name="StartTimes" min="@minTime" />
+        <span class="ivf-slot-end" data-ivf-end></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-ivf-remove><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </li>
+</template>
 
 @section Scripts {
     <script>
-        const mode = document.querySelector("#interview-mode");
-        const meeting = document.querySelector("#meeting-field");
-        const locationField = document.querySelector("#location-field");
-        const slots = document.querySelector("#interview-slots");
-        const addSlot = document.querySelector("#add-slot");
+        (() => {
+            const form = document.querySelector("[data-ivf-form]");
+            const list = form.querySelector("[data-ivf-slots]");
+            const template = document.getElementById("ivf-slot-template");
+            const duration = form.querySelector("#DurationMinutes");
+            const titleInput = form.querySelector("#Title");
+            const errorBox = form.querySelector("[data-ivf-error]");
+            const countBadge = form.querySelector("[data-ivf-count]");
+            const preview = form.querySelector("[data-ivf-preview]");
+            const previewEmpty = form.querySelector("[data-ivf-preview-empty]");
+            const previewTitle = form.querySelector("[data-ivf-preview-title]");
+            const previewMeta = form.querySelector("[data-ivf-preview-meta]");
+            const maxSlots = 10;
+            const modeLabels = { "1": ["bi-camera-video", "Trực tuyến"], "2": ["bi-geo-alt", "Trực tiếp"], "3": ["bi-telephone", "Điện thoại"] };
+            const dayFormat = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+            const pad = value => String(value).padStart(2, "0");
+            const hhmm = date => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            const toLocalValue = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${hhmm(date)}`;
 
-        function updateMode() {
-            meeting.hidden = mode.value !== "1";
-            locationField.hidden = mode.value !== "2";
-            meeting.querySelector("input").disabled = meeting.hidden;
-            locationField.querySelector("input").disabled = locationField.hidden;
-        }
+            const rows = () => [...list.querySelectorAll("[data-ivf-slot]")];
+            const minutes = () => Math.max(0, parseInt(duration.value, 10) || 0);
+            const mode = () => form.querySelector("input[name=Mode]:checked")?.value ?? "1";
 
-        mode.addEventListener("change", updateMode);
-        updateMode();
-        addSlot.hidden = slots.children.length >= 10;
-        addSlot.addEventListener("click", () => {
-            const input = document.createElement("input");
-            input.type = "datetime-local";
-            input.name = "StartTimes";
-            input.className = "form-control mb-2";
-            input.setAttribute("aria-label", "Khung giờ " + (slots.children.length + 1));
-            slots.append(input);
-            input.focus();
-            addSlot.hidden = slots.children.length >= 10;
-        });
+            function addRow(value = "") {
+                if (rows().length >= maxSlots) return null;
+                const row = template.content.firstElementChild.cloneNode(true);
+                const input = row.querySelector("input");
+                input.value = value;
+                list.append(row);
+                refresh();
+                return input;
+            }
+
+            // Kiểm tra từng ô: không ở quá khứ, không trùng giờ bắt đầu. Đồng thời cập nhật giờ kết thúc và bản xem trước.
+            function refresh() {
+                const now = new Date();
+                const seen = new Set();
+                const valid = [];
+                let problem = "";
+
+                rows().forEach((row, index) => {
+                    row.querySelector(".ivf-slot-no").textContent = index + 1;
+                    const input = row.querySelector("input");
+                    input.setAttribute("aria-label", `Giờ bắt đầu khung ${index + 1}`);
+                    row.querySelector("[data-ivf-remove]").setAttribute("aria-label", `Xóa khung giờ ${index + 1}`);
+                    const end = row.querySelector("[data-ivf-end]");
+                    row.classList.remove("is-invalid");
+                    end.textContent = "";
+                    if (!input.value) return;
+
+                    const start = new Date(input.value);
+                    const finish = new Date(start.getTime() + minutes() * 60000);
+                    end.textContent = `→ ${hhmm(finish)}`;
+                    if (start <= now) {
+                        row.classList.add("is-invalid");
+                        problem ||= `Khung ${index + 1} ở trong quá khứ.`;
+                    } else if (seen.has(input.value)) {
+                        row.classList.add("is-invalid");
+                        problem ||= `Khung ${index + 1} trùng giờ bắt đầu với khung khác.`;
+                    } else {
+                        valid.push({ start, finish });
+                    }
+                    seen.add(input.value);
+                });
+
+                errorBox.textContent = problem;
+                errorBox.hidden = !problem;
+                countBadge.textContent = `${valid.length} hợp lệ · ${rows().length}/${maxSlots}`;
+                form.querySelector("[data-ivf-add]").disabled = rows().length >= maxSlots;
+                form.querySelector("[data-ivf-next-day]").disabled = rows().length >= maxSlots;
+
+                // Bản xem trước: nhóm theo ngày như trang của sinh viên.
+                previewTitle.textContent = titleInput.value.trim() || "Phỏng vấn";
+                const [icon, label] = modeLabels[mode()];
+                previewMeta.innerHTML = "";
+                const meta = document.createElement("span");
+                meta.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i> `;
+                meta.append(`${label} · ${minutes()} phút`);
+                previewMeta.append(meta);
+
+                preview.innerHTML = "";
+                const groups = new Map();
+                valid.sort((a, b) => a.start - b.start).forEach(slot => {
+                    const key = slot.start.toDateString();
+                    if (!groups.has(key)) groups.set(key, { day: slot.start, items: [] });
+                    groups.get(key).items.push(slot);
+                });
+                groups.forEach(group => {
+                    const day = document.createElement("div");
+                    day.className = "ivf-preview-day";
+                    const heading = document.createElement("div");
+                    heading.className = "ivf-preview-date";
+                    const text = dayFormat.format(group.day);
+                    heading.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+                    const times = document.createElement("div");
+                    times.className = "ivf-chips";
+                    group.items.forEach(slot => {
+                        const chip = document.createElement("span");
+                        chip.className = "ivf-chip is-static";
+                        chip.textContent = `${hhmm(slot.start)}–${hhmm(slot.finish)}`;
+                        times.append(chip);
+                    });
+                    day.append(heading, times);
+                    preview.append(day);
+                });
+                previewEmpty.hidden = valid.length > 0;
+                return { valid: valid.length, problem };
+            }
+
+            function updateMode() {
+                form.querySelectorAll("[data-ivf-field]").forEach(field => {
+                    field.hidden = field.dataset.ivfField !== mode();
+                    field.querySelectorAll("input").forEach(input => input.disabled = field.hidden);
+                });
+                refresh();
+            }
+
+            function markChips(selector, value) {
+                form.querySelectorAll(selector).forEach(chip => chip.classList.toggle("active", chip.dataset[selector === "[data-ivf-duration]" ? "ivfDuration" : "ivfTitle"] === value));
+            }
+
+            form.querySelectorAll("[data-ivf-title]").forEach(chip => chip.addEventListener("click", () => {
+                titleInput.value = chip.dataset.ivfTitle;
+                markChips("[data-ivf-title]", titleInput.value);
+                refresh();
+            }));
+            form.querySelectorAll("[data-ivf-duration]").forEach(chip => chip.addEventListener("click", () => {
+                duration.value = chip.dataset.ivfDuration;
+                markChips("[data-ivf-duration]", duration.value);
+                refresh();
+            }));
+            titleInput.addEventListener("input", () => { markChips("[data-ivf-title]", titleInput.value); refresh(); });
+            duration.addEventListener("input", () => { markChips("[data-ivf-duration]", duration.value); refresh(); });
+            form.querySelectorAll("input[name=Mode]").forEach(radio => radio.addEventListener("change", updateMode));
+
+            list.addEventListener("input", refresh);
+            list.addEventListener("click", event => {
+                const remove = event.target.closest("[data-ivf-remove]");
+                if (!remove) return;
+                const row = remove.closest("[data-ivf-slot]");
+                if (rows().length > 1) row.remove(); else row.querySelector("input").value = "";
+                refresh();
+            });
+
+            form.querySelector("[data-ivf-add]").addEventListener("click", () => addRow()?.focus());
+            form.querySelector("[data-ivf-next-day]").addEventListener("click", () => {
+                // Lấy khung có giá trị cuối cùng, cộng một ngày.
+                const last = rows().map(row => row.querySelector("input").value).filter(Boolean).pop();
+                const base = last ? new Date(last) : new Date(Date.now() + 86400000);
+                if (!last) base.setHours(9, 0, 0, 0); else base.setDate(base.getDate() + 1);
+                const empty = rows().map(row => row.querySelector("input")).find(input => !input.value);
+                if (empty) { empty.value = toLocalValue(base); refresh(); empty.focus(); }
+                else addRow(toLocalValue(base))?.focus();
+            });
+
+            form.addEventListener("submit", event => {
+                const state = refresh();
+                if (state.problem || state.valid === 0) {
+                    event.preventDefault();
+                    errorBox.textContent = state.problem || "Cần ít nhất một khung giờ hợp lệ.";
+                    errorBox.hidden = false;
+                    errorBox.scrollIntoView({ block: "center", behavior: "smooth" });
+                    return;
+                }
+                // Bỏ ô trống để server không nhận giá trị rỗng, chặn gửi hai lần.
+                rows().forEach(row => { const input = row.querySelector("input"); if (!input.value) input.disabled = true; });
+                form.querySelector("[data-ivf-submit]").disabled = true;
+            });
+
+            markChips("[data-ivf-title]", titleInput.value);
+            markChips("[data-ivf-duration]", duration.value);
+            updateMode();
+        })();
     </script>
 }

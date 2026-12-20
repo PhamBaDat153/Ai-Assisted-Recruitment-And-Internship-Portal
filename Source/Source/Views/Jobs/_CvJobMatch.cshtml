@@ -89,6 +89,18 @@
                 </div>
                 <div class="cvm-summary">
                     <span class="cvm-rate @rate.Css">@rate.Label</span>
+                    @if (match.MinAiMatchScore is byte minScore && match.SelectedCv != null)
+                    {
+                        var gate = match.GateFor(match.SelectedCv.Id);
+                        @if (gate?.Status == Source.Services.CvApplyGateStatus.Passed)
+                        {
+                            <span class="cvm-gate is-pass"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Đạt mức tối thiểu @minScore% để ứng tuyển</span>
+                        }
+                        else if (gate?.Status == Source.Services.CvApplyGateStatus.BelowMinimum)
+                        {
+                            <span class="cvm-gate is-fail"><i class="bi bi-x-circle-fill" aria-hidden="true"></i>Chưa đạt mức tối thiểu @minScore% để ứng tuyển</span>
+                        }
+                    }
                     <p class="mb-2">@detail.Summary</p>
                     <div class="cvm-bars">
                         @foreach (var part in new[] { ("Kỹ năng", detail.SkillScore), ("Kinh nghiệm", detail.ExperienceScore), ("Học vấn", detail.EducationScore) })
