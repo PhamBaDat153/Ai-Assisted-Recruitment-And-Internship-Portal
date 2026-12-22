@@ -180,16 +180,13 @@ C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cs
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\scopedcss\bundle\Source.styles.css
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\scopedcss\projectbundle\Source.bundle.scp.css
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\26jwkfqg3q-{0}-rjdcloqhyr-rjdcloqhyr.gz
-C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\gj2cd8me46-{0}-utk6sqzh67-utk6sqzh67.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\um2cwuv3ns-{0}-1k0sf52fme-1k0sf52fme.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\5852a6g4vx-{0}-vsmjs53rrk-vsmjs53rrk.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\nj5vl8uenh-{0}-b9sayid5wm-b9sayid5wm.gz
-C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-enubyr3ju9-enubyr3ju9.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\x4jwcvdq8o-{0}-e5i2qu0qjr-e5i2qu0qjr.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\ce2suxiu1l-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\1ig4e4x331-{0}-m0zlm7jh50-m0zlm7jh50.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\05gvm3kv41-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
-C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\orapov011m-{0}-l3i5dnegop-l3i5dnegop.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\q3g8py5n41-{0}-t1cqhe9u97-t1cqhe9u97.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\txvhsa4uly-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\kgemt50txn-{0}-sejl45xvog-sejl45xvog.gz
@@ -678,3 +675,16 @@ C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\buildcheck2\S
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-89s4d89mvl-89s4d89mvl.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\begbqa0p23-{0}-31qzjfrsev-31qzjfrsev.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\WEB PROJECT\Source\Source\bin\Debug\net10.0\AngleSharp.dll
+C:\WEB PROJECT\Source\Source\bin\Debug\net10.0\AngleSharp.Css.dll
+C:\WEB PROJECT\Source\Source\bin\Debug\net10.0\HtmlSanitizer.dll
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\gj2cd8me46-{0}-uo1kdmg24k-uo1kdmg24k.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\begbqa0p23-{0}-r61nhbjm4n-r61nhbjm4n.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\3nc5mwxv15-{0}-606umopt5k-606umopt5k.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-em257pzf3r-em257pzf3r.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\d5ihb46jgo-{0}-wwky7knie1-wwky7knie1.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\orapov011m-{0}-29pw17s6e5-29pw17s6e5.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\sz8wj1mp69-{0}-8p03mcznup-8p03mcznup.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\n22z3z3u9a-{0}-sj1p56vz8p-sj1p56vz8p.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\5ryz7vwuyq-{0}-n485371934-n485371934.gz
+C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\t9ca7cphse-{0}-bawzqz6pqv-bawzqz6pqv.gz

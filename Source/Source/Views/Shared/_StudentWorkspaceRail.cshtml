@@ -4,6 +4,7 @@
 @using Source.Services.Interfaces
 @inject IStudentProfileService StudentProfiles
 @inject ICVService CVs
+@inject INotificationService NotificationService
 @{
     string section = ViewData["WorkspaceSection"] as string ?? "info";
     string? Active(string key) => key == section ? "active" : null;
@@ -11,6 +12,7 @@
 
     Source.Models.Entities.StudentProfile? profile = null;
     int cvCount = 0;
+    int unreadNotificationCount = 0;
     if (Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId))
     {
         profile = await StudentProfiles.GetByUserIdAsync(userId);
@@ -18,8 +20,10 @@
         {
             cvCount = (await CVs.GetByStudentAsync(profile.Id)).Count;
         }
+        unreadNotificationCount = await NotificationService.CountUnreadAsync(userId);
     }
 
+    string notifBadgeText = unreadNotificationCount > 99 ? "99+" : unreadNotificationCount.ToString();
     string fullName = string.IsNullOrWhiteSpace(profile?.FullName) ? (User.Identity?.Name ?? "") : profile!.FullName;
     string initial = string.IsNullOrEmpty(fullName) ? "?" : fullName.Trim().Split(' ').Last()[..1].ToUpperInvariant();
 
@@ -86,6 +90,13 @@
                 <a class="@Active("cv")" aria-current="@Current("cv")" asp-controller="CV" asp-action="Index">
                     <i class="bi bi-file-earmark-person" aria-hidden="true"></i>Quản lý CV
                     <span class="ws-count">@cvCount</span>
+                </a>
+            </li>
+            <li><a class="@Active("messages")" aria-current="@Current("messages")" asp-controller="Messages" asp-action="Index"><i class="bi bi-chat-dots" aria-hidden="true"></i>Tin nhắn</a></li>
+            <li>
+                <a class="@Active("notifications")" aria-current="@Current("notifications")" asp-controller="Notifications" asp-action="Index">
+                    <i class="bi bi-bell" aria-hidden="true"></i>Thông báo
+                    <span class="ws-count bg-danger text-white @(unreadNotificationCount > 0 ? "" : "d-none")" data-notif-badge>@notifBadgeText</span>
                 </a>
             </li>
         </ul>

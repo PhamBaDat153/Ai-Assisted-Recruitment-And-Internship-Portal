@@ -1,0 +1,282 @@
+﻿@using Source.Constants
+@using Source.Models.ViewModels
+@model MessagesIndexViewModel
+@{
+    if (User.IsInRole(AppRoles.Admin))
+    {
+        Layout = "_AdminLayout";
+    }
+    else if (User.IsInRole(AppRoles.Employer))
+    {
+        Layout = "_EmployerLayout";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
+
+    ViewData["Title"] = "Tin nhắn";
+    string containerClass = (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Employer))
+        ? "py-2"
+        : "container py-4";
+
+    MessageConversationPageViewModel? selected = Model.SelectedConversation;
+    bool showActiveOnMobile = Model.HasExplicitSelection && selected != null;
+
+    bool IsSafeUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (url.StartsWith("/") && !url.StartsWith("//") && !url.StartsWith("/\\")) return true;
+        return Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+    }
+
+    string FormatFallbackVn(DateTime utc)
+    {
+        return DateTime.SpecifyKind(utc, DateTimeKind.Utc).AddHours(7).ToString("dd/MM HH:mm");
+    }
+
+    object initialConfig = new
+    {
+        currentUserId = Model.CurrentUserId,
+        activeApplicationId = selected?.ApplicationId,
+        hasMore = selected?.HasMore ?? false,
+        canSendMessage = selected?.CanSendMessage ?? false,
+        lockReason = selected?.LockReason,
+        maxMessageLength = 2000,
+        threads = Model.Threads.Select(t => new
+        {
+            applicationId = t.ApplicationId,
+            jobPostingId = t.JobPostingId,
+            jobTitle = t.JobTitle,
+            counterpartName = t.CounterpartName,
+            counterpartAvatarUrl = t.CounterpartAvatarUrl,
+            counterpartInitials = t.CounterpartInitials,
+            applicationStatusId = t.ApplicationStatusId,
+            applicationStatusLabel = t.ApplicationStatusLabel,
+            canSendMessage = t.CanSendMessage,
+            lockReason = t.LockReason,
+            hasMessages = t.HasMessages,
+            lastMessageId = t.LastMessageId,
+            lastMessagePreview = t.LastMessagePreview,
+            lastMessageIsMine = t.LastMessageSenderUserId.HasValue && t.LastMessageSenderUserId.Value == Model.CurrentUserId,
+            lastMessageSentAt = t.LastMessageSentAt,
+            lastActivityAt = t.LastActivityAt,
+            unreadCount = t.UnreadCount
+        }).ToList(),
+        initialMessages = (selected?.Messages ?? new List<MessageItemViewModel>()).Select(m => new
+        {
+            id = m.Id,
+            applicationId = m.ApplicationId,
+            senderUserId = m.SenderUserId,
+            senderName = m.SenderName,
+            isMine = m.IsMine,
+            body = m.Body,
+            attachmentUrl = m.AttachmentUrl,
+            sentAt = m.SentAt,
+            readAt = m.ReadAt,
+            editedAt = m.EditedAt
+        }).ToList()
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
+}
+
+<div class="@containerClass">
+    <div class="d-none" data-chat-token>@Html.AntiForgeryToken()</div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1 d-flex align-items-center gap-2">
+                <i class="bi bi-chat-dots-fill text-primary" aria-hidden="true"></i>
+                <span>Tin nhắn</span>
+                <span class="badge rounded-pill text-bg-danger fs-6 @(Model.TotalUnreadCount > 0 ? "" : "d-none")" data-msg-total-badge>
+                    @(Model.TotalUnreadCount > 99 ? "99+" : Model.TotalUnreadCount.ToString())
+                </span>
+            </h1>
+            <p class="text-muted small mb-0">
+                Trao đổi trực tiếp trong phạm vi từng hồ sơ ứng tuyển.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div id="chatApp" class="chat-shell card border-0 shadow-sm @(showActiveOnMobile ? "chat-has-active" : "")">
+        <!-- Cột trái: Danh sách hội thoại -->
+        <aside class="chat-sidebar" aria-label="Danh sách cuộc trò chuyện">
+            <div class="chat-sidebar-header">
+                <div class="input-group input-group-sm mb-2">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="bi bi-search text-muted" aria-hidden="true"></i>
+                    </span>
+                    <input id="chatSearchInput"
+                           type="search"
+                           class="form-control border-start-0"
+                           placeholder="Tìm tên ứng viên, công ty, vị trí..."
+                           aria-label="Tìm kiếm cuộc trò chuyện" />
+                </div>
+                <div class="btn-group btn-group-sm w-100" role="group" aria-label="Lọc cuộc trò chuyện">
+                    <button id="chatFilterAll" type="button" class="btn btn-primary active">Tất cả</button>
+                    <button id="chatFilterUnread" type="button" class="btn btn-outline-primary">Chưa đọc</button>
+                </div>
+            </div>
+
+            <div id="chatThreadList" class="chat-thread-list" role="list">
+                @if (Model.Threads.Count == 0)
+                {
+                    <div class="chat-sidebar-empty">
+                        <i class="bi bi-inbox display-6 d-block mb-2 text-muted" aria-hidden="true"></i>
+                        <p class="small text-muted mb-0">Chưa có cuộc trò chuyện nào.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var thread in Model.Threads)
+                    {
+                        bool isActive = selected != null && thread.ApplicationId == selected.ApplicationId;
+                        string preview = !thread.HasMessages
+                            ? "Chưa có tin nhắn nào"
+                            : (thread.LastMessageSenderUserId == Model.CurrentUserId
+                                ? "Bạn: " + thread.LastMessagePreview
+                                : (thread.LastMessagePreview ?? ""));
+
+                        <button type="button"
+                                class="chat-thread-item @(isActive ? "active" : "") @(thread.UnreadCount > 0 ? "unread" : "")"
+                                data-application-id="@thread.ApplicationId"
+                                role="listitem">
+                            <span class="chat-avatar flex-shrink-0">
+                                @if (IsSafeUrl(thread.CounterpartAvatarUrl))
+                                {
+                                    <img src="@thread.CounterpartAvatarUrl" alt="@thread.CounterpartName" />
+                                }
+                                else
+                                {
+                                    <span>@thread.CounterpartInitials</span>
+                                }
+                            </span>
+
+                            <span class="chat-thread-body">
+                                <span class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="chat-thread-name text-truncate">@thread.CounterpartName</span>
+                                    <span class="chat-thread-time flex-shrink-0" data-utc-time="@thread.LastActivityAt.ToString("O")">
+                                        @FormatFallbackVn(thread.LastActivityAt)
+                                    </span>
+                                </span>
+                                <span class="chat-thread-job text-truncate">@thread.JobTitle</span>
+                                <span class="d-flex align-items-center justify-content-between gap-2 mt-1">
+                                    <span class="chat-thread-preview text-truncate">@preview</span>
+                                    <span class="badge rounded-pill text-bg-danger chat-unread-badge @(thread.UnreadCount > 0 ? "" : "d-none")">
+                                        @(thread.UnreadCount > 99 ? "99+" : thread.UnreadCount.ToString())
+                                    </span>
+                                </span>
+                            </span>
+                        </button>
+                    }
+                }
+            </div>
+        </aside>
+
+        <!-- Cột phải: Khung chat -->
+        <section id="chatMain" class="chat-main" aria-label="Nội dung cuộc trò chuyện">
+            <div id="chatEmptyState" class="chat-empty-state @(selected != null ? "d-none" : "")">
+                <i class="bi bi-chat-square-text display-5 text-muted mb-3" aria-hidden="true"></i>
+                <h2 class="h6 mb-1">Chọn một cuộc trò chuyện</h2>
+                <p class="small text-muted mb-0">
+                    @(Model.Threads.Count == 0
+                        ? "Khi có hồ sơ ứng tuyển hợp lệ, bạn có thể nhắn tin trực tiếp tại đây."
+                        : "Chọn một hồ sơ ở cột bên trái để bắt đầu trao đổi.")
+                </p>
+            </div>
+
+            <div id="chatConversationShell" class="chat-conversation-shell @(selected == null ? "d-none" : "")">
+                <header class="chat-header">
+                    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+                        <button id="chatBackBtn" type="button" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Quay lại danh sách">
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        </button>
+
+                        <span id="chatHeaderAvatar" class="chat-avatar flex-shrink-0">
+                            @if (selected != null && IsSafeUrl(selected.CounterpartAvatarUrl))
+                            {
+                                <img src="@selected.CounterpartAvatarUrl" alt="@selected.CounterpartName" />
+                            }
+                            else
+                            {
+                                <span>@(selected?.CounterpartInitials ?? "U")</span>
+                            }
+                        </span>
+
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span id="chatHeaderName" class="fw-semibold text-truncate">@(selected?.CounterpartName ?? "")</span>
+                                <span id="chatHeaderStatus" class="badge text-bg-light border fw-normal">
+                                    @(selected?.ApplicationStatusLabel ?? "")
+                                </span>
+                            </div>
+                            <div id="chatHeaderJob" class="small text-muted text-truncate">@(selected?.JobTitle ?? "")</div>
+                            <div id="chatTypingIndicator" class="chat-typing d-none" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <a id="chatDetailLink"
+                       href="@(selected != null && IsSafeUrl(selected.ApplicationDetailUrl) ? selected.ApplicationDetailUrl : "#")"
+                       class="btn btn-sm btn-outline-primary flex-shrink-0 @(selected != null && IsSafeUrl(selected.ApplicationDetailUrl) ? "" : "d-none")">
+                        <i class="bi bi-file-earmark-person me-1" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline">Xem hồ sơ</span>
+                    </a>
+                </header>
+
+                <div id="chatAlert" class="alert alert-danger py-2 px-3 m-2 mb-0 small d-none" role="alert"></div>
+
+                <div id="chatMessagesWrap" class="chat-messages-wrap">
+                    <div id="chatLoadMoreWrap" class="text-center mb-3 @(selected?.HasMore == true ? "" : "d-none")">
+                        <button id="chatLoadMoreBtn" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Xem tin nhắn cũ hơn
+                        </button>
+                    </div>
+
+                    <div id="chatMessagesList" class="chat-messages-list"></div>
+                </div>
+
+                <div id="chatLockBanner" class="chat-lock-banner @(selected != null && !selected.CanSendMessage ? "" : "d-none")">
+                    <i class="bi bi-lock-fill me-2" aria-hidden="true"></i>
+                    <span id="chatLockText">@(selected?.LockReason ?? "")</span>
+                </div>
+
+                <form id="chatComposerForm" class="chat-composer @(selected != null && !selected.CanSendMessage ? "d-none" : "")" autocomplete="off">
+                    <div class="chat-composer-inner">
+                        <textarea id="chatMessageInput"
+                                  class="form-control chat-textarea"
+                                  rows="1"
+                                  maxlength="2000"
+                                  placeholder="Nhập tin nhắn... (Enter để gửi, Shift + Enter để xuống dòng)"
+                                  aria-label="Nội dung tin nhắn"></textarea>
+                        <button id="chatSendBtn" type="submit" class="btn btn-primary chat-send-btn" aria-label="Gửi tin nhắn">
+                            <i class="bi bi-send-fill" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-1 px-1">
+                        <span class="chat-hint">Nhấn Enter để gửi, Shift + Enter xuống dòng</span>
+                        <span id="chatCharCount" class="chat-hint">0 / 2000</span>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.__uefChatConfig = @Json.Serialize(initialConfig);
+    </script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

@@ -12,6 +12,7 @@ using Source.Repositories;
 using Source.Repositories.Interfaces;
 using Source.Services;
 using Source.Services.Interfaces;
+using Source.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -257,6 +258,10 @@ builder.Services.AddScoped<ICvAiAnalysisService, CvAiAnalysisService>();
 builder.Services.AddScoped<ICvMatchProfileService, CvMatchProfileService>(); // suy ra tiêu chí lọc việc làm từ CV mặc định
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
 builder.Services.AddScoped<IAccountService, AccountService>();
+// ===== Real-time: SignalR cho thông báo & nhắn tin =====
+builder.Services.AddSignalR();
+
+
 
 var app = builder.Build();   // sau dòng này không được đăng ký thêm service
 
@@ -300,6 +305,10 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=LandingPage}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+
+app.MapHub<RealtimeHub>("/hubs/realtime");
+
 
 app.MapGet("/dbtest", async (AppDbContext db) => new
 {

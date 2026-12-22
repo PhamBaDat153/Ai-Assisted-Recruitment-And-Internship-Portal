@@ -15,10 +15,16 @@
     <link rel="stylesheet" href="~/themes/user/css/user-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/student-workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <a class="visually-hidden-focusable" href="#main">Bỏ qua đến nội dung</a>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="d-none" data-notif-token>@Html.AntiForgeryToken()</div>
+    }
 
     <partial name="_LandingHeader" />
 
@@ -32,6 +38,11 @@
     <script src="~/themes/user/js/bootstrap.bundle.min.js"></script>
     <script src="~/themes/user/js/user-theme.js" asp-append-version="true"></script>
     <script src="~/js/student-workspace.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/realtime-notifications.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

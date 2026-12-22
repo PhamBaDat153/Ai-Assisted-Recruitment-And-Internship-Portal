@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Identity
 @using Source.Models.Entities
 @using Source.Services.Interfaces
@@ -5,6 +6,7 @@
 @inject IEmployerProfileService EmployerProfileService
 @inject ICompanyRecruiterService CompanyRecruiterService
 @inject ICompanyService CompanyService
+@inject INotificationService NotificationService
 
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
@@ -16,6 +18,14 @@
     string? Current(string controller) => IsCurrent(controller) ? "page" : null;
 
     var displayName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Nhà tuyển dụng";
+
+    int unreadNotificationCount = 0;
+    if (User.Identity?.IsAuthenticated == true &&
+        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid notifUserId))
+    {
+        unreadNotificationCount = await NotificationService.CountUnreadAsync(notifUserId);
+    }
+    string notifBadgeText = unreadNotificationCount > 99 ? "99+" : unreadNotificationCount.ToString();
 
     // Chưa đăng nhập (đang phát triển, chưa bật [Authorize]) thì hiện đủ menu để xem trước.
     // Nhà tuyển dụng đã đăng nhập: chỉ mở chức năng tuyển dụng khi đã gia nhập công ty và công ty đã được xác minh.
@@ -57,6 +67,11 @@
 }
 
 <aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng nhà tuyển dụng">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="d-none" data-notif-token>@Html.AntiForgeryToken()</div>
+    }
+
     <div class="sidebar-header">
         <a class="brand-mark" asp-controller="EmployerDashboard" asp-action="Index" aria-label="UEF Network – Nhà tuyển dụng">
             <img class="brand-logo" src="~/themes/employer/images/brand/uef-mark.png" alt="" />
@@ -91,6 +106,14 @@
                 <span class="nav-text">Tin nhắn ứng tuyển</span>
             </a>
         }
+
+        <a class="@LinkClass("Notifications")" aria-current="@Current("Notifications")" asp-controller="Notifications" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+            <span class="nav-text">
+                Thông báo
+                <span class="badge rounded-pill text-bg-danger ms-1 @(unreadNotificationCount > 0 ? "" : "d-none")" data-notif-badge>@notifBadgeText</span>
+            </span>
+        </a>
 
         <a class="@LinkClass("Company")" aria-current="@Current("Company")" asp-controller="Company" asp-action="Index">
             <span class="nav-icon"><i class="bi bi-building" aria-hidden="true"></i></span>

@@ -13,6 +13,9 @@ namespace Source.Services
         // Số lần thử gửi tối đa cho một email.
         private const byte MaxAttempts = 5;
 
+        // Giới hạn an toàn để không vượt độ dài cột LastError trong DB khi lưu ex.Message.
+        private const int MaxLastErrorLength = 500;
+
         private readonly IEmailOutboxRepository _emailRepository;
 
         public EmailOutboxService(IEmailOutboxRepository emailRepository)
@@ -33,9 +36,9 @@ namespace Source.Services
             EmailOutbox newEmail = new EmailOutbox();
             newEmail.UserId = userId;
             newEmail.ToEmail = toEmail.Trim();
-            newEmail.Subject = subject;
+            newEmail.Subject = (subject ?? string.Empty).Replace("\r", " ").Replace("\n", " ").Trim();
             newEmail.BodyHtml = bodyHtml;
-            newEmail.TemplateCode = templateCode;
+            newEmail.TemplateCode = string.IsNullOrWhiteSpace(templateCode) ? "general" : templateCode.Trim();
             newEmail.Status = EmailStatuses.Queued;
             newEmail.Attempts = 0;
 
@@ -58,7 +61,10 @@ namespace Source.Services
             EmailOutbox email = await GetEmailOrThrowAsync(emailId);
 
             email.Status = EmailStatuses.Sent;
-            email.Attempts = (byte)(email.Attempts + 1);
+            if (email.Attempts < byte.MaxValue)
+            {
+                email.Attempts++;
+            }
             email.SentAt = DateTime.UtcNow;
             email.LastError = null;
             await _emailRepository.SaveChangesAsync();
@@ -67,10 +73,19 @@ namespace Source.Services
         // Ghi nhận gửi thất bại.
         public async Task MarkFailedAsync(Guid emailId, string errorMessage)
         {
-            // Bước 1: tăng số lần thử và ghi lỗi.
+            // Bước 1: tăng số lần thử và ghi lỗi (cắt độ dài an toàn).
             EmailOutbox email = await GetEmailOrThrowAsync(emailId);
-            email.Attempts = (byte)(email.Attempts + 1);
-            email.LastError = errorMessage;
+            if (email.Attempts < byte.MaxValue)
+            {
+                email.Attempts++;
+            }
+
+            string safeError = string.IsNullOrWhiteSpace(errorMessage)
+                ? "Gửi email thất bại (không rõ lỗi)."
+                : errorMessage.Trim();
+            email.LastError = safeError.Length > MaxLastErrorLength
+                ? safeError[..MaxLastErrorLength]
+                : safeError;
 
             // Bước 2: đã thử đủ số lần tối đa thì dừng hẳn; nếu chưa thì vẫn để "Đang chờ" để lần sau thử lại.
             if (email.Attempts >= MaxAttempts)

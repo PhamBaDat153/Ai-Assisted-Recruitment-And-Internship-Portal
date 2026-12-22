@@ -68,5 +68,96 @@ namespace Source.Repositories
             int count = await query.CountAsync();
             return count;
         }
+
+        // Lấy một trang tin nhắn cũ hơn mốc (trả về theo thứ tự cũ -> mới).
+        public async Task<List<Message>> GetPageAsync(
+            Guid applicationId,
+            DateTime? beforeSentAt,
+            IReadOnlyCollection<Guid>? excludeIds,
+            int take)
+        {
+            if (take <= 0)
+            {
+                return new List<Message>();
+            }
+
+            IQueryable<Message> query =
+                from message in _dbSet
+                where message.ApplicationId == applicationId && message.DeletedAt == null
+                select message;
+
+            if (beforeSentAt.HasValue)
+            {
+                // Chuẩn hóa về UTC để tránh lệch múi giờ +07 khi model binder parse ISO string.
+                DateTime cursorUtc = beforeSentAt.Value.Kind == DateTimeKind.Local
+                    ? beforeSentAt.Value.ToUniversalTime()
+                    : DateTime.SpecifyKind(beforeSentAt.Value, DateTimeKind.Utc);
+
+                if (excludeIds != null && excludeIds.Count > 0)
+                {
+                    query = query.Where(message =>
+                        message.SentAt <= cursorUtc && !excludeIds.Contains(message.Id));
+                }
+                else
+                {
+                    query = query.Where(message => message.SentAt < cursorUtc);
+                }
+            }
+
+            List<Message> result = await query
+                .OrderByDescending(message => message.SentAt)
+                .ThenByDescending(message => message.Id)
+                .Take(take)
+                .AsNoTracking()
+                .ToListAsync();
+
+            result.Reverse();
+            return result;
+        }
+
+        // Lấy tin nhắn mới nhất chưa xóa mềm của từng hồ sơ.
+        public async Task<Dictionary<Guid, Message>> GetLatestByApplicationsAsync(IReadOnlyCollection<Guid> applicationIds)
+        {
+            if (applicationIds.Count == 0)
+            {
+                return new Dictionary<Guid, Message>();
+            }
+
+            List<Message> latestMessages = await _dbSet
+                .AsNoTracking()
+                .Where(message => applicationIds.Contains(message.ApplicationId) && message.DeletedAt == null)
+                .GroupBy(message => message.ApplicationId)
+                .Select(group => group
+                    .OrderByDescending(message => message.SentAt)
+                    .ThenByDescending(message => message.Id)
+                    .First())
+                .ToListAsync();
+
+            return latestMessages.ToDictionary(message => message.ApplicationId);
+        }
+
+        // Đếm số tin nhắn chưa đọc của từng hồ sơ cho một người đọc.
+        public async Task<Dictionary<Guid, int>> CountUnreadByApplicationsAsync(
+            IReadOnlyCollection<Guid> applicationIds,
+            Guid readerUserId)
+        {
+            if (applicationIds.Count == 0)
+            {
+                return new Dictionary<Guid, int>();
+            }
+
+            Dictionary<Guid, int> unreadMap = await _dbSet
+                .AsNoTracking()
+                .Where(message =>
+                    applicationIds.Contains(message.ApplicationId)
+                    && message.SenderUserId != readerUserId
+                    && message.ReadAt == null
+                    && message.DeletedAt == null)
+                .GroupBy(message => message.ApplicationId)
+                .Select(group => new { ApplicationId = group.Key, Count = group.Count() })
+                .ToDictionaryAsync(item => item.ApplicationId, item => item.Count);
+
+            return unreadMap;
+        }
     }
 }

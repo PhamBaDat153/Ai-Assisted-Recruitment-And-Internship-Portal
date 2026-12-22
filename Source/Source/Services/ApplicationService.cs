@@ -1,9 +1,11 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Source.Constants;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Services
 {
@@ -24,6 +26,9 @@ namespace Source.Services
         private readonly IRecruitmentTagRepository _tagRepository;
         private readonly IInterviewRepository _interviewRepository;
         private readonly IMatchingResultRepository _matchingResultRepository;
+        private readonly ICompanyRecruiterRepository _companyRecruiterRepository;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<ApplicationService> _logger;
 
         public ApplicationService(
             IApplicationRepository applicationRepository,
@@ -34,7 +39,10 @@ namespace Source.Services
             IStudentProfileRepository studentProfileRepository,
             IRecruitmentTagRepository tagRepository,
             IInterviewRepository interviewRepository,
-            IMatchingResultRepository matchingResultRepository)
+            IMatchingResultRepository matchingResultRepository,
+            ICompanyRecruiterRepository companyRecruiterRepository,
+            INotificationService notificationService,
+            ILogger<ApplicationService> logger)
         {
             _matchingResultRepository = matchingResultRepository;
             _tagRepository = tagRepository;
@@ -45,6 +53,9 @@ namespace Source.Services
             _jobPostingRepository = jobPostingRepository;
             _cvRepository = cvRepository;
             _studentProfileRepository = studentProfileRepository;
+            _companyRecruiterRepository = companyRecruiterRepository;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         // Lấy danh sách trạng thái.
@@ -185,6 +196,10 @@ namespace Source.Services
             {
                 throw new InvalidOperationException("Bạn đã ứng tuyển tin này rồi.", ex);
             }
+
+            // Bước 7: gửi thông báo cho các nhà tuyển dụng Active của công ty (không làm fail luồng nộp đơn nếu lỗi).
+            await NotifyApplicationSubmittedSafeAsync(newApplication, posting.CompanyId);
+
             return newApplication;
         }
 
@@ -205,7 +220,11 @@ namespace Source.Services
                 throw new InvalidOperationException("Ứng viên chưa chọn giờ phỏng vấn. Hãy đợi xác nhận giờ hoặc hủy lịch trước khi gửi đề nghị nhận việc.");
             }
 
-            await MoveToStatusAsync(application, newStatusId, changedByUserId, note);
+            bool changed = await MoveToStatusAsync(application, newStatusId, changedByUserId, note);
+            if (changed)
+            {
+                await NotifyStatusChangedToStudentSafeAsync(application, newStatusId);
+            }
         }
 
         // Sinh viên rút hồ sơ.
@@ -219,7 +238,11 @@ namespace Source.Services
             }
 
             // Bước 2: chuyển sang "Đã rút hồ sơ".
-            await MoveToStatusAsync(application, ApplicationStatusIds.Withdrawn, studentUserId, null);
+            bool changed = await MoveToStatusAsync(application, ApplicationStatusIds.Withdrawn, studentUserId, null);
+            if (changed)
+            {
+                await NotifyApplicationWithdrawnSafeAsync(application);
+            }
         }
 
         // ===== Các hàm phụ dùng nội bộ =====
@@ -236,7 +259,8 @@ namespace Source.Services
         }
 
         // Đổi trạng thái hồ sơ và ghi lịch sử (dùng chung cho nhà tuyển dụng và sinh viên).
-        private async Task MoveToStatusAsync(Application application, byte newStatusId, Guid changedByUserId, string? note)
+        // Trả về true nếu trạng thái thực sự thay đổi và đã lưu thành công.
+        private async Task<bool> MoveToStatusAsync(Application application, byte newStatusId, Guid changedByUserId, string? note)
         {
             // Bước 1: hồ sơ đã ở trạng thái kết thúc (Đã tuyển / Từ chối / Đã rút) thì không đổi được nữa.
             ApplicationStatus? currentStatus = await _statusRepository.GetByIdAsync(application.CurrentStatusId);
@@ -253,7 +277,7 @@ namespace Source.Services
             }
             if (newStatusId == application.CurrentStatusId)
             {
-                return;   // không thay đổi gì
+                return false;   // không thay đổi gì
             }
 
             // Bước 3: ghi dòng lịch sử (từ trạng thái cũ sang trạng thái mới).
@@ -273,6 +297,171 @@ namespace Source.Services
 
             // Bước 5: lưu cả 2 thay đổi trong một transaction.
             await _applicationRepository.SaveChangesAsync();
+            return true;
         }
+
+        // ===== Các hàm gửi thông báo an toàn (không làm hỏng nghiệp vụ chính) =====
+
+        private async Task NotifyApplicationSubmittedSafeAsync(Application application, Guid companyId)
+        {
+            try
+            {
+                string jobTitle = await GetJobTitleAsync(application.JobPostingId);
+                await NotifyActiveRecruitersAsync(
+                    companyId,
+                    NotificationTypes.ApplicationSubmitted,
+                    "Có hồ sơ ứng tuyển mới",
+                    $"Một ứng viên vừa nộp hồ sơ vào vị trí \"{jobTitle}\".",
+                    $"/EmployerApplications/Details/{application.Id}",
+                    application.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Không tạo được thông báo nộp hồ sơ cho đơn {ApplicationId}.",
+                    application.Id);
+            }
+        }
+
+        private async Task NotifyStatusChangedToStudentSafeAsync(Application application, byte newStatusId)
+        {
+            try
+            {
+                // Khi InterviewService.CreateAsync tự chuyển trạng thái sang Interviewing kèm lịch SlotsOffered,
+                // InterviewService sẽ gửi riêng thông báo interview_slots_offered để tránh bắn trùng 2 chuông.
+                if (newStatusId == ApplicationStatusIds.Interviewing &&
+                    await _interviewRepository.Query().AnyAsync(interview =>
+                        interview.ApplicationId == application.Id &&
+                        interview.Status == InterviewStatuses.SlotsOffered))
+                {
+                    return;
+                }
+
+                StudentProfile? student = await _studentProfileRepository.GetByIdAsync(application.StudentProfileId);
+                if (student == null)
+                {
+                    return;
+                }
+
+                string jobTitle = await GetJobTitleAsync(application.JobPostingId);
+                string statusLabel = GetStatusLabel(newStatusId);
+
+                await _notificationService.CreateAsync(
+                    student.UserId,
+                    NotificationTypes.ApplicationStatusChanged,
+                    "Cập nhật trạng thái hồ sơ",
+                    $"Hồ sơ ứng tuyển vị trí \"{jobTitle}\" đã chuyển sang trạng thái \"{statusLabel}\".",
+                    $"/StudentApplications/Details/{application.Id}",
+                    NotificationEntityTypes.Application,
+                    application.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Không tạo được thông báo đổi trạng thái cho đơn {ApplicationId}.",
+                    application.Id);
+            }
+        }
+
+        private async Task NotifyApplicationWithdrawnSafeAsync(Application application)
+        {
+            try
+            {
+                JobPosting? posting = await _jobPostingRepository.GetDetailAsync(application.JobPostingId);
+                if (posting == null)
+                {
+                    return;
+                }
+
+                string jobTitle = ResolveJobTitle(posting);
+                await NotifyActiveRecruitersAsync(
+                    posting.CompanyId,
+                    NotificationTypes.ApplicationStatusChanged,
+                    "Ứng viên đã rút hồ sơ",
+                    $"Một ứng viên đã rút hồ sơ khỏi vị trí \"{jobTitle}\".",
+                    $"/EmployerApplications/Details/{application.Id}",
+                    application.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Không tạo được thông báo rút hồ sơ cho đơn {ApplicationId}.",
+                    application.Id);
+            }
+        }
+
+        private async Task NotifyActiveRecruitersAsync(
+            Guid companyId,
+            string type,
+            string title,
+            string body,
+            string linkUrl,
+            Guid applicationId)
+        {
+            List<CompanyRecruiter> recruiters = await _companyRecruiterRepository.GetByCompanyAsync(
+                companyId,
+                RecruiterJoinStatuses.Active);
+
+            List<Guid> recipientUserIds = recruiters
+                .Where(recruiter => recruiter.EmployerProfile != null)
+                .Select(recruiter => recruiter.EmployerProfile.UserId)
+                .Distinct()
+                .ToList();
+
+            foreach (Guid recipientUserId in recipientUserIds)
+            {
+                await _notificationService.CreateAsync(
+                    recipientUserId,
+                    type,
+                    title,
+                    body,
+                    linkUrl,
+                    NotificationEntityTypes.Application,
+                    applicationId);
+            }
+        }
+
+        private async Task<string> GetJobTitleAsync(Guid jobPostingId)
+        {
+            JobPosting? posting = await _jobPostingRepository.GetDetailAsync(jobPostingId);
+            return posting == null ? "tin tuyển dụng" : ResolveJobTitle(posting);
+        }
+
+        private static string ResolveJobTitle(JobPosting posting)
+        {
+            string rawTitle = posting.JobPostingTranslations.Count > 0
+                ? JobPostingLocalizationHelper.ResolveContent(posting, LanguageCodes.Vietnamese).Title
+                : "tin tuyển dụng";
+
+            return TruncateText(rawTitle, 120);
+        }
+
+        private static string TruncateText(string value, int maxLength)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return "tin tuyển dụng";
+            }
+
+            string trimmed = value.Trim();
+            return trimmed.Length <= maxLength
+                ? trimmed
+                : string.Concat(trimmed.AsSpan(0, maxLength - 1), "…");
+        }
+
+        private static string GetStatusLabel(byte statusId) => statusId switch
+        {
+            ApplicationStatusIds.Submitted => "Đã nộp",
+            ApplicationStatusIds.Reviewing => "Đang xem xét",
+            ApplicationStatusIds.Interviewing => "Đang phỏng vấn",
+            ApplicationStatusIds.Offered => "Đề nghị nhận việc",
+            ApplicationStatusIds.Hired => "Đã tuyển",
+            ApplicationStatusIds.Rejected => "Từ chối",
+            ApplicationStatusIds.Withdrawn => "Đã rút hồ sơ",
+            _ => "Đã cập nhật"
+        };
     }
 }

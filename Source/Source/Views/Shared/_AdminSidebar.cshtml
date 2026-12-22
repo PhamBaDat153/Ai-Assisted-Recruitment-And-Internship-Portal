@@ -1,3 +1,6 @@
+@using System.Security.Claims
+@using Source.Services.Interfaces
+@inject INotificationService NotificationService
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     bool IsCurrent(string controller) =>
@@ -6,6 +9,14 @@
     string? Current(string controller) => IsCurrent(controller) ? "page" : null;
 
     var displayName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Quản trị viên";
+
+    int unreadNotificationCount = 0;
+    if (User.Identity?.IsAuthenticated == true &&
+        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid notifUserId))
+    {
+        unreadNotificationCount = await NotificationService.CountUnreadAsync(notifUserId);
+    }
+    string notifBadgeText = unreadNotificationCount > 99 ? "99+" : unreadNotificationCount.ToString();
 }
 
 <aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng quản trị">
@@ -43,6 +54,13 @@
         <a class="@LinkClass("AdminAuditLogs")" aria-current="@Current("AdminAuditLogs")" asp-controller="AdminAuditLogs" asp-action="Index">
             <span class="nav-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
             <span class="nav-text">Nhật ký hệ thống</span>
+        </a>
+        <a class="@LinkClass("Notifications")" aria-current="@Current("Notifications")" asp-controller="Notifications" asp-action="Index">
+            <span class="nav-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+            <span class="nav-text">
+                Thông báo
+                <span class="badge rounded-pill text-bg-danger ms-1 @(unreadNotificationCount > 0 ? "" : "d-none")" data-notif-badge>@notifBadgeText</span>
+            </span>
         </a>
         <a class="nav-link" asp-controller="LandingPage" asp-action="Index">
             <span class="nav-icon"><i class="bi bi-house-door" aria-hidden="true"></i></span>

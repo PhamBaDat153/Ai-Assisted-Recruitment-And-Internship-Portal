@@ -1,0 +1,213 @@
+﻿@using Source.Constants
+@model Source.Models.ViewModels.NotificationIndexViewModel
+@{
+    if (User.IsInRole(AppRoles.Admin))
+    {
+        Layout = "_AdminLayout";
+    }
+    else if (User.IsInRole(AppRoles.Employer))
+    {
+        Layout = "_EmployerLayout";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
+
+    ViewData["Title"] = "Thông báo";
+    bool isUnreadFilter = string.Equals(Model.Filter, "unread", StringComparison.OrdinalIgnoreCase);
+    string containerClass = (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Employer))
+        ? "py-2"
+        : "container py-4";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
+}
+
+<div class="@containerClass">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1 d-flex align-items-center gap-2">
+                <i class="bi bi-bell-fill text-primary" aria-hidden="true"></i>
+                <span>Thông báo</span>
+                <span class="badge rounded-pill text-bg-danger fs-6 @(Model.UnreadCount > 0 ? "" : "d-none")" data-notif-badge>
+                    @(Model.UnreadCount > 99 ? "99+" : Model.UnreadCount.ToString())
+                </span>
+            </h1>
+            <p class="text-muted mb-0 small">
+                Cập nhật trạng thái hồ sơ ứng tuyển, lịch phỏng vấn và tin nhắn mới nhất.
+            </p>
+        </div>
+
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-controller="Notifications" asp-action="MarkAllRead" method="post" class="m-0">
+                <input type="hidden" name="filter" value="@Model.Filter" />
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-check2-all me-1" aria-hidden="true"></i>Đánh dấu tất cả đã đọc
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div id="notifLiveBanner" class="alert alert-info d-none align-items-center justify-content-between gap-2" role="status">
+        <span><i class="bi bi-broadcast me-2" aria-hidden="true"></i>Bạn vừa có thông báo mới.</span>
+        <a asp-controller="Notifications" asp-action="Index" asp-route-filter="@Model.Filter" class="btn btn-sm btn-primary">
+            Tải lại danh sách
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm notif-card">
+        <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+            <ul class="nav nav-pills nav-sm gap-1 mb-0">
+                <li class="nav-item">
+                    <a class="nav-link @(!isUnreadFilter ? "active" : "")"
+                       asp-controller="Notifications" asp-action="Index" asp-route-filter="all">
+                        Tất cả
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(isUnreadFilter ? "active" : "")"
+                       asp-controller="Notifications" asp-action="Index" asp-route-filter="unread">
+                        Chưa đọc
+                        @if (Model.UnreadCount > 0)
+                        {
+                            <span class="badge rounded-pill @(isUnreadFilter ? "bg-white text-primary" : "text-bg-danger") ms-1" data-notif-badge>
+                                @(Model.UnreadCount > 99 ? "99+" : Model.UnreadCount.ToString())
+                            </span>
+                        }
+                    </a>
+                </li>
+            </ul>
+            @if (Model.IsCapped)
+            {
+                <span class="small text-muted">Hiển thị tối đa 200 thông báo gần nhất</span>
+            }
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="card-body text-center py-5">
+                <i class="bi bi-bell-slash display-5 text-muted d-block mb-3" aria-hidden="true"></i>
+                <h2 class="h6 mb-1">
+                    @(isUnreadFilter ? "Không có thông báo chưa đọc" : "Chưa có thông báo nào")
+                </h2>
+                <p class="text-muted small mb-0">
+                    @(isUnreadFilter
+                        ? "Bạn đã xem hết tất cả các cập nhật mới nhất."
+                        : "Khi có cập nhật về hồ sơ ứng tuyển hoặc lịch phỏng vấn, thông báo sẽ hiện tại đây.")
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="list-group-item notif-page-item @(!item.IsRead ? "unread" : "") px-3 py-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="notif-icon-wrap bg-@item.AccentClass-subtle text-@item.AccentClass flex-shrink-0">
+                                <i class="bi @item.IconClass" aria-hidden="true"></i>
+                            </span>
+
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge text-bg-light border text-body fw-normal">@item.TypeLabel</span>
+                                    @if (!item.IsRead)
+                                    {
+                                        <span class="notif-unread-dot" title="Chưa đọc" aria-label="Chưa đọc"></span>
+                                    }
+                                    <span class="small text-muted ms-auto" title="@item.CreatedAtDisplay">
+                                        @item.RelativeTime &bull; @item.CreatedAtDisplay
+                                    </span>
+                                </div>
+
+                                <div class="notif-item-title @(!item.IsRead ? "fw-semibold" : "fw-medium") mb-1">
+                                    @item.Title
+                                </div>
+                                <p class="text-muted small mb-2">@item.Body</p>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    @if (!string.IsNullOrEmpty(item.LinkUrl))
+                                    {
+                                        <form asp-controller="Notifications" asp-action="Open" asp-route-id="@item.Id" method="post" class="m-0">
+                                            <input type="hidden" name="returnUrl" value="@item.LinkUrl" />
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Xem chi tiết
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (!item.IsRead)
+                                    {
+                                        <form asp-controller="Notifications" asp-action="MarkRead" method="post" class="m-0">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="filter" value="@Model.Filter" />
+                                            <input type="hidden" name="page" value="@Model.CurrentPage" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>Đánh dấu đã đọc
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="card-footer bg-transparent py-3">
+                <nav aria-label="Phân trang thông báo">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-controller="Notifications" asp-action="Index"
+                               asp-route-filter="@Model.Filter" asp-route-page="@(Model.CurrentPage - 1)">Trước</a>
+                        </li>
+                        @for (int p = 1; p <= Model.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link" asp-controller="Notifications" asp-action="Index"
+                                   asp-route-filter="@Model.Filter" asp-route-page="@p">@p</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-controller="Notifications" asp-action="Index"
+                               asp-route-filter="@Model.Filter" asp-route-page="@(Model.CurrentPage + 1)">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.addEventListener("uef:notification-received", function () {
+            var banner = document.getElementById("notifLiveBanner");
+            if (banner) {
+                banner.classList.remove("d-none");
+                banner.classList.add("d-flex");
+            }
+        });
+    </script>
+}

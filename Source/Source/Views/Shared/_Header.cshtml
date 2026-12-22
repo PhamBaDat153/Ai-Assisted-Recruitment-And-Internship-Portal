@@ -1,7 +1,19 @@
-﻿@{
+﻿@using System.Security.Claims
+@using Source.Services.Interfaces
+@inject INotificationService NotificationService
+
+@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string IsActive(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    int unreadNotificationCount = 0;
+    if (User.Identity?.IsAuthenticated == true &&
+        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid notifUserId))
+    {
+        unreadNotificationCount = await NotificationService.CountUnreadAsync(notifUserId);
+    }
+    string badgeText = unreadNotificationCount > 99 ? "99+" : unreadNotificationCount.ToString();
 }
 
 <header class="sticky-top">
@@ -46,6 +58,8 @@
                 <div class="d-flex align-items-center gap-2">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
+                        <div class="d-none" data-notif-token>@Html.AntiForgeryToken()</div>
+
                         if (User.IsInRole("Admin") || User.IsInRole("Employer"))
                         {
                             <a class="btn btn-portal-primary btn-sm" asp-controller="Dashboard" asp-action="Index">
@@ -53,9 +67,31 @@
                             </a>
                         }
 
-                        <a class="btn btn-light border position-relative" asp-controller="Notifications" asp-action="Index" title="Thông báo">
-                            <i class="bi bi-bell"></i>
-                        </a>
+                        <div class="dropdown" data-notif-dropdown>
+                            <button class="btn btn-light border position-relative" type="button"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                                    aria-expanded="false" aria-label="Thông báo" title="Thông báo">
+                                <i class="bi bi-bell"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notif-bell-badge @(unreadNotificationCount > 0 ? "" : "d-none")"
+                                      data-notif-badge>@badgeText</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end shadow notif-dropdown p-0">
+                                <div class="notif-dropdown-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                                    <span class="fw-semibold">Thông báo</span>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" data-notif-mark-all>
+                                        Đọc tất cả
+                                    </button>
+                                </div>
+                                <div class="notif-dropdown-list" data-notif-list>
+                                    <div class="text-center text-muted small py-4">Đang tải thông báo...</div>
+                                </div>
+                                <div class="notif-dropdown-footer border-top text-center py-2">
+                                    <a asp-controller="Notifications" asp-action="Index" class="small fw-medium text-decoration-none">
+                                        Xem tất cả thông báo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="dropdown">
                             <button class="btn btn-portal-outline dropdown-toggle d-flex align-items-center gap-2" type="button"

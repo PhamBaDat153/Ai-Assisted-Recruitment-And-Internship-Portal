@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Logging;
 using Source.Constants;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Services
 {
@@ -14,17 +16,32 @@ namespace Source.Services
         private readonly IInterviewSlotRepository _slotRepository;
         private readonly IApplicationRepository _applicationRepository;
         private readonly IApplicationService _applicationService;
+        private readonly IJobPostingRepository _jobPostingRepository;
+        private readonly IStudentProfileRepository _studentProfileRepository;
+        private readonly ICompanyRecruiterRepository _companyRecruiterRepository;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<InterviewService> _logger;
 
         public InterviewService(
             IInterviewRepository interviewRepository,
             IInterviewSlotRepository slotRepository,
             IApplicationRepository applicationRepository,
-            IApplicationService applicationService)
+            IApplicationService applicationService,
+            IJobPostingRepository jobPostingRepository,
+            IStudentProfileRepository studentProfileRepository,
+            ICompanyRecruiterRepository companyRecruiterRepository,
+            INotificationService notificationService,
+            ILogger<InterviewService> logger)
         {
             _interviewRepository = interviewRepository;
             _slotRepository = slotRepository;
             _applicationRepository = applicationRepository;
             _applicationService = applicationService;
+            _jobPostingRepository = jobPostingRepository;
+            _studentProfileRepository = studentProfileRepository;
+            _companyRecruiterRepository = companyRecruiterRepository;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         // Lấy các vòng phỏng vấn của hồ sơ.
@@ -107,6 +124,15 @@ namespace Source.Services
             {
                 await _interviewRepository.SaveChangesAsync();
             }
+
+            // Bước 6: báo cho sinh viên có khung giờ phỏng vấn mới.
+            await NotifyStudentSafeAsync(
+                application,
+                newInterview.Id,
+                NotificationTypes.InterviewSlotsOffered,
+                "Thư mời phỏng vấn mới",
+                jobTitle => $"Nhà tuyển dụng đã mời bạn phỏng vấn vòng {newInterview.RoundNumber} cho vị trí \"{jobTitle}\" với {slots.Count} khung giờ đề xuất. Vui lòng chọn giờ phù hợp.");
+
             return newInterview;
         }
 
@@ -154,6 +180,9 @@ namespace Source.Services
             interview.UpdatedAt = DateTime.UtcNow;
 
             await _interviewRepository.SaveChangesAsync();
+
+            // Bước 6: báo cho tất cả nhà tuyển dụng Active của công ty (giờ Việt Nam UTC+7).
+            await NotifySlotSelectedSafeAsync(interview, selectedSlot);
         }
 
         public async Task RescheduleAsync(Guid interviewId, Interview interviewData, List<InterviewSlot> slots, string? version)
@@ -201,6 +230,13 @@ namespace Source.Services
             }
 
             await _interviewRepository.SaveChangesAsync();
+
+            await NotifyStudentSafeAsync(
+                interview.Application,
+                interview.Id,
+                NotificationTypes.InterviewRescheduled,
+                "Lịch phỏng vấn đã được thay đổi",
+                jobTitle => $"Nhà tuyển dụng đã đổi lịch phỏng vấn vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\" và đề xuất {slots.Count} khung giờ mới. Vui lòng chọn lại lịch.");
         }
 
         // Hủy vòng phỏng vấn.
@@ -220,6 +256,13 @@ namespace Source.Services
             interview.UpdatedAt = DateTime.UtcNow;
 
             await _interviewRepository.SaveChangesAsync();
+
+            await NotifyStudentSafeAsync(
+                interview.Application,
+                interview.Id,
+                NotificationTypes.InterviewCancelled,
+                "Lịch phỏng vấn đã bị hủy",
+                jobTitle => $"Buổi phỏng vấn vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\" đã bị hủy. Vui lòng kiểm tra chi tiết hồ sơ.");
         }
 
         // Ghi kết quả phỏng vấn.
@@ -245,6 +288,13 @@ namespace Source.Services
             interview.UpdatedAt = DateTime.UtcNow;
 
             await _interviewRepository.SaveChangesAsync();
+
+            await NotifyStudentSafeAsync(
+                interview.Application,
+                interview.Id,
+                NotificationTypes.InterviewCompleted,
+                "Đã cập nhật kết quả phỏng vấn",
+                jobTitle => $"Nhà tuyển dụng đã cập nhật kết quả phỏng vấn vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\". Vui lòng mở chi tiết hồ sơ để xem.");
         }
 
         // Ghi nhận vắng mặt.
@@ -259,6 +309,118 @@ namespace Source.Services
             interview.Status = InterviewStatuses.NoShow;
             interview.UpdatedAt = DateTime.UtcNow;
             await _interviewRepository.SaveChangesAsync();
+
+            await NotifyStudentSafeAsync(
+                interview.Application,
+                interview.Id,
+                NotificationTypes.InterviewNoShow,
+                "Ghi nhận vắng mặt phỏng vấn",
+                jobTitle => $"Buổi phỏng vấn vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\" đã được ghi nhận vắng mặt. Nếu cần sắp xếp lại, vui lòng liên hệ nhà tuyển dụng.");
+        }
+
+        // ===== Các hàm gửi thông báo an toàn (không làm hỏng nghiệp vụ chính) =====
+
+        private async Task NotifyStudentSafeAsync(
+            Application application,
+            Guid interviewId,
+            string type,
+            string title,
+            Func<string, string> bodyFactory)
+        {
+            try
+            {
+                StudentProfile? student = await _studentProfileRepository.GetByIdAsync(application.StudentProfileId);
+                if (student == null)
+                {
+                    return;
+                }
+
+                JobPosting? posting = await _jobPostingRepository.GetDetailAsync(application.JobPostingId);
+                string jobTitle = posting == null ? "tin tuyển dụng" : ResolveJobTitle(posting);
+
+                await _notificationService.CreateAsync(
+                    student.UserId,
+                    type,
+                    title,
+                    bodyFactory(jobTitle),
+                    $"/StudentApplications/Details/{application.Id}#interviews",
+                    NotificationEntityTypes.Interview,
+                    interviewId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Không tạo được thông báo phỏng vấn {NotificationType} cho vòng {InterviewId}.",
+                    type,
+                    interviewId);
+            }
+        }
+
+        private async Task NotifySlotSelectedSafeAsync(Interview interview, InterviewSlot selectedSlot)
+        {
+            try
+            {
+                JobPosting? posting = await _jobPostingRepository.GetDetailAsync(interview.Application.JobPostingId);
+                if (posting == null)
+                {
+                    return;
+                }
+
+                string jobTitle = ResolveJobTitle(posting);
+                string startAtVietnam = VietnamTime.FromUtc(selectedSlot.StartAt).ToString("HH:mm dd/MM/yyyy");
+
+                List<CompanyRecruiter> recruiters = await _companyRecruiterRepository.GetByCompanyAsync(
+                    posting.CompanyId,
+                    RecruiterJoinStatuses.Active);
+
+                List<Guid> recipientUserIds = recruiters
+                    .Where(recruiter => recruiter.EmployerProfile != null)
+                    .Select(recruiter => recruiter.EmployerProfile.UserId)
+                    .Distinct()
+                    .ToList();
+
+                foreach (Guid recipientUserId in recipientUserIds)
+                {
+                    await _notificationService.CreateAsync(
+                        recipientUserId,
+                        NotificationTypes.InterviewScheduled,
+                        "Ứng viên đã chọn giờ phỏng vấn",
+                        $"Ứng viên đã xác nhận lịch phỏng vấn vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\" lúc {startAtVietnam}.",
+                        $"/EmployerApplications/Details/{interview.ApplicationId}#interviews",
+                        NotificationEntityTypes.Interview,
+                        interview.Id);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Không tạo được thông báo chọn giờ phỏng vấn cho vòng {InterviewId}.",
+                    interview.Id);
+            }
+        }
+
+        private static string ResolveJobTitle(JobPosting posting)
+        {
+            string rawTitle = posting.JobPostingTranslations.Count > 0
+                ? JobPostingLocalizationHelper.ResolveContent(posting, LanguageCodes.Vietnamese).Title
+                : "tin tuyển dụng";
+
+            return TruncateText(rawTitle, 120);
+        }
+
+        private static string TruncateText(string value, int maxLength)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return "tin tuyển dụng";
+            }
+
+            string trimmed = value.Trim();
+            return trimmed.Length <= maxLength
+                ? trimmed
+                : string.Concat(trimmed.AsSpan(0, maxLength - 1), "…");
         }
 
         // ===== Các hàm phụ dùng nội bộ =====

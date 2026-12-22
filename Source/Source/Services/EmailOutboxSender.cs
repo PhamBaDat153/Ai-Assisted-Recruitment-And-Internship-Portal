@@ -1,5 +1,6 @@
 using System.Net;                       // NetworkCredential
-using System.Net.Mail;                  // SmtpClient, MailMessage
+using System.Net.Mail;                  // SmtpClient, MailMessage, MailAddress
+using System.Text;                      // Encoding.UTF8
 using Source.Services.Interfaces;       // IEmailOutboxService
 
 namespace Source.Services
@@ -11,9 +12,8 @@ namespace Source.Services
     //   dotnet user-secrets set "Smtp:User" "ten-ban@gmail.com"
     //   dotnet user-secrets set "Smtp:Password" "<app password 16 ký tự>"
     //   dotnet user-secrets set "Smtp:From" "ten-ban@gmail.com"
+    // Lưu ý: System.Net.Mail.SmtpClient dùng STARTTLS (cổng 587), không hỗ trợ SSL ngầm ở cổng 465.
     // Chưa cấu hình thì không gửi gì, email vẫn nằm trong hàng đợi (link vẫn được ghi ra log để test).
-    // Cấu hình được đọc lại mỗi lượt: thêm User Secrets khi app đang chạy thì lượt sau gửi luôn, không cần khởi động lại
-    // (User Secrets / appsettings tự nạp lại khi file thay đổi).
     public class EmailOutboxSender(
         IServiceScopeFactory scopeFactory,          // tạo scope riêng vì IEmailOutboxService là Scoped
         IConfiguration config,
@@ -21,19 +21,17 @@ namespace Source.Services
     {
         private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);   // chu kỳ quét hàng đợi
         private const int BatchSize = 20;                                       // số email mỗi lần quét
+        private const int SmtpTimeoutMs = 15_000;                               // tránh 1 email treo làm kẹt cả lô
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            // Chỉ cảnh báo một lần khi thiếu cấu hình, tránh ghi log lặp lại mỗi 30 giây.
             var warnedMissingConfig = false;
 
-            // PeriodicTimer: chờ đúng chu kỳ, dừng gọn khi app tắt (stoppingToken bị hủy).
             using var timer = new PeriodicTimer(Interval);
             do
             {
                 try
                 {
-                    // Đọc lại mỗi lượt để nhận cấu hình mới thêm vào khi app đang chạy.
                     var host = config["Smtp:Host"];
                     var user = config["Smtp:User"];
                     var password = config["Smtp:Password"];
@@ -44,15 +42,16 @@ namespace Source.Services
                             logger.LogWarning("Chưa cấu hình đủ Smtp:Host / Smtp:User / Smtp:Password — email nằm chờ trong hàng đợi, chưa gửi.");
                             warnedMissingConfig = true;
                         }
-                        continue;   // chờ lượt sau
+                        continue;
                     }
+
                     if (warnedMissingConfig)
                     {
                         logger.LogInformation("Đã có cấu hình SMTP — bắt đầu gửi email trong hàng đợi.");
                         warnedMissingConfig = false;
                     }
 
-                    await SendBatchAsync(host, user, password, stoppingToken);
+                    await SendBatchAsync(host.Trim(), user.Trim(), password, stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -60,7 +59,6 @@ namespace Source.Services
                 }
                 catch (Exception ex)
                 {
-                    // Lỗi cả lượt (vd. mất kết nối DB) -> ghi log, lượt sau thử lại; không để tác vụ nền chết.
                     logger.LogError(ex, "Lỗi khi xử lý hàng đợi email");
                 }
             }
@@ -69,38 +67,87 @@ namespace Source.Services
 
         private async Task SendBatchAsync(string host, string user, string password, CancellationToken ct)
         {
-            // Mỗi lượt một scope mới -> một DbContext mới, không giữ DbContext sống mãi.
             using var scope = scopeFactory.CreateScope();
             var outbox = scope.ServiceProvider.GetRequiredService<IEmailOutboxService>();
 
             var queued = await outbox.GetQueuedAsync(BatchSize);
             if (queued.Count == 0) return;
 
-            using var smtp = new SmtpClient(host, int.TryParse(config["Smtp:Port"], out var port) ? port : 587)
+            var fromRaw = string.IsNullOrWhiteSpace(config["Smtp:From"]) ? user : config["Smtp:From"]!.Trim();
+            if (!MailAddress.TryCreate(fromRaw, out _))
+            {
+                logger.LogError("Cấu hình Smtp:From/Smtp:User ({From}) không phải địa chỉ email hợp lệ — bỏ qua lượt gửi.", fromRaw);
+                return;
+            }
+
+            var port = int.TryParse(config["Smtp:Port"], out var parsedPort) && parsedPort is > 0 and <= 65535
+                ? parsedPort
+                : 587;
+
+            var fromAddress = new MailAddress(fromRaw, "UEF Network", Encoding.UTF8);
+
+            using var smtp = new SmtpClient(host, port)
             {
                 EnableSsl = true,                                                   // STARTTLS
-                // App Password của Gmail hiển thị dạng "abcd efgh ijkl mnop" -> bỏ khoảng trắng khi lỡ dán nguyên.
+                Timeout = SmtpTimeoutMs,
                 Credentials = new NetworkCredential(user, password.Replace(" ", ""))
             };
-            // Gmail chỉ cho gửi từ chính địa chỉ đăng nhập (hoặc alias đã xác minh); trống thì dùng Smtp:User.
-            var from = string.IsNullOrWhiteSpace(config["Smtp:From"]) ? user : config["Smtp:From"]!;
 
             foreach (var email in queued)
             {
                 ct.ThrowIfCancellationRequested();
+
+                var toRaw = (email.ToEmail ?? string.Empty).Trim();
+                if (!MailAddress.TryCreate(toRaw, out var toAddress))
+                {
+                    await outbox.MarkFailedAsync(email.Id, $"Địa chỉ email người nhận không hợp lệ: {toRaw}");
+                    continue;
+                }
+
+                var safeSubject = (email.Subject ?? string.Empty)
+                    .Replace("\r", " ")
+                    .Replace("\n", " ")
+                    .Trim();
+
                 try
                 {
-                    using var message = new MailMessage(from, email.ToEmail, email.Subject, email.BodyHtml ?? "")
+                    using var message = new MailMessage(fromAddress, toAddress)
                     {
+                        Subject = safeSubject,
+                        SubjectEncoding = Encoding.UTF8,
+                        Body = email.BodyHtml ?? string.Empty,
+                        BodyEncoding = Encoding.UTF8,
                         IsBodyHtml = true
                     };
-                    await smtp.SendMailAsync(message, ct);
+
+                    using var sendCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    sendCts.CancelAfter(TimeSpan.FromMilliseconds(SmtpTimeoutMs));
+
+                    await smtp.SendMailAsync(message, sendCts.Token);
                     await outbox.MarkSentAsync(email.Id);                           // Status = Sent
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    logger.LogError("Gửi email {EmailId} tới {To} quá thời gian chờ ({TimeoutMs}ms).", email.Id, toRaw, SmtpTimeoutMs);
+                    await outbox.MarkFailedAsync(email.Id, $"Quá thời gian chờ phản hồi từ máy chủ SMTP ({SmtpTimeoutMs / 1000} giây).");
+                    break;
+                }
+                catch (SmtpFailedRecipientException ex)
+                {
+                    // Lỗi riêng địa chỉ nhận -> ghi nhận và tiếp tục gửi các email khác trong lô.
+                    logger.LogError(ex, "Địa chỉ nhận email {EmailId} ({To}) bị từ chối.", email.Id, toRaw);
+                    await outbox.MarkFailedAsync(email.Id, ex.Message);
+                }
+                catch (SmtpException ex)
+                {
+                    // Lỗi kết nối/xác thực SMTP -> dừng lô này để không đốt lượt thử của các email còn lại.
+                    logger.LogError(ex, "Lỗi SMTP khi gửi email {EmailId} tới {To}.", email.Id, toRaw);
+                    await outbox.MarkFailedAsync(email.Id, ex.Message);
+                    break;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    // Lỗi một email không chặn các email còn lại; service tự tăng số lần thử.
-                    logger.LogError(ex, "Gửi email {EmailId} tới {To} thất bại", email.Id, email.ToEmail);
+                    logger.LogError(ex, "Gửi email {EmailId} tới {To} thất bại.", email.Id, toRaw);
                     await outbox.MarkFailedAsync(email.Id, ex.Message);
                 }
             }
