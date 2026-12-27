@@ -258,6 +258,8 @@ builder.Services.AddScoped<ICvAiAnalysisService, CvAiAnalysisService>();
 builder.Services.AddScoped<ICvMatchProfileService, CvMatchProfileService>(); // suy ra tiêu chí lọc việc làm từ CV mặc định
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<AdminUserService>();
+builder.Services.AddScoped<AdminReferenceService>();
 // ===== Real-time: SignalR cho thông báo & nhắn tin =====
 builder.Services.AddSignalR();
 

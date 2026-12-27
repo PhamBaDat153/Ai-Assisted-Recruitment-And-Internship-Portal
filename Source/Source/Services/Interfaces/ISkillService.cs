@@ -23,6 +23,8 @@ namespace Source.Services.Interfaces
         // Quản trị viên duyệt kỹ năng (cho phép hiện trong ô tìm kiếm).
         Task ApproveAsync(Guid id);
 
+        Task SaveForAdminAsync(Guid? id, string name, byte category);
+
         // Bật / tắt trạng thái hoạt động của kỹ năng.
         Task SetActiveAsync(Guid id, bool isActive);
     }

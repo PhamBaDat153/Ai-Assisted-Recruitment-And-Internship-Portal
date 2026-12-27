@@ -105,7 +105,7 @@
 
 <div class="row g-3 mt-1">
     <div class="col-12 col-xl-7">
-        <section class="panel h-100">
+        <section class="panel">
             <div class="panel-header">
                 <h2 class="h5 mb-0 section-title"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Thông tin công ty</span></h2>
             </div>
@@ -183,6 +183,28 @@
     </div>
 
     <div class="col-12 col-xl-5">
+        <section class="panel mb-3">
+            <div class="panel-header"><h2 class="h5 mb-0">Nhà tuyển dụng của công ty</h2></div>
+            <div class="p-3">
+                @if (Model.Recruiters.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có nhà tuyển dụng.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var recruiter in Model.Recruiters.OrderByDescending(item => item.IsOwner))
+                        {
+                            <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <a asp-controller="AdminUsers" asp-action="Index" asp-route-q="@recruiter.EmployerProfile.UserId">@recruiter.EmployerProfile.FullName</a>
+                                <span class="badge text-bg-light border">@(recruiter.IsOwner ? "Chủ sở hữu" :
+                                    recruiter.JoinStatus == RecruiterJoinStatuses.Requested ? "Chờ chủ công ty duyệt" : "Thành viên")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
         <section class="panel">
             <div class="panel-header">
                 <h2 class="h5 mb-0 section-title"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Giấy tờ xác minh</span></h2>

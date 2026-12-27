@@ -1,0 +1,127 @@
+@model AdminReferenceListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dữ liệu tham chiếu";
+    bool isSkills = Model.Catalog.Key == "skills";
+    var filters = new Dictionary<string, string>
+    {
+        ["catalog"] = Model.Catalog.Key, ["q"] = Model.Keyword ?? "",
+        ["active"] = Model.Active?.ToString() ?? "", ["approved"] = Model.Approved?.ToString() ?? ""
+    };
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-database-gear" aria-hidden="true"></i></span>
+        <h1 class="h3 mb-0">Dữ liệu tham chiếu</h1>
+    </div>
+    @if (Model.Catalog.IsEditable)
+    {
+        <a class="btn btn-primary" asp-action="Edit" asp-route-catalog="@Model.Catalog.Key">Thêm mục</a>
+    }
+</div>
+
+<partial name="_ApplicationAlerts" />
+
+<section class="panel mt-3">
+    <div class="p-3 border-bottom">
+        <nav class="nav nav-pills gap-1 mb-3" aria-label="Danh mục tham chiếu">
+            @foreach (var catalog in ReferenceCatalog.All)
+            {
+                bool selected = catalog.Key == Model.Catalog.Key;
+                <a class="nav-link py-1 @(selected ? "active" : "")" asp-action="Index" asp-route-catalog="@catalog.Key"
+                   aria-current="@(selected ? "page" : null)">@catalog.Label</a>
+            }
+        </nav>
+        @if (!Model.Catalog.IsEditable)
+        {
+            <p class="small text-muted">Dữ liệu địa giới hành chính dùng để tra cứu.</p>
+        }
+        <form method="get" asp-action="Index" class="row g-2 align-items-end" role="search">
+            <input type="hidden" name="catalog" value="@Model.Catalog.Key" />
+            <div class="col-md-5">
+                <label for="reference-q" class="form-label">Từ khóa</label>
+                <input type="search" class="form-control" id="reference-q" name="q" maxlength="100" value="@Model.Keyword" />
+            </div>
+            <div class="col-md-3">
+                <label for="reference-active" class="form-label">Trạng thái</label>
+                <select id="reference-active" name="active" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="true" selected="@(Model.Active == true)">Đang sử dụng</option>
+                    <option value="false" selected="@(Model.Active == false)">Ngừng sử dụng</option>
+                </select>
+            </div>
+            @if (isSkills)
+            {
+                <div class="col-md-auto">
+                    <label for="reference-approved" class="form-label">Duyệt kỹ năng</label>
+                    <select id="reference-approved" name="approved" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option value="true" selected="@(Model.Approved == true)">Đã duyệt</option>
+                        <option value="false" selected="@(Model.Approved == false)">Chờ duyệt</option>
+                    </select>
+                </div>
+            }
+            <div class="col-md-auto"><button class="btn btn-outline-primary" type="submit">Lọc</button></div>
+        </form>
+    </div>
+    <div class="small text-muted px-3 pt-3">@Model.Results.TotalCount mục</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    @if (!isSkills) { <th scope="col">Mã</th> }
+                    <th scope="col">@Model.Catalog.Label</th>
+                    <th scope="col">Trạng thái</th>
+                    @if (Model.Catalog.IsEditable) { <th scope="col">Thao tác</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Results.Items.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-4">Không tìm thấy dữ liệu phù hợp.</td></tr>
+                }
+                @foreach (var item in Model.Results.Items)
+                {
+                    <tr>
+                        @if (!isSkills) { <td>@(item.Code ?? "—")</td> }
+                        <td>
+                            <strong>@item.Name</strong>
+                            @if (!string.IsNullOrWhiteSpace(item.EnglishName)) { <div class="small text-muted">@item.EnglishName</div> }
+                            @if (!string.IsNullOrWhiteSpace(item.Note)) { <div class="small text-muted">@item.Note</div> }
+                            @if (item.SkillCategory is byte category) { <div class="small text-muted">@AdminReferenceRow.SkillCategoryLabel(category)</div> }
+                        </td>
+                        <td>
+                            <span class="badge @(item.IsActive ? "text-bg-light border" : "text-bg-secondary")">@(item.IsActive ? "Đang sử dụng" : "Ngừng sử dụng")</span>
+                            @if (item.IsApproved is bool approved)
+                            {
+                                <span class="badge @(approved ? "text-bg-light border" : "text-bg-warning")">@(approved ? "Đã duyệt" : "Chờ duyệt")</span>
+                            }
+                        </td>
+                        @if (item.Id is Guid id)
+                        {
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@id" asp-route-catalog="@Model.Catalog.Key">Sửa</a>
+                                    <form method="post" asp-action="SetActive" asp-route-id="@id" asp-route-catalog="@Model.Catalog.Key"
+                                          asp-route-q="@Model.Keyword" asp-route-filterActive="@Model.Active" asp-route-approved="@Model.Approved" asp-route-page="@Model.Results.Page">
+                                        <input type="hidden" name="active" value="@(item.IsActive ? "false" : "true")" />
+                                        <button class="btn btn-outline-secondary btn-sm" type="submit">@(item.IsActive ? "Ngừng sử dụng" : "Kích hoạt")</button>
+                                    </form>
+                                    @if (item.IsApproved == false && item.IsActive)
+                                    {
+                                        <form method="post" asp-action="ApproveSkill" asp-route-id="@id" asp-route-q="@Model.Keyword"
+                                              asp-route-active="@Model.Active" asp-route-approved="@Model.Approved" asp-route-page="@Model.Results.Page">
+                                            <button class="btn btn-primary btn-sm" type="submit">Duyệt</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_AdminPagination" model="@(new AdminPaginationViewModel(Model.Results.Page, Model.Results.TotalPages, filters))" />
+</section>

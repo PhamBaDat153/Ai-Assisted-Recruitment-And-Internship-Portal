@@ -111,11 +111,8 @@ namespace Source.Services
         }
 
         // Tìm tin cho trang quản trị.
-        public async Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take = 200)
-        {
-            List<JobPosting> postings = await _jobPostingRepository.SearchForAdminAsync(status, keyword, take);
-            return postings;
-        }
+        public Task<PagedResult<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int page, int pageSize) =>
+            _jobPostingRepository.SearchForAdminAsync(status, keyword, page, pageSize);
 
         // Đếm tin theo trạng thái.
         public async Task<Dictionary<byte, int>> CountByStatusAsync()
@@ -125,11 +122,7 @@ namespace Source.Services
         }
 
         // Lấy hàng đợi chờ kiểm duyệt.
-        public async Task<List<JobPosting>> GetPendingReviewAsync()
-        {
-            List<JobPosting> postings = await _jobPostingRepository.GetByStatusAsync(JobPostingStatuses.PendingReview);
-            return postings;
-        }
+        public Task<List<Guid>> GetPendingReviewIdsAsync() => _jobPostingRepository.GetPendingReviewIdsAsync();
 
         // Lấy lịch sử kiểm duyệt.
         public async Task<List<JobPostingReview>> GetReviewHistoryAsync(Guid jobPostingId)
@@ -331,6 +324,12 @@ namespace Source.Services
                 throw new InvalidOperationException("Tin không ở trạng thái chờ duyệt.");
             }
 
+            Company? company = await _companyRepository.GetByIdAsync(posting.CompanyId);
+            if (company is null || company.VerificationStatus != CompanyVerificationStatuses.Approved)
+                throw new InvalidOperationException("Cần xác minh công ty trước khi duyệt tin.");
+            if (posting.ApplicationDeadline < Today())
+                throw new InvalidOperationException("Hạn nộp hồ sơ đã qua. Nhà tuyển dụng cần cập nhật hạn nộp trước khi gửi lại tin.");
+
             // Bước 2: đăng tin, ghi thời điểm đăng và lịch sử kiểm duyệt.
             DateTime now = DateTime.UtcNow;
             posting.Status = JobPostingStatuses.Published;
@@ -344,9 +343,9 @@ namespace Source.Services
         public async Task RejectAsync(Guid jobPostingId, Guid adminUserId, string reason)
         {
             // Bước 1: DB bắt buộc có lý do khi từ chối.
-            if (string.IsNullOrWhiteSpace(reason))
+            if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 1000)
             {
-                throw new ArgumentException("Vui lòng nhập lý do từ chối.");
+                throw new ArgumentException("Nhập lý do từ chối từ 1 đến 1.000 ký tự.");
             }
 
             // Bước 2: chỉ từ chối được tin đang chờ.

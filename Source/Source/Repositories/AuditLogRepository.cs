@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Source.Data;
 using Source.Models.Entities;
+using Source.Models.Search;
 using Source.Repositories.Interfaces;
 
 namespace Source.Repositories
@@ -41,25 +42,27 @@ namespace Source.Repositories
         }
 
         // Tìm nhật ký trong khoảng thời gian.
-        public async Task<List<AuditLog>> SearchAsync(DateTime fromUtc, DateTime toUtc, byte? category, int take)
+        public Task<List<AuditLog>> SearchAsync(DateTime fromUtc, DateTime toUtc, byte? category, int take) =>
+            BuildSearch(new AuditLogQuery(fromUtc, toUtc, category)).Take(take).ToListAsync();
+
+        public Task<PagedResult<AuditLog>> SearchPageAsync(AuditLogQuery filter, int page, int pageSize) =>
+            PagedResult<AuditLog>.LoadAsync(BuildSearch(filter), page, pageSize);
+
+        private IOrderedQueryable<AuditLog> BuildSearch(AuditLogQuery filter)
         {
-            // Bước 1: lọc theo khoảng thời gian.
-            IQueryable<AuditLog> query =
-                from log in _dbSet
-                where log.OccurredAt >= fromUtc && log.OccurredAt < toUtc
-                select log;
-
-            // Bước 2: lọc thêm theo nhóm sự kiện nếu có chọn.
-            if (category != null)
+            IQueryable<AuditLog> query = _dbSet.AsNoTracking()
+                .Where(log => log.OccurredAt >= filter.FromUtc && log.OccurredAt < filter.ToUtc);
+            if (filter.Category.HasValue) query = query.Where(log => log.Category == filter.Category);
+            if (filter.Success.HasValue) query = query.Where(log => log.Success == filter.Success);
+            if (filter.Keyword is string keyword)
             {
-                query = from log in query where log.Category == category.Value select log;
+                if (Guid.TryParse(keyword, out Guid id))
+                    query = query.Where(log => log.UserId == id || log.EntityId == id.ToString());
+                else
+                    query = query.Where(log => log.Action.Contains(keyword) || log.EntityType!.Contains(keyword) ||
+                        log.EntityId == keyword || log.ActorRole!.Contains(keyword));
             }
-
-            // Bước 3: mới nhất trước, giới hạn số dòng.
-            query = from log in query orderby log.OccurredAt descending select log;
-
-            List<AuditLog> result = await query.Take(take).AsNoTracking().ToListAsync();
-            return result;
+            return query.OrderByDescending(log => log.OccurredAt).ThenByDescending(log => log.Id);
         }
     }
 }

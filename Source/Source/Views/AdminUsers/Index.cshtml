@@ -1,0 +1,98 @@
+@using Source.Utilities
+@model AdminUserListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý người dùng";
+    var roles = new[] { AppRoles.Student, AppRoles.Employer, AppRoles.Admin };
+    var statuses = new[] { AccountStatuses.Active, AccountStatuses.Suspended, AccountStatuses.PendingRoleSelection, AccountStatuses.Deactivated };
+    var filters = new Dictionary<string, string>
+    {
+        ["q"] = Model.Keyword ?? "", ["role"] = Model.Role ?? "", ["status"] = Model.Status?.ToString() ?? ""
+    };
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+        <h1 class="h3 mb-0">Quản lý người dùng</h1>
+    </div>
+</div>
+
+<partial name="_ApplicationAlerts" />
+
+<section class="panel mt-3">
+    <div class="p-3 border-bottom">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end" role="search">
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="users-q">Tên hoặc email</label>
+                <input id="users-q" name="q" class="form-control" type="search" value="@Model.Keyword" maxlength="100" />
+            </div>
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label" for="user-role">Vai trò</label>
+                <select id="user-role" name="role" class="form-select">
+                    <option value="">Tất cả vai trò</option>
+                    @foreach (string role in roles)
+                    {
+                        <option value="@role" selected="@(role == Model.Role)">@AdminUserRow.RoleLabel(role)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label" for="user-status">Trạng thái</label>
+                <select id="user-status" name="status" class="form-select">
+                    <option value="">Tất cả trạng thái</option>
+                    @foreach (byte status in statuses)
+                    {
+                        <option value="@status" selected="@(status == Model.Status)">@AdminUserRow.StatusLabel(status)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-auto">
+                <button class="btn btn-primary" type="submit">Lọc</button>
+            </div>
+        </form>
+    </div>
+    <div class="small text-muted px-3 pt-3">@Model.Results.TotalCount tài khoản</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th scope="col">Tài khoản</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Đăng nhập gần nhất</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+                @if (Model.Results.Items.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Không tìm thấy tài khoản phù hợp.</td></tr>
+                }
+                @foreach (var account in Model.Results.Items)
+                {
+                    bool suspended = account.Status == AccountStatuses.Suspended;
+                    <tr>
+                        <td>
+                            <strong>@(account.FullName ?? account.Email)</strong>
+                            @if (account.FullName is not null)
+                            {
+                                <div class="small text-muted text-break">@account.Email</div>
+                            }
+                            <div class="small text-muted">@(account.EmailConfirmed ? "Email đã xác minh" : "Email chưa xác minh")</div>
+                        </td>
+                        <td>@(account.Roles.Length == 0 ? "Chưa chọn" : string.Join(", ", account.Roles.Select(AdminUserRow.RoleLabel)))</td>
+                        <td><span class="badge @(suspended ? "text-bg-warning" : "text-bg-light border")">@(account.DeletedAt.HasValue ? "Đã ẩn danh" : AdminUserRow.StatusLabel(account.Status))</span></td>
+                        <td class="text-nowrap">@((account.LastLoginAt is DateTime lastLogin) ? VietnamTime.FromUtc(lastLogin).ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-outline-secondary btn-sm" asp-controller="AdminAuditLogs" asp-action="Index" asp-route-q="@account.Id">Nhật ký</a>
+                                @if (account.CanChangeStatus)
+                                {
+                                    <form asp-action="SetSuspended" asp-route-id="@account.Id" asp-all-route-data="filters" asp-route-page="@Model.Results.Page" method="post"
+                                          onsubmit="return confirm('@(suspended ? "Khôi phục tài khoản này?" : "Đình chỉ tài khoản này?")');">
+                                        <input type="hidden" name="suspend" value="@(!suspended ? "true" : "false")" />
+                                        <button class="btn @(suspended ? "btn-outline-primary" : "btn-outline-danger") btn-sm" type="submit">@(suspended ? "Khôi phục" : "Đình chỉ")</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_AdminPagination" model="@(new AdminPaginationViewModel(Model.Results.Page, Model.Results.TotalPages, filters))" />
+</section>

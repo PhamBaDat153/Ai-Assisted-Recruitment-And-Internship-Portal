@@ -9,6 +9,9 @@
     string lang = content.ActiveLanguage;
     bool isEn = content.IsEnglishActive;
     var statusMeta = JobPostingLocalizationHelper.GetStatusMeta(posting.Status);
+    var listFilters = Model.ListFilters.ToRouteValues();
+    var decisionRoute = Model.ListFilters.ToRouteValues(posting.Id, lang);
+    var nextRoute = Model.ListFilters.ToRouteValues(Model.NextPendingId, lang);
     ViewData["Title"] = "Duyệt tin – " + content.Title;
 
     var addressParts = new List<string>();
@@ -37,7 +40,7 @@
     <div class="page-heading-copy">
         <span class="page-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
         <div>
-            <p class="eyebrow mb-1"><a class="text-decoration-none" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Duyệt tin tuyển dụng</a></p>
+            <p class="eyebrow mb-1"><a class="text-decoration-none" asp-action="Index" asp-all-route-data="listFilters"><i class="bi bi-arrow-left" aria-hidden="true"></i> Duyệt tin tuyển dụng</a></p>
             <h1 class="h3 mb-1">@content.Title</h1>
             <p class="text-muted mb-0">
                 <span class="badge @statusMeta.BadgeClass">@statusMeta.Label</span>
@@ -52,11 +55,11 @@
     </div>
     <div class="heading-actions d-flex flex-wrap align-items-center gap-2">
         <div class="btn-group btn-group-sm" role="group" aria-label="Chuyển ngôn ngữ nội dung">
-            <a asp-action="Details" asp-route-id="@posting.Id" asp-route-lang="@LanguageCodes.Vietnamese"
+            <a asp-action="Details" asp-all-route-data="@(Model.ListFilters.ToRouteValues(posting.Id, LanguageCodes.Vietnamese))"
                class="btn @(!isEn ? "btn-primary" : "btn-outline-secondary")">VI</a>
             @if (content.HasEnglish)
             {
-                <a asp-action="Details" asp-route-id="@posting.Id" asp-route-lang="@LanguageCodes.English"
+                <a asp-action="Details" asp-all-route-data="@(Model.ListFilters.ToRouteValues(posting.Id, LanguageCodes.English))"
                    class="btn @(isEn ? "btn-primary" : "btn-outline-secondary")">EN</a>
             }
             else
@@ -66,17 +69,20 @@
         </div>
         @if (Model.IsPending)
         {
-            <form method="post" asp-action="Approve" asp-route-id="@posting.Id" class="d-inline"
-                  onsubmit="return confirm('Duyệt và đăng công khai tin tuyển dụng này?');">
-                <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Duyệt</button>
-            </form>
+            @if (!Model.IsDeadlinePassed && !Model.IsCompanyNotApproved)
+            {
+                <form method="post" asp-action="Approve" asp-all-route-data="decisionRoute" class="d-inline"
+                      onsubmit="return confirm('Duyệt và đăng công khai tin tuyển dụng này?');">
+                    <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Duyệt</button>
+                </form>
+            }
             <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#rejectModal">
                 <i class="bi bi-x-circle" aria-hidden="true"></i> Từ chối
             </button>
         }
         @if (Model.NextPendingId != null)
         {
-            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@Model.NextPendingId">
+            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-all-route-data="nextRoute">
                 Tin chờ duyệt tiếp theo <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
         }
@@ -89,7 +95,7 @@
         <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@successMessage
         @if (Model.NextPendingId != null)
         {
-            <a class="alert-link ms-2" asp-action="Details" asp-route-id="@Model.NextPendingId">Duyệt tin tiếp theo (còn @Model.PendingCount tin) &rarr;</a>
+            <a class="alert-link ms-2" asp-action="Details" asp-all-route-data="nextRoute">Duyệt tin tiếp theo (còn @Model.PendingCount tin) &rarr;</a>
         }
         else if (Model.PendingCount == 0)
         {
@@ -110,14 +116,16 @@
 {
     <div class="alert alert-warning mt-3" role="alert">
         <i class="bi bi-calendar-x me-1" aria-hidden="true"></i>
-        Hạn nộp hồ sơ (@posting.ApplicationDeadline.ToString("dd/MM/yyyy")) đã qua. Nếu duyệt, tin sẽ bị đóng tự động ở lần quét kế tiếp — nên từ chối để nhà tuyển dụng cập nhật hạn nộp.
+        Hạn nộp hồ sơ (@posting.ApplicationDeadline.ToString("dd/MM/yyyy")) đã qua. Từ chối tin để nhà tuyển dụng cập nhật hạn nộp và gửi lại.
     </div>
 }
 @if (Model.IsPending && Model.IsCompanyNotApproved)
 {
     <div class="alert alert-warning mt-3" role="alert">
         <i class="bi bi-building-exclamation me-1" aria-hidden="true"></i>
-        Công ty của tin này hiện <strong>@CompanyStatus(posting.Company!.VerificationStatus).Text.ToLower()</strong>.
+        @(posting.Company?.VerificationStatus == CompanyVerificationStatuses.Suspended
+            ? "Công ty đang bị đình chỉ. Có thể duyệt tin sau khi công ty được khôi phục."
+            : "Công ty cần được xác minh trước khi duyệt tin.")
         <a class="alert-link" asp-controller="AdminCompanies" asp-action="Details" asp-route-id="@posting.CompanyId">Xem hồ sơ công ty</a>
     </div>
 }
@@ -320,7 +328,7 @@
 {
     <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="post" asp-action="Reject" asp-route-id="@posting.Id" class="modal-content">
+            <form method="post" asp-action="Reject" asp-all-route-data="decisionRoute" class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title h5" id="rejectModalLabel">Từ chối tin tuyển dụng</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>

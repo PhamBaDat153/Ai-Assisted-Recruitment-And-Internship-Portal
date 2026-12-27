@@ -15,6 +15,7 @@ namespace Source.Controllers;
 [Authorize(Policy = "AdminOnly")]
 public class AdminCompaniesController(
     ICompanyService companyService,
+    ICompanyRecruiterService companyRecruiters,
     UserManager<User> userManager,
     ILogger<AdminCompaniesController> logger) : Controller
 {
@@ -64,6 +65,8 @@ public class AdminCompaniesController(
             model.Company = company;
             model.History = history;
             model.Documents = history.Where(item => !string.IsNullOrWhiteSpace(item.DocumentUrl)).ToList();
+            model.Recruiters = await companyRecruiters.GetMembersAsync(id);
+            model.Recruiters.AddRange(await companyRecruiters.GetPendingRequestsAsync(id));
             return View(model);
         }
         catch (Exception ex)

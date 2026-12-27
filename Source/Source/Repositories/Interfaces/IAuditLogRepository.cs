@@ -1,4 +1,5 @@
 using Source.Models.Entities;
+using Source.Models.Search;
 
 namespace Source.Repositories.Interfaces
 {
@@ -15,5 +16,7 @@ namespace Source.Repositories.Interfaces
 
         // Tìm nhật ký trong khoảng thời gian, có thể lọc theo nhóm sự kiện (null = mọi nhóm).
         Task<List<AuditLog>> SearchAsync(DateTime fromUtc, DateTime toUtc, byte? category, int take);
+
+        Task<PagedResult<AuditLog>> SearchPageAsync(AuditLogQuery filter, int page, int pageSize);
     }
 }

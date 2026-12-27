@@ -1,4 +1,5 @@
 ﻿using Source.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
 
@@ -17,6 +18,40 @@ namespace Source.Services
         }
 
         public Task<List<RecruitmentTag>> GetActiveAsync() => _tagRepository.GetActiveAsync();
+
+        public async Task SaveForAdminAsync(Guid? id, string? code, string nameVi, string nameEn, short sortOrder)
+        {
+            RecruitmentTag tag;
+            if (id.HasValue)
+            {
+                tag = await _tagRepository.GetByIdAsync(id.Value) ?? throw new KeyNotFoundException("Không tìm thấy tag.");
+            }
+            else
+            {
+                string normalized = (code ?? "").Trim().ToUpperInvariant();
+                if (normalized.Length is < 1 or > 30 ||
+                    normalized.Any(character => character is not (>= 'A' and <= 'Z' or >= '0' and <= '9' or '_')))
+                    throw new ArgumentException("Mã tag chỉ dùng chữ A–Z, chữ số và dấu gạch dưới.");
+
+                if (await _tagRepository.Query().AnyAsync(item => item.Code == normalized))
+                    throw new InvalidOperationException("Mã tag đã tồn tại.");
+
+                tag = new RecruitmentTag { Code = normalized, IsActive = true };
+                await _tagRepository.AddAsync(tag);
+            }
+
+            tag.NameVi = nameVi.Trim();
+            tag.NameEn = nameEn.Trim();
+            tag.SortOrder = sortOrder;
+            await _tagRepository.SaveChangesAsync();
+        }
+
+        public async Task SetActiveAsync(Guid id, bool isActive)
+        {
+            RecruitmentTag tag = await _tagRepository.GetByIdAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy tag.");
+            tag.IsActive = isActive;
+            await _tagRepository.SaveChangesAsync();
+        }
 
         public Task<List<RecruitmentTag>> GetByCVAsync(Guid cvId) => _tagRepository.GetByCVAsync(cvId);
 

@@ -14,6 +14,10 @@ namespace Source.Services.Interfaces
         // Các tag đang dùng (bộ lọc, ô chọn tag).
         Task<List<RecruitmentTag>> GetActiveAsync();
 
+        Task SaveForAdminAsync(Guid? id, string? code, string nameVi, string nameEn, short sortOrder);
+
+        Task SetActiveAsync(Guid id, bool isActive);
+
         // Tag của một CV / một tin / nhiều CV.
         Task<List<RecruitmentTag>> GetByCVAsync(Guid cvId);
         Task<List<RecruitmentTag>> GetByJobPostingAsync(Guid jobPostingId);

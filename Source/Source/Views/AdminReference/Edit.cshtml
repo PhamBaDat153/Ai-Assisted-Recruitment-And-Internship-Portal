@@ -1,0 +1,74 @@
+@model AdminReferenceEditViewModel
+@{
+    Layout = "_AdminLayout";
+    string heading = Model.Id.HasValue ? "Sửa dữ liệu tham chiếu" : "Thêm dữ liệu tham chiếu";
+    ViewData["Title"] = heading;
+    bool isSkills = Model.Catalog.Key == "skills";
+    var categories = new[] { SkillCategories.Technical, SkillCategories.Soft, SkillCategories.Language, SkillCategories.Tool };
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-database-gear" aria-hidden="true"></i></span>
+        <div><h1 class="h3 mb-1">@heading</h1><div class="text-muted">@Model.Catalog.Label</div></div>
+    </div>
+    <a class="btn btn-light" asp-action="Index" asp-route-catalog="@Model.Catalog.Key">Về danh mục</a>
+</div>
+
+<section class="panel p-3 mt-3">
+    <form asp-action="Edit" asp-route-id="@Model.Id" asp-route-catalog="@Model.Catalog.Key" method="post" class="row g-3">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        @if (Model.Catalog.CodeLimit > 0)
+        {
+            <div class="col-md-4">
+                <label asp-for="Input.Code" class="form-label">Mã</label>
+                <input asp-for="Input.Code" class="form-control" maxlength="@Model.Catalog.CodeLimit"
+                       required="@(!Model.Id.HasValue && Model.Catalog.CodeRequired)" readonly="@Model.Id.HasValue" />
+            </div>
+        }
+        <div class="col-md-8">
+            <label asp-for="Input.Name" class="form-label">@(isSkills ? "Tên kỹ năng" : "Tên tiếng Việt")</label>
+            <input asp-for="Input.Name" class="form-control" maxlength="@Model.Catalog.NameLimit" required />
+        </div>
+        @if (isSkills)
+        {
+            <div class="col-md-4">
+                <label asp-for="Input.SkillCategory" class="form-label">Nhóm kỹ năng</label>
+                <select asp-for="Input.SkillCategory" class="form-select">
+                    @foreach (byte category in categories)
+                    {
+                        <option value="@category">@AdminReferenceRow.SkillCategoryLabel(category)</option>
+                    }
+                </select>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-8">
+                <label asp-for="Input.EnglishName" class="form-label">Tên tiếng Anh</label>
+                <input asp-for="Input.EnglishName" class="form-control" maxlength="@Model.Catalog.NameLimit" required="@Model.Catalog.EnglishRequired" />
+            </div>
+        }
+        @if (Model.Catalog.Key == "universities")
+        {
+            <div class="col-md-4">
+                <label asp-for="Input.ProvinceCode" class="form-label">Tỉnh / thành phố</label>
+                <select asp-for="Input.ProvinceCode" class="form-select">
+                    <option value="">Chưa xác định</option>
+                    @foreach (var province in Model.Provinces)
+                    {
+                        <option value="@province.Code">@province.Name</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (Model.Catalog.Key == "tags")
+        {
+            <div class="col-md-4">
+                <label asp-for="Input.SortOrder" class="form-label">Thứ tự hiển thị</label>
+                <input asp-for="Input.SortOrder" class="form-control" min="0" max="32767" type="number" required />
+            </div>
+        }
+        <div class="col-12"><button class="btn btn-primary" type="submit">Lưu thay đổi</button></div>
+    </form>
+</section>

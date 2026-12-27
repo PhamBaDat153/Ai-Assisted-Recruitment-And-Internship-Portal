@@ -22,15 +22,15 @@
     };
     string currentStatusValue = Model.SelectedStatus?.ToString() ?? "all";
     DateOnly today = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow));
+    var listFilters = new Dictionary<string, string> { ["status"] = currentStatusValue, ["q"] = Model.Keyword ?? "" };
+    var detailFilters = new AdminJobListFilters { Status = currentStatusValue, Q = Model.Keyword, Page = Model.Results.Page };
 }
 
 <div class="page-heading">
     <div class="page-heading-copy">
         <span class="page-icon"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span>
         <div>
-            <p class="eyebrow mb-1">Quản trị</p>
             <h1 class="h3 mb-1">Duyệt tin tuyển dụng</h1>
-            <p class="text-muted mb-0">Xem chi tiết nội dung tin do nhà tuyển dụng gửi, sau đó duyệt để đăng công khai hoặc từ chối kèm lý do. Tin gửi sớm nhất hiển thị trước.</p>
         </div>
     </div>
 </div>
@@ -68,7 +68,7 @@
             <input type="hidden" name="status" value="@currentStatusValue" />
             <label class="visually-hidden" for="q">Tìm theo tiêu đề tin hoặc tên công ty</label>
             <input id="q" name="q" type="search" class="form-control form-control-sm" style="min-width: 240px"
-                   placeholder="Tiêu đề tin hoặc tên công ty" value="@Model.Keyword" />
+                   placeholder="Tiêu đề tin hoặc tên công ty" value="@Model.Keyword" maxlength="150" />
             <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Tìm</button>
             @if (!string.IsNullOrEmpty(Model.Keyword))
             {
@@ -77,6 +77,7 @@
         </form>
     </div>
 
+    <div class="small text-muted px-3 pt-3">@Model.Results.TotalCount tin phù hợp</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
@@ -92,7 +93,7 @@
                 </tr>
             </thead>
             <tbody>
-                @if (Model.Postings.Count == 0)
+                @if (Model.Results.Items.Count == 0)
                 {
                     <tr>
                         <td colspan="8" class="text-center text-muted py-5">
@@ -102,15 +103,18 @@
                 }
                 else
                 {
-                    @foreach (var posting in Model.Postings)
+                    @foreach (var posting in Model.Results.Items)
                     {
                         var content = JobPostingLocalizationHelper.ResolveContent(posting);
                         var statusMeta = JobPostingLocalizationHelper.GetStatusMeta(posting.Status);
                         bool isPending = posting.Status == JobPostingStatuses.PendingReview;
                         bool deadlinePassed = posting.ApplicationDeadline < today;
+                        bool companyApproved = AdminJobDetailViewModel.IsCompanyApproved(posting.Company);
+                        bool canApprove = isPending && !deadlinePassed && companyApproved;
+                        var detailsRoute = detailFilters.ToRouteValues(posting.Id);
                         <tr>
                             <td>
-                                <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@posting.Id">@content.Title</a>
+                                <a class="fw-semibold text-decoration-none" asp-action="Details" asp-all-route-data="detailsRoute">@content.Title</a>
                                 <div class="small text-muted">
                                     @JobPostingLocalizationHelper.GetIndustryName(posting.Industry)
                                     @if (posting.ProvinceCodeNavigation != null)
@@ -123,7 +127,14 @@
                                     }
                                 </div>
                             </td>
-                            <td>@(posting.Company?.ShortName ?? posting.Company?.NameVi)</td>
+                            <td>
+                                @(posting.Company?.ShortName ?? posting.Company?.NameVi)
+                                @if (isPending && !companyApproved)
+                                {
+                                    <div class="small text-muted">@(posting.Company?.VerificationStatus == CompanyVerificationStatuses.Suspended
+                                        ? "Công ty bị đình chỉ" : "Công ty cần xác minh")</div>
+                                }
+                            </td>
                             <td class="text-nowrap">
                                 @JobPostingLocalizationHelper.GetJobTypeLabel(posting.JobType)
                                 <div class="small text-muted">@JobPostingLocalizationHelper.GetWorkModeLabel(posting.WorkMode)</div>
@@ -139,9 +150,9 @@
                             <td class="text-nowrap small">@VietnamTime.FromUtc(posting.UpdatedAt ?? posting.CreatedAt).ToString("dd/MM/yyyy HH:mm")</td>
                             <td><span class="badge @statusMeta.BadgeClass">@statusMeta.Label</span></td>
                             <td class="text-end">
-                                <a class="btn btn-sm @(isPending ? "btn-primary" : "btn-outline-secondary") text-nowrap"
-                                   asp-action="Details" asp-route-id="@posting.Id">
-                                    @(isPending ? "Xem & duyệt" : "Xem chi tiết")
+                                <a class="btn btn-sm @(canApprove ? "btn-primary" : "btn-outline-secondary") text-nowrap"
+                                   asp-action="Details" asp-all-route-data="detailsRoute">
+                                    @(canApprove ? "Xem & duyệt" : "Xem chi tiết")
                                 </a>
                             </td>
                         </tr>
@@ -150,8 +161,5 @@
             </tbody>
         </table>
     </div>
-    @if (Model.Postings.Count >= Model.MaxRows)
-    {
-        <p class="small text-muted px-3 py-2 mb-0">Chỉ hiển thị @Model.MaxRows tin đầu tiên. Hãy dùng ô tìm kiếm để thu hẹp kết quả.</p>
-    }
+    <partial name="_AdminPagination" model="@(new AdminPaginationViewModel(Model.Results.Page, Model.Results.TotalPages, listFilters))" />
 </section>

@@ -1,5 +1,6 @@
 using Source.Constants;
 using Source.Models.Entities;
+using Source.Models.Search;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
 
@@ -70,5 +71,8 @@ namespace Source.Services
             List<AuditLog> logs = await _auditLogRepository.SearchAsync(fromUtc, toUtc, category, take);
             return logs;
         }
+
+        public Task<PagedResult<AuditLog>> SearchPageAsync(AuditLogQuery filter, int page) =>
+            _auditLogRepository.SearchPageAsync(filter, page, 30);
     }
 }

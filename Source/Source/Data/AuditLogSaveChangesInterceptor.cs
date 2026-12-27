@@ -21,6 +21,14 @@ public sealed class AuditLogSaveChangesInterceptor(IHttpContextAccessor httpCont
     private static readonly IReadOnlyDictionary<Type, EntityAuditPolicy> Policies =
         new Dictionary<Type, EntityAuditPolicy>
         {
+            [typeof(User)] = Policy([nameof(User.AccountStatus), nameof(User.DeletedAt)]),
+            [typeof(Industry)] = Policy([nameof(Industry.Code), nameof(Industry.NameVi), nameof(Industry.NameEn), nameof(Industry.IsActive)]),
+            [typeof(University)] = Policy([nameof(University.Code), nameof(University.NameVi), nameof(University.NameEn),
+                nameof(University.ProvinceCode), nameof(University.IsActive)]),
+            [typeof(Major)] = Policy([nameof(Major.Code), nameof(Major.NameVi), nameof(Major.NameEn), nameof(Major.IsActive)]),
+            [typeof(Skill)] = Policy([nameof(Skill.Name), nameof(Skill.Category), nameof(Skill.IsApproved), nameof(Skill.IsActive)]),
+            [typeof(RecruitmentTag)] = Policy([nameof(RecruitmentTag.Code), nameof(RecruitmentTag.NameVi), nameof(RecruitmentTag.NameEn),
+                nameof(RecruitmentTag.SortOrder), nameof(RecruitmentTag.IsActive)]),
             [typeof(Company)] = Policy(
                 [nameof(Company.NameVi), nameof(Company.NameEn), nameof(Company.ShortName), nameof(Company.IndustryId),
                     nameof(Company.CompanySize), nameof(Company.Website), nameof(Company.LogoUrl), nameof(Company.VerificationStatus),
@@ -187,7 +195,7 @@ public sealed class AuditLogSaveChangesInterceptor(IHttpContextAccessor httpCont
             UserId = userId,
             ActorRole = Truncate(principal?.FindFirst(ClaimTypes.Role)?.Value, 20),
             ActorType = actorType,
-            Category = AuditCategories.Data,
+            Category = entry.Entity is User ? AuditCategories.Security : AuditCategories.Data,
             Action = action,
             EntityType = entry.Metadata.GetTableName() ?? entry.Metadata.ClrType.Name,
             EntityId = GetEntityId(entry),

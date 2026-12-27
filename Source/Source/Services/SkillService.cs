@@ -1,4 +1,5 @@
 using Source.Models.Entities;
+using Source.Constants;
 using Source.Repositories.Interfaces;
 using Source.Services.Interfaces;
 
@@ -88,6 +89,27 @@ namespace Source.Services
             }
 
             skill.IsApproved = true;
+            await _skillRepository.SaveChangesAsync();
+        }
+
+        public async Task SaveForAdminAsync(Guid? id, string name, byte category)
+        {
+            string normalizedName = NormalizeName(name);
+            if (normalizedName.Length is < 1 or > 100 || category is < SkillCategories.Technical or > SkillCategories.Tool)
+                throw new ArgumentException("Tên hoặc nhóm kỹ năng không hợp lệ.");
+
+            Skill? duplicate = await _skillRepository.GetByNormalizedNameAsync(normalizedName);
+            if (duplicate is not null && duplicate.Id != id)
+                throw new InvalidOperationException("Tên kỹ năng đã tồn tại.");
+
+            Skill skill = id.HasValue
+                ? await _skillRepository.GetByIdAsync(id.Value) ?? throw new KeyNotFoundException("Không tìm thấy kỹ năng.")
+                : new Skill { IsActive = true, IsApproved = true };
+            skill.Name = name.Trim();
+            skill.NormalizedName = normalizedName;
+            skill.Category = category;
+
+            if (!id.HasValue) await _skillRepository.AddAsync(skill);
             await _skillRepository.SaveChangesAsync();
         }
 

@@ -64,7 +64,7 @@ namespace Source.Repositories
         }
 
         // Tìm tin cho trang quản trị (không gồm tin nháp vì tin nháp chưa gửi duyệt).
-        public async Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take)
+        public Task<PagedResult<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int page, int pageSize)
         {
             // Bước 1: chỉ lấy tin chưa xóa và không phải nháp.
             IQueryable<JobPosting> query =
@@ -89,19 +89,15 @@ namespace Source.Repositories
             }
 
             // Bước 4: hàng đợi chờ duyệt xếp tin gửi sớm nhất trước; các trạng thái khác mới nhất trước.
-            query = status == JobPostingStatuses.PendingReview
-                ? query.OrderBy(posting => posting.UpdatedAt ?? posting.CreatedAt)
-                : query.OrderByDescending(posting => posting.UpdatedAt ?? posting.CreatedAt);
-
-            List<JobPosting> result = await query
-                .Take(take)
+            query = query.AsNoTracking()
                 .Include(nameof(JobPosting.Company))
                 .Include(nameof(JobPosting.Industry))
                 .Include(nameof(JobPosting.ProvinceCodeNavigation))
-                .Include(nameof(JobPosting.JobPostingTranslations))
-                .AsNoTracking()
-                .ToListAsync();
-            return result;
+                .Include(nameof(JobPosting.JobPostingTranslations));
+            IOrderedQueryable<JobPosting> ordered = status == JobPostingStatuses.PendingReview
+                ? SortPending(query)
+                : query.OrderByDescending(posting => posting.UpdatedAt ?? posting.CreatedAt).ThenBy(posting => posting.Id);
+            return PagedResult<JobPosting>.LoadAsync(ordered, page, pageSize);
         }
 
         // Đếm tin theo trạng thái (bỏ qua tin đã xóa).
@@ -133,22 +129,13 @@ namespace Source.Repositories
             return result;
         }
 
-        // Lấy các tin theo trạng thái.
-        public async Task<List<JobPosting>> GetByStatusAsync(byte status)
-        {
-            IQueryable<JobPosting> query =
-                from posting in _dbSet
-                where posting.Status == status && posting.DeletedAt == null
-                orderby posting.UpdatedAt
-                select posting;
-
-            List<JobPosting> result = await query
-                .Include(nameof(JobPosting.Company))
-                .Include(nameof(JobPosting.JobPostingTranslations))
-                .AsNoTracking()
+        public Task<List<Guid>> GetPendingReviewIdsAsync() =>
+            SortPending(_dbSet.Where(posting => posting.Status == JobPostingStatuses.PendingReview && posting.DeletedAt == null))
+                .Select(posting => posting.Id)
                 .ToListAsync();
-            return result;
-        }
+
+        private static IOrderedQueryable<JobPosting> SortPending(IQueryable<JobPosting> query) =>
+            query.OrderBy(posting => posting.UpdatedAt ?? posting.CreatedAt).ThenBy(posting => posting.Id);
 
         // Tìm tin đang đăng theo bộ lọc.
         public async Task<List<JobPosting>> SearchPublishedAsync(

@@ -30,13 +30,13 @@ namespace Source.Services.Interfaces
         Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
 
         // Tìm tin cho trang quản trị (null = mọi trạng thái trừ nháp).
-        Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take = 200);
+        Task<PagedResult<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int page, int pageSize);
 
         // Đếm số tin theo từng trạng thái (để hiện trên các tab lọc của Admin).
         Task<Dictionary<byte, int>> CountByStatusAsync();
 
         // Lấy hàng đợi tin chờ kiểm duyệt (cho quản trị viên).
-        Task<List<JobPosting>> GetPendingReviewAsync();
+        Task<List<Guid>> GetPendingReviewIdsAsync();
 
         // Lấy lịch sử kiểm duyệt của một tin.
         Task<List<JobPostingReview>> GetReviewHistoryAsync(Guid jobPostingId);

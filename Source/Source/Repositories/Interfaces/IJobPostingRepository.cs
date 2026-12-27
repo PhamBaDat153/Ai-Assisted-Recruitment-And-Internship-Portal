@@ -15,13 +15,13 @@ namespace Source.Repositories.Interfaces
         Task<List<JobPosting>> GetByCompanyAsync(Guid companyId);
 
         // Tìm tin cho trang quản trị theo trạng thái (null = mọi trạng thái trừ nháp) và từ khóa (tiêu đề / tên công ty).
-        Task<List<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int take);
+        Task<PagedResult<JobPosting>> SearchForAdminAsync(byte? status, string? keyword, int page, int pageSize);
 
         // Đếm số tin theo từng trạng thái.
         Task<Dictionary<byte, int>> CountByStatusAsync();
 
-        // Lấy các tin theo trạng thái (ví dụ: hàng đợi chờ kiểm duyệt).
-        Task<List<JobPosting>> GetByStatusAsync(byte status);
+        // Lấy ID các tin đang chờ duyệt theo thứ tự của danh sách quản trị.
+        Task<List<Guid>> GetPendingReviewIdsAsync();
 
         // Tìm tin đang đăng và còn hạn nộp, có thể lọc theo từ khóa, ngành, tỉnh, loại việc, hình thức làm việc.
         // Tham số null nghĩa là không lọc theo tiêu chí đó.

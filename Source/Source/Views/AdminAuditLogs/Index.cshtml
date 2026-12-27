@@ -1,42 +1,65 @@
-@model List<Source.Models.Entities.AuditLog>
+@model AdminAuditLogViewModel
 @using Source.Utilities
 
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Nhật ký hệ thống";
-    byte? selectedCategory = ViewData["SelectedCategory"] is byte categoryValue ? categoryValue : null;
+    var filters = new Dictionary<string, string>
+    {
+        ["from"] = Model.From.ToString("yyyy-MM-dd"), ["to"] = Model.To.ToString("yyyy-MM-dd"),
+        ["category"] = Model.Category?.ToString() ?? "", ["success"] = Model.Success?.ToString() ?? "",
+        ["q"] = Model.Keyword ?? ""
+    };
 }
 
 <div class="page-heading">
     <div class="page-heading-copy">
         <span class="page-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
         <div>
-            <p class="eyebrow mb-1">Quản trị</p>
             <h1 class="h3 mb-1">Nhật ký hệ thống</h1>
-            <p class="text-muted mb-0">Tối đa 200 sự kiện trong 30 ngày gần nhất. Thời gian hiển thị theo múi giờ Việt Nam (UTC+7).</p>
         </div>
     </div>
 </div>
 
 <section class="panel mt-3">
-    <div class="panel-header flex-wrap">
-        <div>
-            <h2 class="h5 mb-1 section-title"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Hoạt động gần đây</span></h2>
-            <p class="text-muted mb-0">Các thay đổi dữ liệu được ghi bởi AuditLog interceptor.</p>
-        </div>
-        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center">
-            <label class="visually-hidden" for="category">Nhóm sự kiện</label>
-            <select id="category" name="category" class="form-select form-select-sm">
-                <option value="">Tất cả nhóm</option>
-                <option value="@AuditCategories.Data" selected="@(selectedCategory == AuditCategories.Data)">Dữ liệu</option>
-                <option value="@AuditCategories.Auth" selected="@(selectedCategory == AuditCategories.Auth)">Xác thực</option>
-                <option value="@AuditCategories.Security" selected="@(selectedCategory == AuditCategories.Security)">Bảo mật</option>
-                <option value="@AuditCategories.PersonalDataAccess" selected="@(selectedCategory == AuditCategories.PersonalDataAccess)">Truy cập dữ liệu cá nhân</option>
-            </select>
-            <button class="btn btn-outline-primary btn-sm" type="submit">Lọc</button>
+    <div class="p-3 border-bottom">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-6 col-lg-2">
+                <label for="audit-from" class="form-label">Từ ngày</label>
+                <input id="audit-from" name="from" type="date" class="form-control" value="@filters["from"]" />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="audit-to" class="form-label">Đến ngày</label>
+                <input id="audit-to" name="to" type="date" class="form-control" value="@filters["to"]" />
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <label for="category" class="form-label">Nhóm sự kiện</label>
+                <select id="category" name="category" class="form-select">
+                    <option value="">Tất cả nhóm</option>
+                    <option value="@AuditCategories.Data" selected="@(Model.Category == AuditCategories.Data)">Dữ liệu</option>
+                    <option value="@AuditCategories.Auth" selected="@(Model.Category == AuditCategories.Auth)">Xác thực</option>
+                    <option value="@AuditCategories.Security" selected="@(Model.Category == AuditCategories.Security)">Bảo mật</option>
+                    <option value="@AuditCategories.PersonalDataAccess" selected="@(Model.Category == AuditCategories.PersonalDataAccess)">Truy cập dữ liệu cá nhân</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+                <label for="audit-success" class="form-label">Kết quả</label>
+                <select id="audit-success" name="success" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="true" selected="@(Model.Success == true)">Thành công</option>
+                    <option value="false" selected="@(Model.Success == false)">Thất bại</option>
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label" for="audit-q">Hành động, đối tượng hoặc ID</label>
+                <input type="search" id="audit-q" name="q" class="form-control" maxlength="100" value="@Model.Keyword" />
+            </div>
+            <div class="col-auto"><button class="btn btn-primary" type="submit">Lọc</button></div>
         </form>
     </div>
 
+    <div class="small text-muted px-3 pt-3">@Model.Results.TotalCount sự kiện</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
@@ -51,15 +74,15 @@
                 </tr>
             </thead>
             <tbody>
-                @if (Model.Count == 0)
+                @if (Model.Results.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-5">Không tìm thấy nhật ký phù hợp trong 30 ngày gần đây.</td>
+                        <td colspan="7" class="text-center text-muted py-5">Không tìm thấy nhật ký phù hợp.</td>
                     </tr>
                 }
                 else
                 {
-                    @foreach (var log in Model)
+                    @foreach (var log in Model.Results.Items)
                     {
                         string actor = log.UserId?.ToString() ?? (log.ActorType switch
                         {
@@ -140,4 +163,5 @@
             </tbody>
         </table>
     </div>
+    <partial name="_AdminPagination" model="@(new AdminPaginationViewModel(Model.Results.Page, Model.Results.TotalPages, filters))" />
 </section>

@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Source.Constants;
 using Source.Models.Entities;
+using Source.Models.Search;
+using Source.Models.ViewModels;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Controllers;
 
@@ -13,17 +16,27 @@ public class AdminAuditLogsController(
     ILogger<AdminAuditLogsController> logger) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(byte? category = null)
+    public async Task<IActionResult> Index(DateOnly? from, DateOnly? to, byte? category, bool? success, string? q, int page = 1)
     {
+        DateOnly today = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow));
+        DateOnly last = to ?? today;
+        DateOnly first = from ?? (last.DayNumber >= 29 ? last.AddDays(-29) : DateOnly.MinValue);
+        string? keyword = string.IsNullOrWhiteSpace(q) ? null : q.Trim();
+
+        if (first > last || last == DateOnly.MaxValue)
+            ModelState.AddModelError(string.Empty, "Chọn khoảng ngày hợp lệ.");
+        if (keyword?.Length > 100 || category is < AuditCategories.Data or > AuditCategories.PersonalDataAccess)
+            ModelState.AddModelError(string.Empty, "Bộ lọc nhật ký không hợp lệ.");
+
+        if (!ModelState.IsValid)
+            return View(new AdminAuditLogViewModel(new PagedResult<AuditLog>([], 1, 1, 0), first, last, category, success, keyword));
+
         try
         {
-            DateTime toUtc = DateTime.UtcNow;
-            // Giới hạn khoảng tra cứu và số dòng để trang quản trị không tải lượng dữ liệu quá lớn.
-            List<AuditLog> logs = await auditLogService.SearchAsync(
-                toUtc.AddDays(-30), toUtc, category, take: 200);
-
-            ViewData["SelectedCategory"] = category;
-            return View(logs);
+            DateTime fromUtc = VietnamTime.ToUtc(first.ToDateTime(TimeOnly.MinValue));
+            DateTime toUtc = VietnamTime.ToUtc(last.AddDays(1).ToDateTime(TimeOnly.MinValue));
+            var logs = await auditLogService.SearchPageAsync(new AuditLogQuery(fromUtc, toUtc, category, success, keyword), page);
+            return View(new AdminAuditLogViewModel(logs, first, last, category, success, keyword));
         }
         catch (Exception ex)
         {

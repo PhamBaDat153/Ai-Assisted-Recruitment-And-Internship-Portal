@@ -30,5 +30,7 @@ namespace Source.Models.ViewModels
 
         // Các giấy tờ xác minh nhà tuyển dụng đã gửi (lấy từ lịch sử), mới nhất trước.
         public List<CompanyVerification> Documents { get; set; } = new List<CompanyVerification>();
+
+        public List<CompanyRecruiter> Recruiters { get; set; } = [];
     }
 }
