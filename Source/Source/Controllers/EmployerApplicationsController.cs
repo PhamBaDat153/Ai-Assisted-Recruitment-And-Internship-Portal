@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Source.Constants;
 using Source.Models.Entities;
 using Source.Models.ViewModels;
+using Source.Services;
 using Source.Services.Interfaces;
 using Source.Utilities;
 
@@ -18,7 +20,8 @@ public sealed class EmployerApplicationsController(
     IJobPostingService jobs,
     IApplicationService applications,
     IInterviewService interviews,
-    IMatchingResultService matchingResults) : Controller
+    IMatchingResultService matchingResults,
+    IExportLogService exportLogs) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(Guid? jobId, byte? statusId, string? sort)
@@ -26,11 +29,46 @@ public sealed class EmployerApplicationsController(
         EmployerContext? employer = await GetEmployerAsync();
         if (employer is null) return Forbid();
 
-        List<JobPosting> postings = await jobs.GetByCompanyAsync(employer.CompanyId);
+        EmployerApplicationsViewModel? list = await BuildListAsync(employer.CompanyId, jobId, statusId, sort);
+        return list is null ? NotFound() : View(list);
+    }
+
+    // Xuất đúng danh sách đang xem (tin, trạng thái, thứ tự) kèm thống kê của tin.
+    [HttpGet]
+    public async Task<IActionResult> ExportExcel(Guid jobId, byte? statusId, string? sort)
+    {
+        EmployerContext? employer = await GetEmployerAsync();
+        if (employer is null) return Forbid();
+
+        EmployerApplicationsViewModel? list = await BuildListAsync(employer.CompanyId, jobId, statusId, sort);
+        if (list?.SelectedPosting is not JobPosting posting) return NotFound();
+
+        string jobTitle = JobPostingLocalizationHelper.ResolveContent(posting, LanguageCodes.Vietnamese).Title;
+        List<ExportApplicant> applicants = list.Rows.Select(row =>
+        {
+            StudentProfile student = row.Application.StudentProfile;
+            return new ExportApplicant(
+                student.FullName, jobTitle, student.ShowEmailToEmployers, student.User?.Email,
+                student.ShowPhoneToEmployers, student.PhoneNumber, row.Application.CV.Title,
+                row.Score, row.IsAiScore, row.Application.CurrentStatus.NameVi, row.Application.SubmittedAt, row.Rank);
+        }).ToList();
+        string? statusName = list.Statuses.FirstOrDefault(status => status.Id == statusId)?.NameVi;
+
+        byte[] content = EmployerExcelReport.CreateForPosting(jobTitle, statusName, applicants, list);
+        // Ghi nhật ký trước khi trả tệp: không ghi được thì không xuất.
+        await exportLogs.LogAsync(employer.Profile.UserId, employer.CompanyId, posting.Id, ExportTypes.ApplicantList,
+            ExportFormats.Excel, applicants.Count, JsonSerializer.Serialize(new { status = statusId, sort = list.Sort }));
+        return File(content, EmployerExcelReport.ContentType, ExportFileName.Create($"Ứng viên {jobTitle}", "xlsx"));
+    }
+
+    // Danh sách ứng viên của một tin theo bộ lọc. Trả về null khi tin không thuộc công ty.
+    private async Task<EmployerApplicationsViewModel?> BuildListAsync(Guid companyId, Guid? jobId, byte? statusId, string? sort)
+    {
+        List<JobPosting> postings = await jobs.GetByCompanyAsync(companyId);
         JobPosting? selected = jobId.HasValue
             ? postings.Find(posting => posting.Id == jobId)
             : postings.Find(posting => posting.Status == JobPostingStatuses.Published) ?? postings.FirstOrDefault();
-        if (jobId.HasValue && selected is null) return NotFound();
+        if (jobId.HasValue && selected is null) return null;
 
         string sortKey = sort is EmployerApplicationsViewModel.SortNewest or EmployerApplicationsViewModel.SortOldest
             ? sort
@@ -38,13 +76,13 @@ public sealed class EmployerApplicationsController(
         List<ApplicationStatus> statuses = await applications.GetStatusesAsync();
         if (selected is null)
         {
-            return View(new EmployerApplicationsViewModel
+            return new EmployerApplicationsViewModel
             {
                 Postings = postings,
                 SelectedStatus = statusId,
                 Sort = sortKey,
                 Statuses = statuses
-            });
+            };
         }
 
         // Toàn bộ hồ sơ của tin (để đếm theo trạng thái và xếp hạng), rồi mới lọc theo trạng thái đang chọn.
@@ -85,7 +123,7 @@ public sealed class EmployerApplicationsController(
                 .ToList()
         };
 
-        return View(new EmployerApplicationsViewModel
+        return new EmployerApplicationsViewModel
         {
             Postings = postings,
             SelectedPosting = selected,
@@ -99,7 +137,7 @@ public sealed class EmployerApplicationsController(
             ScoredCount = rankedScores.Count,
             AverageScore = rankedScores.Count == 0 ? null : Math.Round(rankedScores.Average(), 1),
             TopScore = rankedScores.Count == 0 ? null : rankedScores[0]
-        });
+        };
     }
 
     [HttpGet]

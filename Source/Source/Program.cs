@@ -16,6 +16,9 @@ using Source.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Giấy phép và phông chữ cho báo cáo PDF
+DashboardPdfReport.Configure();
+
 // ===== MVC: Controller + View =====
 // Đăng ký MVC (controller có view Razor) cho toàn bộ ứng dụng.
 builder.Services.AddControllersWithViews(options =>
@@ -237,6 +240,7 @@ builder.Services.AddScoped<ICVService, CVService>();
 builder.Services.AddScoped<IRecruitmentTagService, RecruitmentTagService>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddScoped<IInterviewService, InterviewService>();
+builder.Services.AddScoped<IEmployerDashboardService, EmployerDashboardService>(); // số liệu trang Tổng quan tuyển dụng
 builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IMatchingResultService, MatchingResultService>();
 builder.Services.AddScoped<IAISuggestionService, AISuggestionService>();
@@ -258,6 +262,7 @@ builder.Services.AddScoped<ICvAiAnalysisService, CvAiAnalysisService>();
 builder.Services.AddScoped<ICvMatchProfileService, CvMatchProfileService>(); // suy ra tiêu chí lọc việc làm từ CV mặc định
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>(); // số liệu trang Tổng quan hệ thống
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<AdminReferenceService>();
 // ===== Real-time: SignalR cho thông báo & nhắn tin =====

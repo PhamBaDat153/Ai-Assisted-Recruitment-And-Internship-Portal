@@ -23,6 +23,11 @@
         </div>
     </div>
     <div class="heading-actions">
+        @if (Model.SelectedPosting is not null && Model.Rows.Count > 0)
+        {
+            <a class="btn btn-outline-secondary btn-sm" asp-action="ExportExcel" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-statusId="@Model.SelectedStatus" asp-route-sort="@Model.Sort"
+               title="Xuất @Model.Rows.Count hồ sơ đang hiển thị và thống kê của tin"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Xuất Excel</a>
+        }
         <a class="btn btn-outline-secondary btn-sm" asp-action="Interviews"><i class="bi bi-calendar2-week" aria-hidden="true"></i> Lịch phỏng vấn</a>
     </div>
 </div>

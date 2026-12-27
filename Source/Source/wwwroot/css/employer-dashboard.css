@@ -1,0 +1,119 @@
+/* Trang Tổng quan của nhà tuyển dụng và của Admin (edb-*). Dùng biến màu của theme nên tự theo chế độ sáng/tối. */
+
+.edb-verified { color: var(--admin-success); }
+.edb-note { color: var(--admin-muted); font-size: 0.82rem; }
+.edb-link { color: var(--admin-primary); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+a.edb-link:hover { text-decoration: underline; }
+
+.edb-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
+.edb-head h2 { margin: 0; }
+.edb-head-links { display: flex; gap: 1.25rem; }
+.edb-none { margin: 0; padding: 0.75rem 0; color: var(--admin-muted); }
+.edb-none .bi { color: var(--admin-success); }
+
+/* Khoảng cách giữa các khối */
+.edb-tasks, .edb-kpis, .edb-two { margin-bottom: 1rem; }
+.edb-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+/* Danh sách có đường kẻ */
+.edb-list { list-style: none; margin: 0; padding: 0; }
+.edb-list > li { border-top: 1px solid var(--admin-border); }
+.edb-list + .edb-note { padding-top: 0.75rem; border-top: 1px solid var(--admin-border); }
+.edb-task, .edb-row { display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem 0.25rem; color: var(--admin-text); }
+a.edb-task:hover, a.edb-row:hover { background: var(--admin-surface-soft); color: var(--admin-text); }
+.edb-task > .bi { font-size: 1.2rem; }
+.edb-task > .is-danger { color: var(--admin-danger); }
+.edb-task > .is-warning { color: var(--admin-warning); }
+.edb-task > .is-info { color: var(--admin-primary); }
+.edb-task-text, .edb-row-main { flex: 1; min-width: 0; }
+.edb-row-main { color: var(--admin-text); }
+a.edb-row-main:hover { color: var(--admin-primary); }
+.edb-task small, .edb-row small { display: block; color: var(--admin-muted); overflow-wrap: anywhere; }
+
+/* Chỉ số */
+.edb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.edb-kpi {
+    display: flex; flex-direction: column;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--admin-border); border-radius: 8px;
+    background: var(--admin-surface);
+}
+.edb-kpi-label { color: var(--admin-muted); font-size: 0.85rem; font-weight: 600; }
+.edb-kpi-value { margin: 0.2rem 0; color: var(--admin-text); font-size: 1.9rem; font-weight: 800; line-height: 1.2; }
+.edb-kpi-value small { color: var(--admin-muted); font-size: 1.1rem; font-weight: 600; }
+
+/* Biểu đồ cột */
+.edb-bars { display: flex; gap: 0.5rem; margin: 0 0 0.5rem; padding: 0; list-style: none; }
+.edb-bars li { flex: 1; min-width: 0; text-align: center; font-size: 0.78rem; }
+.edb-bar-count { font-weight: 700; }
+.edb-bar-track { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 150px; margin-bottom: 0.2rem; border-bottom: 1px solid var(--admin-border); }
+.edb-bar { width: 100%; max-width: 56px; height: calc((100% - 1.4rem) * var(--h) / 100); border-radius: 4px 4px 0 0; background: var(--admin-primary); }
+.edb-bar-label { color: var(--admin-muted); white-space: nowrap; }
+.edb-bars.is-dense li:nth-child(even) .edb-bar-label { visibility: hidden; }   /* nhiều cột: bỏ bớt nhãn cho khỏi đè nhau */
+
+/* Cột chồng hai nhóm người dùng (Admin) */
+.edb-bar.is-stacked { display: flex; flex-direction: column; gap: 2px; overflow: hidden; background: none; }
+.edb-bar.is-stacked > span { flex-basis: 0; background: var(--series); }
+.edb-bar.is-stacked > span[style="flex-grow: 0"] { display: none; }
+.is-student { --series: var(--admin-primary); }
+.is-employer { --series: var(--admin-warning); }
+.edb-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; color: var(--admin-muted); font-size: 0.82rem; }
+.edb-legend span::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 2px; background: var(--series); }
+
+/* Danh sách có phân trang, mỗi trang cao bằng biểu đồ bên cạnh (Admin) */
+.edb-tall .edb-bar-track { height: 245px; }
+.edb-paged { display: flex; flex-direction: column; scroll-margin-top: 90px; }
+.edb-paged[aria-busy="true"] { opacity: 0.6; }
+.edb-paged .edb-list { min-height: calc(4 * 3.9rem); }   /* đủ 4 dòng, để trang cuối ít dòng không bị co lại */
+.edb-paged .edb-row { height: 3.9rem; }
+.edb-paged .edb-row-main > span, .edb-paged .edb-row-main > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edb-pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; margin-top: auto; padding-top: 0.5rem; }
+.edb-pager .icon-button { display: inline-grid; place-items: center; }
+.edb-pager .is-disabled { opacity: 0.4; pointer-events: none; }
+
+/* Phễu */
+.edb-funnel { margin: 0 0 0.85rem; padding: 0; list-style: none; }
+.edb-funnel li { display: grid; grid-template-columns: 90px minmax(0, 1fr) 84px; align-items: center; gap: 0.75rem; padding: 0.4rem 0; font-size: 0.9rem; }
+.edb-track { height: 14px; border-radius: 4px; background: var(--admin-surface-soft); overflow: hidden; }
+.edb-track span { display: block; height: 100%; background: var(--admin-primary); }
+
+/* Nhãn điểm phù hợp / hạn nộp */
+.edb-score { padding: 0.2rem 0.55rem; border: 1px solid var(--tone, var(--admin-border)); border-radius: 6px; color: var(--tone, var(--admin-muted)); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.edb-score.is-high { --tone: #15803d; }
+.edb-score.is-good { --tone: var(--admin-primary); }
+.edb-score.is-mid { --tone: #b45309; }
+.edb-score.is-low { --tone: var(--admin-danger); }
+html[data-theme="dark"] .edb-score.is-high { --tone: #4ade80; }
+html[data-theme="dark"] .edb-score.is-mid { --tone: #fbbf24; }
+
+/* Bảng tin */
+.edb-table { --bs-table-bg: transparent; color: var(--admin-text); }
+.edb-table th { color: var(--admin-muted); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.edb-table tbody td { min-width: 0; }   /* theme đặt mọi ô tối thiểu 120px */
+.edb-table tbody td:first-child { min-width: 220px; }
+.edb-table a { color: var(--admin-primary); font-weight: 600; }
+.edb-hint { display: block; color: var(--admin-muted); }
+.edb-blocked { display: block; color: var(--admin-danger); }
+.edb-table.is-compact td, .edb-table.is-compact th { padding-block: 0.45rem; }
+.edb-table.is-compact tbody td:first-child { min-width: 0; }
+
+/* Chưa sẵn sàng tuyển dụng */
+.edb-empty, .edb-setup { padding: 2.5rem 1.35rem; text-align: center; }
+.edb-empty > .bi { display: block; margin-bottom: 0.75rem; color: var(--admin-primary); font-size: 2.25rem; }
+.edb-empty p, .edb-setup p { max-width: 52ch; margin: 0 auto 1.25rem; color: var(--admin-muted); }
+.edb-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 2rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+.edb-steps li { display: flex; align-items: center; gap: 0.5rem; color: var(--admin-muted); }
+.edb-steps .is-current { color: var(--admin-text); font-weight: 700; }
+.edb-step-mark { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--admin-border); border-radius: 50%; font-size: 0.85rem; }
+.edb-steps .is-current .edb-step-mark { border-color: var(--admin-primary); color: var(--admin-primary); }
+.edb-steps .is-done .edb-step-mark { border-color: var(--admin-success); color: var(--admin-success); }
+
+@media (max-width: 991.98px) {
+    .edb-two { grid-template-columns: minmax(0, 1fr); }
+    .edb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 575.98px) {
+    .edb-kpis { gap: 0.6rem; }
+    .edb-bars { gap: 0.25rem; }
+}

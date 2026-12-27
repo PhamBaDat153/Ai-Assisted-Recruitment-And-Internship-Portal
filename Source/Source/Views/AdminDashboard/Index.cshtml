@@ -1,18 +1,16 @@
-@model List<Source.Models.Entities.AuditLog>
 @using Source.Utilities
-
+@model AdminDashboardViewModel
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Tổng quan hệ thống";
+    int queueTotal = Model.PendingCompanies + Model.PendingPostings;
+    string barTitle = Model.Period.BarDays == 7 ? "theo tuần" : "mỗi 2 tuần";
+    string denseClass = Model.ApplicationTrend.Count > 7 ? "is-dense" : "";
+    bool isHealthy = Model.FailedEmailCount + Model.OverduePostingCount + Model.UnapprovedSkillCount + Model.SuspendedUserCount == 0;
+}
 
-    // Dữ liệu mẫu — sẽ thay bằng số liệu từ các service (người dùng, công ty, tin tuyển dụng, đơn ứng tuyển).
-    var pendingCompanies = new[]
-    {
-        new { Name = "Lotus Fintech", Tax = "0316 245 781", Industry = "Tài chính – Công nghệ", Owner = "Nguyễn Thị Mai", Submitted = "05/12/2026", Status = "Chờ xác minh", Badge = "text-bg-warning" },
-        new { Name = "Orbit Software", Tax = "0315 902 114", Industry = "Phần mềm", Owner = "Trần Minh Khang", Submitted = "04/12/2026", Status = "Chờ xác minh", Badge = "text-bg-warning" },
-        new { Name = "Green Mart", Tax = "0109 556 203", Industry = "Bán lẻ", Owner = "Lê Ngọc Hân", Submitted = "02/12/2026", Status = "Bổ sung hồ sơ", Badge = "text-bg-secondary" },
-        new { Name = "Viet Logistics", Tax = "3702 118 940", Industry = "Vận tải – Kho bãi", Owner = "Võ Đức Anh", Submitted = "30/11/2026", Status = "Chờ xác minh", Badge = "text-bg-warning" },
-    };
+@section Styles {
+    <link rel="stylesheet" href="~/css/employer-dashboard.css" asp-append-version="true" />
 }
 
 <div class="page-heading">
@@ -21,169 +19,378 @@
         <div>
             <p class="eyebrow mb-1">Quản trị</p>
             <h1 class="h3 mb-1">Tổng quan hệ thống</h1>
-            <p class="text-muted mb-0">Theo dõi người dùng, doanh nghiệp, tin tuyển dụng và các việc cần duyệt.</p>
+            <p class="text-muted mb-0">Việc cần duyệt, mức độ hoạt động và tình trạng hệ thống.</p>
         </div>
     </div>
     <div class="heading-actions">
-        <button class="btn btn-outline-secondary btn-sm" type="button"><i class="bi bi-download" aria-hidden="true"></i> Xuất báo cáo</button>
-        <a class="btn btn-primary btn-sm" asp-controller="AdminCompanies" asp-action="Index"><i class="bi bi-building-check" aria-hidden="true"></i> Duyệt công ty</a>
+        <form method="get" asp-action="Index">
+            <select class="form-select form-select-sm" name="period" aria-label="Khoảng thời gian của chỉ số và biểu đồ" onchange="this.form.submit()">
+                @foreach (DashboardPeriod period in DashboardPeriod.All)
+                {
+                    <option value="@period.Key" selected="@(period == Model.Period)">@period.Label</option>
+                }
+            </select>
+            <noscript><button class="btn btn-outline-secondary btn-sm">Xem</button></noscript>
+        </form>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="ExportPdf" asp-route-period="@Model.Period.Key"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Xuất PDF</a>
     </div>
 </div>
 
-<section class="row g-3 mt-1" aria-label="Số liệu tổng quan">
-    <div class="col-12 col-sm-6 col-xl-3">
-        <article class="metric-card metric-primary">
-            <div class="metric-top">
-                <span class="metric-label">Người dùng</span>
-                <span class="metric-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-            </div>
-            <div class="metric-value">8,742</div>
-            <div class="metric-meta">
-                <span class="text-success">+214</span>
-                <span>trong tháng này</span>
-            </div>
-        </article>
+@* 1. Hàng đợi duyệt *@
+<section class="panel edb-tasks" aria-labelledby="adb-queue-title">
+    <div class="edb-head">
+        <h2 class="h5" id="adb-queue-title">Hàng đợi duyệt</h2>
+        <span class="edb-head-links">
+            <a class="edb-link" asp-controller="AdminCompanies" asp-action="Index">@Model.PendingCompanies công ty</a>
+            <a class="edb-link" asp-controller="AdminJobs" asp-action="Index">@Model.PendingPostings tin tuyển dụng</a>
+        </span>
     </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-        <article class="metric-card metric-success">
-            <div class="metric-top">
-                <span class="metric-label">Doanh nghiệp</span>
-                <span class="metric-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
-            </div>
-            <div class="metric-value">356</div>
-            <div class="metric-meta">
-                <span class="text-success">+12</span>
-                <span>đã xác minh tháng này</span>
-            </div>
-        </article>
-    </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-        <article class="metric-card metric-warning">
-            <div class="metric-top">
-                <span class="metric-label">Tin tuyển dụng</span>
-                <span class="metric-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
-            </div>
-            <div class="metric-value">1,284</div>
-            <div class="metric-meta">
-                <span class="text-warning">18</span>
-                <span>tin chờ duyệt</span>
-            </div>
-        </article>
-    </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-        <article class="metric-card metric-danger">
-            <div class="metric-top">
-                <span class="metric-label">Công ty chờ xác minh</span>
-                <span class="metric-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
-            </div>
-            <div class="metric-value">7</div>
-            <div class="metric-meta">
-                <span class="text-danger">2 quá hạn</span>
-                <span>cần xử lý</span>
-            </div>
-        </article>
-    </div>
-</section>
-
-<section class="row g-3 mt-1">
-    <div class="col-12 col-xl-8">
-        <div class="panel">
-            <div class="panel-header">
-                <div>
-                    <h2 class="h5 mb-1 section-title"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span>Đơn ứng tuyển theo tháng</span></h2>
-                    <p class="text-muted mb-0">Số đơn sinh viên nộp trong 6 tháng gần nhất.</p>
-                </div>
-            </div>
-
-            <div class="chart-bars" aria-label="Biểu đồ đơn ứng tuyển theo tháng">
-                <div class="chart-column bar-42"><span></span><small>T7</small></div>
-                <div class="chart-column bar-58"><span></span><small>T8</small></div>
-                <div class="chart-column bar-51"><span></span><small>T9</small></div>
-                <div class="chart-column bar-72"><span></span><small>T10</small></div>
-                <div class="chart-column bar-66"><span></span><small>T11</small></div>
-                <div class="chart-column bar-83"><span></span><small>T12</small></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-xl-4">
-        <div class="panel h-100">
-            <div class="panel-header">
-                <div>
-                    <h2 class="h5 mb-1 section-title"><i class="bi bi-activity" aria-hidden="true"></i><span>Hoạt động gần đây</span></h2>
-                    <p class="text-muted mb-0">Các thay đổi mới nhất trong hệ thống.</p>
-                </div>
-            </div>
-
-            <div class="activity-list">
-                @if (Model.Count == 0)
-                {
-                    <p class="text-muted mb-0">Chưa có nhật ký trong 30 ngày gần đây.</p>
-                }
-                else
-                {
-                    @foreach (var log in Model)
-                    {
-                        <div class="activity-item">
-                            <span class="activity-dot @(log.Success ? "bg-primary" : "bg-danger")"></span>
-                            <div>
-                                <p class="mb-1 fw-semibold">@log.Action · @log.EntityType</p>
-                                <p class="text-muted small mb-0">
-                                    @log.ChangedColumns
-                                    <span aria-hidden="true">·</span>
-                                    @VietnamTime.FromUtc(log.OccurredAt).ToString("dd/MM/yyyy HH:mm 'giờ VN'")
-                                </p>
-                            </div>
-                        </div>
-                    }
-                }
-            </div>
-            <div class="mt-3">
-                <a class="btn btn-outline-secondary btn-sm" asp-controller="AdminAuditLogs" asp-action="Index">Xem nhật ký hệ thống</a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="panel mt-3">
-    <div class="panel-header">
-        <div>
-            <h2 class="h5 mb-1 section-title"><i class="bi bi-building-check" aria-hidden="true"></i><span>Công ty chờ xác minh</span></h2>
-            <p class="text-muted mb-0">Hồ sơ doanh nghiệp mới gửi, sắp xếp theo ngày gửi.</p>
-        </div>
-        <a class="btn btn-outline-secondary btn-sm" asp-controller="AdminCompanies" asp-action="Index">Xem tất cả</a>
-    </div>
-    <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th scope="col">Công ty</th>
-                    <th scope="col">Ngành</th>
-                    <th scope="col">Người đại diện</th>
-                    <th scope="col">Trạng thái</th>
-                    <th scope="col">Ngày gửi</th>
-                    <th scope="col" class="text-end">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var company in pendingCompanies)
-                {
+    @if (Model.Queue.Count == 0)
+    {
+        <p class="edb-none"><i class="bi bi-check-circle" aria-hidden="true"></i> Không có công ty hay tin nào đang chờ duyệt.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 edb-table">
+                <thead>
                     <tr>
-                        <td>
-                            <p class="fw-semibold mb-0">@company.Name</p>
-                            <p class="text-muted small mb-0">MST: @company.Tax</p>
-                        </td>
-                        <td>@company.Industry</td>
-                        <td>@company.Owner</td>
-                        <td><span class="badge @company.Badge">@company.Status</span></td>
-                        <td>@company.Submitted</td>
-                        <td class="text-end"><a class="btn btn-light btn-sm" asp-controller="AdminCompanies" asp-action="Index">Xem</a></td>
+                        <th scope="col">Tên</th>
+                        <th scope="col" class="d-none d-md-table-cell">Loại</th>
+                        <th scope="col" class="d-none d-md-table-cell">Người gửi</th>
+                        <th scope="col">Đã chờ</th>
+                        <th scope="col" class="d-none d-md-table-cell" aria-label="Thao tác"></th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (AdminDashboardQueueItem item in Model.Queue)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="@(item.IsCompany ? "AdminCompanies" : "AdminJobs")" asp-action="Details" asp-route-id="@item.Id">@item.Name</a>
+                                <small class="edb-hint">@item.Detail</small>
+                                @if (item.BlockedReason != null)
+                                {
+                                    <small class="edb-blocked"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> @item.BlockedReason</small>
+                                }
+                            </td>
+                            <td class="d-none d-md-table-cell text-nowrap">@(item.IsCompany ? "Công ty" : "Tin")</td>
+                            <td class="d-none d-md-table-cell">@(item.Sender ?? "—")</td>
+                            <td class="text-nowrap">
+                                <span class="@(item.IsOverdue ? "edb-score is-low" : "")" title="Gửi lúc @VietnamTime.FromUtc(item.SubmittedAtUtc).ToString("HH:mm dd/MM/yyyy")">@(item.WaitingDays == 0 ? "Hôm nay" : $"{item.WaitingDays} ngày")</span>
+                            </td>
+                            <td class="d-none d-md-table-cell text-end text-nowrap">
+                                <a asp-controller="@(item.IsCompany ? "AdminCompanies" : "AdminJobs")" asp-action="Details" asp-route-id="@item.Id" aria-label="Xem và duyệt @item.Name">Xem và duyệt</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (queueTotal > Model.Queue.Count)
+        {
+            <p class="edb-note mt-2 mb-0">Còn @(queueTotal - Model.Queue.Count) mục khác đang chờ.</p>
+        }
+    }
+</section>
+
+@* 2. Bốn chỉ số *@
+<section class="edb-kpis" aria-label="Chỉ số hệ thống">
+    <div class="edb-kpi">
+        <span class="edb-kpi-label">Người dùng</span>
+        <span class="edb-kpi-value">@Model.UserCount.ToString("N0")</span>
+        <span class="edb-note">@Model.Period.Label · @(Model.NewUserCount == 0 ? "không có tài khoản mới" : $"+{Model.NewUserCount:N0} tài khoản mới")</span>
+    </div>
+    <div class="edb-kpi">
+        <span class="edb-kpi-label">Công ty đã xác minh</span>
+        <span class="edb-kpi-value">@Model.VerifiedCompanyCount.ToString("N0")</span>
+        <span class="edb-note">@Model.Period.Label · @(Model.NewVerifiedCompanyCount == 0 ? "không có công ty mới" : $"+{Model.NewVerifiedCompanyCount:N0} công ty mới")</span>
+    </div>
+    <div class="edb-kpi">
+        <span class="edb-kpi-label">Tin đang tuyển</span>
+        <span class="edb-kpi-value">@Model.ActivePostingCount.ToString("N0")</span>
+        <span class="edb-note">Hiện tại · của @Model.HiringCompanyCount công ty</span>
+    </div>
+    <div class="edb-kpi">
+        <span class="edb-kpi-label">Đơn ứng tuyển</span>
+        <span class="edb-kpi-value">@Model.ApplicationCount.ToString("N0")</span>
+        @{ int change = Model.ApplicationCount - Model.PreviousApplicationCount; }
+        <span class="edb-note">@Model.Period.Label · @(change == 0 ? "bằng kỳ trước" : $"{(change > 0 ? "+" : "−")}{Math.Abs(change):N0} so với kỳ trước")</span>
     </div>
 </section>
+
+@* 3 + 4. Đơn ứng tuyển và thao tác quản trị (mỗi trang cao bằng biểu đồ) *@
+<div class="edb-two">
+    <section class="panel edb-tall" aria-labelledby="adb-applications-title">
+        <div class="edb-head">
+            <h2 class="h5" id="adb-applications-title">Đơn ứng tuyển @barTitle</h2>
+            <span class="edb-note">@Model.Period.Label</span>
+        </div>
+        @if (Model.ApplicationCount == 0)
+        {
+            <p class="edb-none">Không có đơn nào trong @Model.Period.Label.ToLowerInvariant().</p>
+        }
+        else
+        {
+            int max = Model.ApplicationTrend.Max(bar => bar.Count);
+            <ol class="edb-bars @denseClass">
+                @foreach (DashboardBar bar in Model.ApplicationTrend)
+                {
+                    <li title="@bar.From.ToString("dd/MM") – @bar.To.ToString("dd/MM"): @bar.Count đơn">
+                        <span class="edb-bar-track">
+                            <span class="edb-bar-count">@bar.Count</span>
+                            <span class="edb-bar" style="--h: @(bar.Count * 100 / Math.Max(max, 1))"></span>
+                        </span>
+                        <span class="edb-bar-label"><span class="visually-hidden">Từ </span>@bar.From.ToString("dd/MM")</span>
+                    </li>
+                }
+            </ol>
+            <p class="edb-note mb-0">Nhãn là ngày bắt đầu của mỗi cột.</p>
+        }
+    </section>
+
+    <section class="panel edb-paged" id="adb-actions" aria-labelledby="adb-actions-title">
+        <div class="edb-head">
+            <h2 class="h5" id="adb-actions-title">Thao tác quản trị gần đây</h2>
+            <a class="edb-link" asp-controller="AdminAuditLogs" asp-action="Index">Nhật ký hệ thống</a>
+        </div>
+        @if (Model.RecentActions.TotalCount == 0)
+        {
+            <p class="edb-none">Chưa có thao tác quản trị nào được ghi lại.</p>
+        }
+        else
+        {
+            <ul class="edb-list">
+                @foreach (AdminDashboardAction entry in Model.RecentActions.Items)
+                {
+                    <li class="edb-row">
+                        @if (entry.EntityId is Guid id)
+                        {
+                            <a class="edb-row-main" asp-controller="@(entry.EntityType == "Companies" ? "AdminCompanies" : "AdminJobs")" asp-action="Details" asp-route-id="@id">
+                                <span title="@entry.Text">@entry.Text</span><small>@(entry.Actor ?? "Không rõ") · @FormatTime(entry.OccurredAtUtc)</small>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="edb-row-main"><span title="@entry.Text">@entry.Text</span><small>@(entry.Actor ?? "Không rõ") · @FormatTime(entry.OccurredAtUtc)</small></span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (Model.RecentActions.TotalPages > 1)
+            {
+                int current = Model.RecentActions.Page;
+                <nav class="edb-pager" aria-label="Phân trang thao tác quản trị">
+                    <a class="icon-button @(current == 1 ? "is-disabled" : "")" href="@(current == 1 ? null : ActionsUrl(current - 1))" aria-label="Trang trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                    <span class="edb-note" aria-live="polite">Trang @current / @Model.RecentActions.TotalPages</span>
+                    <a class="icon-button @(current == Model.RecentActions.TotalPages ? "is-disabled" : "")" href="@(current == Model.RecentActions.TotalPages ? null : ActionsUrl(current + 1))" aria-label="Trang sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                </nav>
+            }
+        }
+    </section>
+</div>
+
+@* 5 + 6. Người dùng mới và hành trình sinh viên *@
+<div class="edb-two">
+    <section class="panel" aria-labelledby="adb-users-title">
+        <div class="edb-head">
+            <h2 class="h5" id="adb-users-title">Người dùng mới @barTitle</h2>
+            <span class="edb-legend"><span class="is-student">Sinh viên</span><span class="is-employer">Nhà tuyển dụng</span></span>
+        </div>
+        @{
+            int userMax = Model.UserTrend.Max(bar => bar.Total);
+            int otherUsers = Model.NewUserCount - Model.UserTrend.Sum(bar => bar.Total);
+        }
+        @if (userMax == 0)
+        {
+            <p class="edb-none">Không có sinh viên hay nhà tuyển dụng mới trong @Model.Period.Label.ToLowerInvariant().</p>
+        }
+        else
+        {
+            <ol class="edb-bars @denseClass">
+                @foreach (AdminDashboardUserBar bar in Model.UserTrend)
+                {
+                    <li title="@bar.From.ToString("dd/MM") – @bar.To.ToString("dd/MM"): @bar.Students sinh viên, @bar.Employers nhà tuyển dụng">
+                        <span class="edb-bar-track">
+                            <span class="edb-bar-count">@bar.Total<span class="visually-hidden"> tài khoản: @bar.Students sinh viên, @bar.Employers nhà tuyển dụng</span></span>
+                            <span class="edb-bar is-stacked" style="--h: @(bar.Total * 100 / userMax)">
+                                <span class="is-employer" style="flex-grow: @bar.Employers"></span>
+                                <span class="is-student" style="flex-grow: @bar.Students"></span>
+                            </span>
+                        </span>
+                        <span class="edb-bar-label"><span class="visually-hidden">Từ </span>@bar.From.ToString("dd/MM")</span>
+                    </li>
+                }
+            </ol>
+            <p class="edb-note mb-0">Nhãn là ngày bắt đầu của mỗi cột.</p>
+        }
+        @if (otherUsers > 0)
+        {
+            <p class="edb-note mb-0">Không gồm @otherUsers tài khoản quản trị hoặc chưa chọn vai trò.</p>
+        }
+    </section>
+
+    <section class="panel" aria-labelledby="adb-journey-title">
+        <div class="edb-head">
+            <h2 class="h5" id="adb-journey-title">Hành trình sinh viên</h2>
+            <span class="edb-note">Toàn thời gian</span>
+        </div>
+        @if (Model.StudentJourney[0].Count == 0)
+        {
+            <p class="edb-none">Chưa có sinh viên nào đăng ký.</p>
+        }
+        else
+        {
+            <ol class="edb-funnel">
+                @foreach (DashboardStage stage in Model.StudentJourney)
+                {
+                    <li>
+                        <span>@stage.Label</span>
+                        <span class="edb-track"><span style="width: @stage.Percent%"></span></span>
+                        <span class="edb-funnel-value"><strong>@stage.Count.ToString("N0")</strong> · @stage.Percent%</span>
+                    </li>
+                }
+            </ol>
+            <p class="edb-note mb-0">Đếm theo sinh viên, tính cả hồ sơ từng đạt bước đó rồi dừng lại.</p>
+        }
+    </section>
+</div>
+
+@* 7 + 8. Kỹ năng và tình trạng hệ thống *@
+<div class="edb-two mb-0">
+    <section class="panel" aria-labelledby="adb-skills-title">
+        <div class="edb-head">
+            <h2 class="h5" id="adb-skills-title">Kỹ năng được cần nhiều nhất</h2>
+            <span class="edb-note">Trong các tin đang tuyển</span>
+        </div>
+        @if (Model.Skills.Count == 0)
+        {
+            <p class="edb-none">Các tin đang tuyển chưa khai báo kỹ năng.</p>
+        }
+        else
+        {
+            <table class="table align-middle mb-0 edb-table is-compact">
+                <thead>
+                    <tr>
+                        <th scope="col">Kỹ năng</th>
+                        <th scope="col" class="text-end">Tin yêu cầu</th>
+                        <th scope="col" class="text-end">Sinh viên có</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminDashboardSkill skill in Model.Skills)
+                    {
+                        <tr>
+                            <td>@skill.Name</td>
+                            <td class="text-end">@skill.PostingCount</td>
+                            <td class="text-end">
+                                @if (skill.IsScarce)
+                                {
+                                    <span class="edb-score is-low" title="Ít sinh viên có kỹ năng này hơn số tin đang cần">Thiếu · @skill.StudentCount</span>
+                                }
+                                else
+                                {
+                                    @skill.StudentCount
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="panel" aria-labelledby="adb-health-title">
+        <div class="edb-head">
+            <h2 class="h5" id="adb-health-title">Tình trạng hệ thống</h2>
+            <span class="edb-note">Tính đến hiện tại</span>
+        </div>
+        @if (isHealthy)
+        {
+            <p class="edb-none"><i class="bi bi-check-circle" aria-hidden="true"></i> Không có vấn đề nào cần chú ý.</p>
+        }
+        else
+        {
+            <ul class="edb-list">
+                @if (Model.FailedEmailCount > 0)
+                {
+                    <li class="edb-task">
+                        <i class="bi bi-envelope-x is-danger" aria-hidden="true"></i>
+                        <span class="edb-task-text"><strong>@Model.FailedEmailCount</strong> email gửi thất bại trong @AdminDashboardRules.EmailErrorDays ngày qua
+                            <small>Lỗi gần nhất: @(Model.LastEmailError ?? "không rõ")</small>
+                        </span>
+                    </li>
+                }
+                @if (Model.OverduePostingCount > 0)
+                {
+                    <li>
+                        <a class="edb-task" asp-controller="AdminJobs" asp-action="Index" asp-route-status="@JobPostingStatuses.Published">
+                            <i class="bi bi-calendar-x is-warning" aria-hidden="true"></i>
+                            <span class="edb-task-text"><strong>@Model.OverduePostingCount</strong> tin đã qua hạn nộp nhưng vẫn ở trạng thái đang đăng
+                                <small>Sinh viên không còn thấy các tin này ở trang tìm việc</small>
+                            </span>
+                            <span class="edb-link">Xem tin <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                        </a>
+                    </li>
+                }
+                @if (Model.UnapprovedSkillCount > 0)
+                {
+                    <li>
+                        <a class="edb-task" asp-controller="AdminReference" asp-action="Index" asp-route-catalog="skills" asp-route-active="true" asp-route-approved="false">
+                            <i class="bi bi-tag is-info" aria-hidden="true"></i>
+                            <span class="edb-task-text"><strong>@Model.UnapprovedSkillCount</strong> kỹ năng chờ duyệt</span>
+                            <span class="edb-link">Duyệt <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                        </a>
+                    </li>
+                }
+                @if (Model.SuspendedUserCount > 0)
+                {
+                    <li>
+                        <a class="edb-task" asp-controller="AdminUsers" asp-action="Index" asp-route-status="@AccountStatuses.Suspended">
+                            <i class="bi bi-person-slash is-info" aria-hidden="true"></i>
+                            <span class="edb-task-text"><strong>@Model.SuspendedUserCount</strong> tài khoản đang bị đình chỉ</span>
+                            <span class="edb-link">Xem <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Chuyển trang khối thao tác quản trị tại chỗ; không có JS hoặc lỗi mạng thì liên kết vẫn mở như thường.
+        document.addEventListener('click', async event => {
+            const link = event.target.closest('#adb-actions .edb-pager a[href]');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            const block = document.getElementById('adb-actions');
+            const label = link.getAttribute('aria-label');
+            block.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch(link.href);
+                const next = new DOMParser().parseFromString(await response.text(), 'text/html').getElementById('adb-actions');
+                if (!response.ok || !next) throw new Error('Không tải được trang');
+                block.replaceWith(next);
+                (next.querySelector(`.edb-pager a[href][aria-label="${label}"]`) ?? next.querySelector('.edb-pager a[href]'))?.focus();
+            } catch {
+                location.href = link.href;
+            }
+        });
+    </script>
+}
+
+@functions {
+    string? ActionsUrl(int page) =>
+        Url.Action("Index", "AdminDashboard", new { period = Model.Period.Key, actionsPage = page }, null, null, "adb-actions");
+
+    // "10:42 hôm nay" / "16:05 hôm qua" / "10:14 25/12/2026" (giờ Việt Nam).
+    static string FormatTime(DateTime utc)
+    {
+        DateTime local = VietnamTime.FromUtc(utc);
+        int days = (VietnamTime.FromUtc(DateTime.UtcNow).Date - local.Date).Days;
+        string day = days == 0 ? "hôm nay" : days == 1 ? "hôm qua" : local.ToString("dd/MM/yyyy");
+        return $"{local:HH:mm} {day}";
+    }
+}

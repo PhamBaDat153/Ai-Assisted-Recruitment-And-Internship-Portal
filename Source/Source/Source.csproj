@@ -9,9 +9,12 @@
 
   <ItemGroup>
     <Folder Include="Resources\" />
+    <!-- Phông chữ của báo cáo PDF, nhúng vào ứng dụng để chạy được trên mọi máy -->
+    <EmbeddedResource Include="Resources\Fonts\*.ttf" LogicalName="Source.Resources.Fonts.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageReference Include="HtmlSanitizer" Version="11.0.90" />
@@ -23,6 +26,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 
 </Project>

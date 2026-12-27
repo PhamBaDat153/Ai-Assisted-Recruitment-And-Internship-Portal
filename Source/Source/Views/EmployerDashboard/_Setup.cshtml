@@ -1,0 +1,43 @@
+@model EmployerDashboardViewModel
+@{
+    // Bước đang dừng (1: công ty, 2: xác minh) và nội dung hướng dẫn tương ứng.
+    (int step, string title, string text, string action) = Model.Setup switch
+    {
+        EmployerDashboardSetup.WaitingForMembership => (1, "Đang chờ công ty duyệt yêu cầu gia nhập",
+            $"Quản lý của {Model.CompanyName} cần duyệt yêu cầu trước khi bạn có thể tuyển dụng.", "Xem yêu cầu"),
+        EmployerDashboardSetup.WaitingForVerification => (2, "Công ty đang chờ Admin xác minh",
+            $"Hồ sơ {Model.CompanyName} đã được gửi. Bạn đăng tin được ngay sau khi công ty được xác minh.", "Xem hồ sơ công ty"),
+        EmployerDashboardSetup.CompanyRejected => (2, "Hồ sơ công ty bị từ chối",
+            "Xem lý do ở trang công ty, chỉnh sửa rồi gửi lại để được xác minh.", "Sửa hồ sơ công ty"),
+        EmployerDashboardSetup.CompanySuspended => (2, "Công ty đang bị đình chỉ",
+            "Các chức năng tuyển dụng tạm khóa. Xem chi tiết ở trang công ty.", "Xem hồ sơ công ty"),
+        _ => (1, "Bạn chưa thuộc công ty nào",
+            "Tạo hồ sơ công ty mới hoặc gửi yêu cầu gia nhập công ty đã có trên hệ thống.", "Thiết lập công ty")
+    };
+    string[] steps = ["Tạo hoặc gia nhập công ty", "Admin xác minh công ty", "Đăng tin tuyển dụng"];
+}
+
+<section class="panel edb-setup" aria-labelledby="edb-setup-title">
+    <ol class="edb-steps">
+        @for (int i = 1; i <= steps.Length; i++)
+        {
+            <li class="@(i < step ? "is-done" : i == step ? "is-current" : "")" aria-current="@(i == step ? "step" : null)">
+                <span class="edb-step-mark">
+                    @if (i < step)
+                    {
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        <span class="visually-hidden">Đã xong:</span>
+                    }
+                    else
+                    {
+                        @i
+                    }
+                </span>
+                <span>@steps[i - 1]</span>
+            </li>
+        }
+    </ol>
+    <h2 class="h5" id="edb-setup-title">@title</h2>
+    <p>@text</p>
+    <a class="btn btn-primary" asp-controller="Company" asp-action="Index">@action</a>
+</section>
