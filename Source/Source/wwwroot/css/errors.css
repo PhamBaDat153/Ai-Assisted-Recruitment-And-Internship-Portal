@@ -1,0 +1,111 @@
+/* Trang lỗi 404 (Views/Errors/ClientError.cshtml) và 500 (Views/Shared/Error.cshtml) */
+
+.err-page {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  max-width: 1000px;
+  min-height: 60vh;
+}
+
+.err-folder {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.err-page h1 {
+  margin: 0 0 12px;
+  color: var(--ut-text);
+  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.err-page p {
+  max-width: 56ch;
+  margin: 0 0 20px;
+  color: var(--ut-text-soft);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.err-search {
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+  margin-bottom: 20px;
+}
+
+.err-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ut-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ut-text);
+}
+
+.err-search .ut-btn,
+.err-actions .ut-btn {
+  min-height: 44px;
+}
+
+.err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.err-page .err-code {
+  margin: 24px 0 0;
+  color: var(--ut-muted);
+  font-size: 0.875rem;
+}
+
+.err-code code {
+  color: var(--ut-text-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Thanh trên của trang 500: chỉ có tên trang, không cần dữ liệu */
+.err-bar {
+  background: var(--ut-blue);
+}
+
+.err-bar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1200px;
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 0 24px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.err-bar img {
+  padding: 3px;
+  border-radius: 8px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+@media (max-width: 767.98px) {
+  .err-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-content: start;
+    padding-top: 32px;
+  }
+
+  .err-folder {
+    max-width: 220px;
+  }
+}

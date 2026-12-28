@@ -747,4 +747,4 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3agk7kkdjk-{0}-wacyxzrqdy-wacyxzrqdy.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\1w97vq5zil-{0}-0w968vepu6-0w968vepu6.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\h55k2x3d14-{0}-g2tnmvfpo8-g2tnmvfpo8.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\0r39wao2e0-{0}-5q6agijpky-5q6agijpky.gz

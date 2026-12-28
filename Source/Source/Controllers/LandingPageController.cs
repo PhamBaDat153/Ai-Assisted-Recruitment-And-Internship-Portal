@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,18 +29,11 @@ public class LandingPageController(ILandingPageService landingPage, ILogger<Land
         }
     }
 
+    // Các controller chuyển tới đây khi bắt được lỗi. Mã tra cứu của request gốc đã mất sau khi chuyển hướng nên không hiện.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        try
-        {
-            return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-        catch (Exception ex)
-        {
-            // Chính trang lỗi cũng lỗi -> trả chữ thuần, KHÔNG chuyển hướng (tránh vòng lặp).
-            logger.LogError(ex, "Lỗi khi hiển thị trang lỗi");
-            return Content("Đã có lỗi xảy ra. Vui lòng thử lại sau.");
-        }
+        Response.StatusCode = StatusCodes.Status500InternalServerError;
+        return View("Error", new ErrorViewModel());
     }
 }

@@ -18,7 +18,7 @@ public class SeoController(ILandingPageService landingPage, IConfiguration confi
     // Khu vực cần đăng nhập: không có gì để lập chỉ mục.
     private static readonly string[] PrivatePaths =
     {
-        "/Admin", "/Employer", "/Company/", "/Company$", "/CV", "/StudentProfile", "/StudentApplications", "/Messages", "/Notifications", "/quang-cao/"
+        "/Admin", "/Employer", "/Company/", "/Company$", "/CV", "/StudentProfile", "/StudentApplications", "/Messages", "/Notifications", "/quang-cao/", "/loi/"
     };
 
     [HttpGet("/robots.txt")]

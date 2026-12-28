@@ -1,0 +1,23 @@
+@model int
+@* Hình tập hồ sơ: mã lỗi nằm trên tai hồ sơ. 404 là hồ sơ thiếu tờ bên trong, 500 là hồ sơ bị xáo trộn. *@
+<svg class="err-folder" viewBox="0 0 360 270" aria-hidden="true">
+    <path d="M24 74a14 14 0 0 1 14-14h284a14 14 0 0 1 14 14v156a14 14 0 0 1-14 14H38a14 14 0 0 1-14-14z" fill="#195582" />
+    <path d="M44 62V34a14 14 0 0 1 14-14h100a14 14 0 0 1 14 14v28z" fill="@(Model >= 500 ? "#ec1b30" : "#195582")" />
+    <text x="108" y="50" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">@Model</text>
+    @if (Model >= 500)
+    {
+        <g stroke="#bcd2e3" stroke-width="2" fill="#ffffff">
+            <rect x="70" y="58" width="130" height="150" rx="6" transform="rotate(-9 135 133)" />
+            <rect x="170" y="52" width="130" height="150" rx="6" transform="rotate(8 235 127)" />
+        </g>
+        <g stroke="#bcd2e3" stroke-width="6" stroke-linecap="round">
+            <path d="M84 92l66-10M88 112l84-13" />
+            <path d="M200 84l72 10M197 104l50 7" />
+        </g>
+    }
+    else
+    {
+        <rect x="104" y="72" width="152" height="150" rx="6" fill="none" stroke="#bcd2e3" stroke-width="3" stroke-dasharray="9 8" />
+    }
+    <path d="M12 118a12 12 0 0 1 12-12h312a12 12 0 0 1 12 13l-10 118a14 14 0 0 1-14 13H36a14 14 0 0 1-14-13z" fill="#1f6aa2" />
+</svg>

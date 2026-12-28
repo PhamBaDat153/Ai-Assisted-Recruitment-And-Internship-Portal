@@ -295,10 +295,14 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/LandingPage/Error");
+    app.UseExceptionHandler("/loi/500");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// Lỗi 4xx / 5xx chưa có nội dung (NotFound(), sai địa chỉ...) -> hiện trang lỗi, giữ nguyên địa chỉ và mã lỗi.
+// Phản hồi JSON của các API có sẵn nội dung nên không bị thay.
+app.UseStatusCodePagesWithReExecute("/loi/{0}");
 
 app.UseHttpsRedirection();   // chuyển http -> https (cookie đăng nhập chỉ đi qua HTTPS)
 app.UseRouting();            // xác định request thuộc controller/action nào

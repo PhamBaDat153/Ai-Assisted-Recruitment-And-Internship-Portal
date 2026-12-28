@@ -1,25 +1,40 @@
 ﻿@model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    // Trang 500 đứng riêng, không dùng layout chung: header chung có thể đọc CSDL,
+    // mà mất kết nối CSDL lại chính là lỗi hay gặp nhất.
+    Layout = null;
 }
-
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Hệ thống đang gặp lỗi | UEF Network</title>
+    <link rel="icon" href="~/themes/user/images/brand/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="~/themes/user/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/themes/user/css/user-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/errors.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="err-bar">
+        <a href="~/"><img src="~/themes/user/images/brand/uef-mark.png" alt="" width="42" height="42" />UEF Network</a>
+    </header>
+    <main class="ut-section err-page">
+        <partial name="_ErrorFolder" model="500" />
+        <div>
+            <h1>Hệ thống đang gặp lỗi</h1>
+            <p>Lỗi nằm ở phía chúng tôi, không phải do bạn. Hãy thử lại sau ít phút. Nếu bạn vừa gửi biểu mẫu, hãy kiểm tra xem thông tin đã được lưu chưa trước khi gửi lại.</p>
+            <div class="err-actions">
+                <a class="ut-btn ut-btn-primary" href="~/">Về trang chủ</a>
+                <button class="ut-btn ut-btn-outline" type="button" onclick="history.back()">Quay lại trang trước</button>
+            </div>
+            @if (Model.ShowRequestId)
+            {
+                <p class="err-code">Khi <a asp-controller="Info" asp-action="Contact">liên hệ hỗ trợ</a>, hãy gửi kèm mã này: <code>@Model.RequestId</code></p>
+            }
+        </div>
+    </main>
+</body>
+</html>

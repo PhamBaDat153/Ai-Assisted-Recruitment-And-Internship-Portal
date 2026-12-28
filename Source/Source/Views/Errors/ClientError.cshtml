@@ -1,0 +1,41 @@
+@model int
+@using Source.Utilities
+@{
+    Layout = "_LandingLayout";
+    ViewData["Robots"] = SeoHelper.NoIndex;
+
+    bool isNotFound = Model == StatusCodes.Status404NotFound;
+    string heading = isNotFound ? "Không tìm thấy trang này" : "Yêu cầu không thực hiện được";
+    ViewData["Title"] = heading;
+
+    // Người quản lý quay về bảng điều khiển của họ, còn lại về trang chủ
+    var (controller, homeLabel) = User.IsInRole(AppRoles.Admin) ? ("AdminDashboard", "Về trang quản trị")
+        : User.IsInRole(AppRoles.Employer) ? ("EmployerDashboard", "Về bảng tuyển dụng")
+        : ("LandingPage", "Về trang chủ");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/errors.css" asp-append-version="true" />
+}
+
+<section class="ut-section err-page">
+    <partial name="_ErrorFolder" model="Model" />
+    <div>
+        <h1>@heading</h1>
+        @if (isNotFound)
+        {
+            <p>Đường dẫn có thể bị gõ sai, hoặc nội dung đã được gỡ. Tin tuyển dụng hết hạn cũng có thể không còn xem được.</p>
+            <form class="err-search" role="search" asp-controller="Jobs" asp-action="Index" method="get">
+                <input type="search" name="q" maxlength="100" placeholder="Vị trí, kỹ năng, công ty..." aria-label="Tìm việc làm" />
+                <button class="ut-btn ut-btn-primary" type="submit">Tìm việc</button>
+            </form>
+        }
+        else
+        {
+            <p>Trang bạn mở có thể đã để quá lâu hoặc thông tin gửi lên chưa hợp lệ. Hãy quay lại, tải lại trang rồi thử lần nữa.</p>
+        }
+        <div class="err-actions">
+            <a class="ut-btn @(isNotFound ? "ut-btn-outline" : "ut-btn-primary")" asp-controller="@controller" asp-action="Index">@homeLabel</a>
+            <a class="ut-btn ut-btn-outline" asp-controller="Info" asp-action="Contact">Liên hệ hỗ trợ</a>
+        </div>
+    </div>
+</section>
