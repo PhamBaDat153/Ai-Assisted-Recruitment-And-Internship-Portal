@@ -8,12 +8,13 @@
    Phần 1. Tỉnh / thành phố (34) và phường / xã (3321) - mô hình 2 cấp sau 07/2025,
            ảnh chụp từ provinces.open-api.vn API v2.
    Phần 2. Danh mục: Roles (3), ApplicationStatuses (7), Industries (15),
-           Universities (33), Majors (37), Skills (140), RecruitmentTags (14).
+           Universities (33), Majors (37), Skills (140), RecruitmentTags (14), AdSlots (10).
    Phần 3. Dữ liệu demo: khoảng 50 dòng mỗi bảng nghiệp vụ (tài khoản, công ty,
            tin tuyển dụng, sinh viên, CV, ứng tuyển, phỏng vấn, tin nhắn, AI, nhật ký...).
+   Phần 4. Quảng cáo mẫu (4) trên các trang công khai.
 
    Chạy lại được: phần 1-2 dùng MERGE (cập nhật, không xóa); phần 3 bỏ qua nếu đã có
-   tài khoản @example.com, trừ khi đặt @Reset = 1 ở đầu phần 3.
+   tài khoản @example.com, trừ khi đặt @Reset = 1 ở đầu phần 3; phần 4 chỉ thêm quảng cáo còn thiếu.
    ===================================================================== */
 
 USE RecruitmentPortal;
@@ -3426,7 +3427,7 @@ GO
 /* =====================================================================
    PHẦN 2. DANH MỤC (MERGE theo khóa tự nhiên, Id cố định dạng UUIDv7
    0193a000-0000-7000-8000-000000000NNN: 001-003 Roles, 1xx Industries,
-   2xx-3xx Skills, 4xx Universities, 5xx Majors, 6xx RecruitmentTags)
+   2xx-3xx Skills, 4xx Universities, 5xx Majors, 6xx RecruitmentTags; 7xx quảng cáo mẫu ở phần 4)
    ===================================================================== */
 
 SET NOCOUNT ON;
@@ -3749,6 +3750,12 @@ ON t.Code = s.Code
 WHEN MATCHED THEN UPDATE SET NameVi = s.NameVi, NameEn = s.NameEn, SortOrder = s.SortOrder, IsActive = 1
 WHEN NOT MATCHED BY TARGET THEN
     INSERT (Id, Code, NameVi, NameEn, SortOrder, IsActive) VALUES (s.Id, s.Code, s.NameVi, s.NameEn, s.SortOrder, 1);
+
+-- ---------------------------------------------------------------- AdSlots (vị trí quảng cáo; giữ nguyên số lượng đã đặt)
+MERGE dbo.AdSlots AS t
+USING (VALUES (1, 1), (2, 1), (3, 2), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1)) AS s (Code, MaxVisible)
+ON t.Code = s.Code
+WHEN NOT MATCHED BY TARGET THEN INSERT (Code, MaxVisible) VALUES (s.Code, s.MaxVisible);
 
 COMMIT TRANSACTION;
 
@@ -5000,6 +5007,70 @@ GO
 
 DROP FUNCTION IF EXISTS dbo.SeedDemo_Rand;
 DROP FUNCTION IF EXISTS dbo.SeedDemo_Uuid;
+GO
+
+/* =====================================================================
+   PHẦN 4. QUẢNG CÁO MẪU (4 quảng cáo, lấp đủ 10 vị trí)
+   - Id cố định; quảng cáo đã có thì giữ nguyên, nên chạy lại không mất chỉnh sửa hay số liệu.
+   - Thời gian chạy tính theo ngày chạy script: từ 3 ngày trước đến hết 6 tháng sau.
+   - Ảnh nằm trong wwwroot/images/quang-cao của ứng dụng, không dùng Cloudinary.
+   - Cú Đêm English và Tiếng Trung Mây Xanh là tên giả. Highlands Coffee là thương hiệu thật,
+     chỉ dùng làm ví dụ trong đồ án: không phải nội dung do thương hiệu cung cấp.
+   ===================================================================== */
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET QUOTED_IDENTIFIER ON;
+
+DECLARE @AdToday DATE = CAST(DATEADD(HOUR, 7, SYSUTCDATETIME()) AS DATE);   -- ngày theo giờ Việt Nam
+DECLARE @AdStart DATE = DATEADD(DAY, -3, @AdToday), @AdEnd DATE = DATEADD(MONTH, 6, @AdToday);
+DECLARE @NewAds TABLE (Id UNIQUEIDENTIFIER PRIMARY KEY);
+
+BEGIN TRANSACTION;
+
+INSERT INTO dbo.Advertisements (Id, Format, Title, SponsorName, Description, ButtonText,
+    ImageUrl, WideImageUrl, SquareImageUrl, ImageAlt, TargetUrl, StartDate, EndDate, IsEnabled)
+OUTPUT inserted.Id INTO @NewAds
+SELECT v.Id, v.Format, v.Title, v.SponsorName, v.Description, v.ButtonText,
+    v.ImageUrl, v.WideImageUrl, v.SquareImageUrl, v.ImageAlt, v.TargetUrl, @AdStart, @AdEnd, 1
+FROM (VALUES
+    -- Format 1: ảnh và chữ
+    (CAST('0193a000-0000-7000-8000-000000000701' AS UNIQUEIDENTIFIER), CAST(1 AS TINYINT),
+        N'Tiếng Anh giao tiếp cho sinh viên', N'Cú Đêm English',
+        N'Lớp tối 8 người, luyện nói cả buổi với giáo viên. Học 3 buổi mỗi tuần, có lớp trực tuyến.', N'Xem lịch khai giảng',
+        N'/images/quang-cao/tieng-anh.png', NULL, NULL, NULL, N'https://example.com/tieng-anh-giao-tiep'),
+    (CAST('0193a000-0000-7000-8000-000000000702' AS UNIQUEIDENTIFIER), CAST(1 AS TINYINT),
+        N'Tiếng Trung cho người mới bắt đầu', N'Tiếng Trung Mây Xanh',
+        N'Học từ phát âm đến HSK 2 trong 4 tháng, phù hợp với lịch học ở trường.', N'Đăng ký học thử',
+        N'/images/quang-cao/tieng-trung.png', NULL, NULL, NULL, N'https://example.com/tieng-trung-co-ban'),
+    -- Format 2: chỉ ảnh
+    (CAST('0193a000-0000-7000-8000-000000000703' AS UNIQUEIDENTIFIER), CAST(2 AS TINYINT),
+        N'Luyện thi IELTS buổi tối', N'Cú Đêm English', NULL, NULL,
+        NULL, N'/images/quang-cao/ielts-ngang.png', N'/images/quang-cao/ielts-vuong.png',
+        N'Cú Đêm English: luyện thi IELTS, lớp buổi tối, học thử buổi đầu miễn phí', N'https://example.com/luyen-thi-ielts'),
+    (CAST('0193a000-0000-7000-8000-000000000704' AS UNIQUEIDENTIFIER), CAST(2 AS TINYINT),
+        N'Hẹn học nhóm ở Highlands', N'Highlands Coffee', NULL, NULL,
+        NULL, N'/images/quang-cao/highlands-ngang.png', N'/images/quang-cao/highlands-vuong.png',
+        N'Highlands Coffee: hẹn học nhóm ở Highlands, cà phê, trà và bánh', N'https://www.highlandscoffee.com.vn/')
+) AS v (Id, Format, Title, SponsorName, Description, ButtonText, ImageUrl, WideImageUrl, SquareImageUrl, ImageAlt, TargetUrl)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Advertisements a WHERE a.Id = v.Id);
+
+-- Vị trí: 1-3 Trang chủ, 4-6 Danh sách việc làm, 7-9 Chi tiết việc làm, 10 Trang thông tin.
+-- Vị trí 1 và 4 là dải mỏng, chỉ nhận dạng ảnh và chữ.
+INSERT INTO dbo.AdvertisementPlacements (AdvertisementId, SlotCode)
+SELECT n.Id, p.SlotCode
+FROM (VALUES
+    ('0193a000-0000-7000-8000-000000000701', 2), ('0193a000-0000-7000-8000-000000000701', 4), ('0193a000-0000-7000-8000-000000000701', 8),
+    ('0193a000-0000-7000-8000-000000000702', 1), ('0193a000-0000-7000-8000-000000000702', 5), ('0193a000-0000-7000-8000-000000000702', 7),
+    ('0193a000-0000-7000-8000-000000000703', 3), ('0193a000-0000-7000-8000-000000000703', 9),
+    ('0193a000-0000-7000-8000-000000000704', 3), ('0193a000-0000-7000-8000-000000000704', 6), ('0193a000-0000-7000-8000-000000000704', 10)
+) AS p (AdvertisementId, SlotCode)
+JOIN @NewAds n ON n.Id = p.AdvertisementId;
+
+COMMIT TRANSACTION;
+
+DECLARE @AdCount INT = (SELECT COUNT(*) FROM @NewAds);
+PRINT CONCAT(N'Quảng cáo mẫu: thêm ', @AdCount, N' quảng cáo.');
 GO
 
 PRINT N'SeedData.sql: hoàn tất.';

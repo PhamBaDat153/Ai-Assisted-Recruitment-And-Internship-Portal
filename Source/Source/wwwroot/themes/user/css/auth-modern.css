@@ -164,7 +164,7 @@ body.ut-auth-page .ut-auth-side .ut-brand-text {
     box-shadow: 0 0 0 4px rgba(236, 27, 48, 0.28);
 }
 
-body.ut-auth-page .ut-auth-side h1 {
+body.ut-auth-page .ut-auth-side .ut-auth-title {
     margin: 0 0 14px;
     color: #ffffff;
     font-size: clamp(2rem, 3.2vw, 2.85rem);
@@ -175,7 +175,7 @@ body.ut-auth-page .ut-auth-side h1 {
     animation: utFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
-    body.ut-auth-page .ut-auth-side h1 span {
+    body.ut-auth-page .ut-auth-side .ut-auth-title span {
         color: #8fd0ff;
     }
 
@@ -366,7 +366,7 @@ body.ut-auth-page .ut-auth-card {
 @media (prefers-reduced-motion: reduce) {
     .ut-auth-bg-img,
     .ut-auth-pill,
-    body.ut-auth-page .ut-auth-side h1,
+    body.ut-auth-page .ut-auth-side .ut-auth-title,
     .ut-auth-lead,
     body.ut-auth-page .ut-auth-points,
     body.ut-auth-page .ut-auth-card {

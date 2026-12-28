@@ -4,7 +4,17 @@
 @{
     Layout = "_LandingLayout";
     bool isEn = Model.IsEnglish;
-    ViewData["Title"] = isEn ? "Jobs & Internships" : "Việc làm & Thực tập";
+    var seo = new JobListSeo(Model);
+    ViewData["Title"] = seo.Title;
+    ViewData["MetaDescription"] = seo.Description;
+    ViewData["Lang"] = Model.Language;
+    ViewData["Canonical"] = seo.CanonicalPath(Model.Language);
+    ViewData["Robots"] = seo.Indexable ? null : SeoHelper.NoIndex;
+    ViewData["Alternates"] = new Dictionary<string, string>
+    {
+        [LanguageCodes.Vietnamese] = seo.CanonicalPath(LanguageCodes.Vietnamese),
+        [LanguageCodes.English] = seo.CanonicalPath(LanguageCodes.English)
+    };
     string defaultSort = Model.MatchCv ? "match" : "newest";
     var defaultCv = Model.CvProfile;
 
@@ -194,11 +204,11 @@
     <div class="ut-page-head">
         <div>
             <span class="ut-eyebrow">@(isEn ? "Career opportunities" : "Cơ hội nghề nghiệp")</span>
-            <h1 class="ut-page-title">@(isEn ? "Explore Jobs & Internships" : "Khám phá việc làm & thực tập")</h1>
+            <h1 class="ut-page-title">@seo.Heading</h1>
             <p class="ut-page-sub">
                 @(isEn
-                    ? "Browse verified job postings from partner companies, filter by skills, location, and work mode."
-                    : "Tìm kiếm vị trí thực tập và việc làm mới nhất từ doanh nghiệp đối tác của UEF Network.")
+                    ? "Openings from verified companies. Filter by industry, location, job type and skill group, then apply with your CV."
+                    : "Tin tuyển dụng từ doanh nghiệp đã xác minh. Lọc theo ngành, địa điểm, loại hình, nhóm chuyên môn rồi ứng tuyển bằng CV của bạn.")
             </p>
         </div>
 
@@ -411,6 +421,7 @@
 
         <!-- Kết quả tìm kiếm & phân trang -->
         <div class="ut-main">
+            @await Component.InvokeAsync("AdSlot", new { code = (byte)4, cssClass = "is-before-list" })
             <div class="ut-result-bar flex-wrap">
                 <div>
                     @if (isEn)
@@ -484,8 +495,12 @@
             else
             {
                 <div class="ut-grid-3">
-                    @foreach (var job in Model.Jobs)
+                    @foreach (var (index, job) in Model.Jobs.Index())
                     {
+                        if (index == 6)
+                        {
+                            @await Component.InvokeAsync("AdSlot", new { code = (byte)5, cssClass = "is-grid-row" })
+                        }
                         <article class="ut-job">
                             <div class="ut-job-head">
                                 @if (!string.IsNullOrWhiteSpace(job.CompanyLogoUrl))
@@ -652,7 +667,39 @@
                         }
                     </nav>
                 }
+
+                @await Component.InvokeAsync("AdSlot", new { code = (byte)6, cssClass = "is-after-content" })
             }
         </div>
     </div>
 </section>
+
+@if (Model.Topics is { Industries.Count: > 0 } topics)
+{
+    <section class="ut-section pt-0" aria-labelledby="topicsTitle">
+        <div class="ut-section-head">
+            <h2 class="ut-section-title" id="topicsTitle">Tìm việc theo ngành và địa điểm</h2>
+        </div>
+        <partial name="_JobTopics" model="topics" />
+    </section>
+
+    <section class="ut-section pt-0" aria-labelledby="tipsTitle">
+        <div class="ut-section-head">
+            <h2 class="ut-section-title" id="tipsTitle">Mẹo tìm việc làm và thực tập cho sinh viên</h2>
+        </div>
+        <div class="ut-grid-3">
+            <article class="ut-card ut-feature">
+                <h3>Bắt đầu từ kỹ năng bạn có</h3>
+                <p>Tìm bằng tên kỹ năng như Excel, SQL hay thiết kế thay vì chỉ tìm tên vị trí. Bạn sẽ thấy nhiều tin phù hợp hơn.</p>
+            </article>
+            <article class="ut-card ut-feature">
+                <h3>Đọc kỹ yêu cầu bắt buộc</h3>
+                <p>Trang chi tiết tách kỹ năng bắt buộc và kỹ năng ưu tiên. Đáp ứng phần bắt buộc thì nên ứng tuyển sớm, đừng chờ sát hạn nộp.</p>
+            </article>
+            <article class="ut-card ut-feature">
+                <h3>Chỉnh CV cho từng tin</h3>
+                <p>So CV với tin để biết còn thiếu gì, rồi đưa đồ án hoặc kinh nghiệm liên quan nhất lên đầu CV.</p>
+            </article>
+        </div>
+    </section>
+}

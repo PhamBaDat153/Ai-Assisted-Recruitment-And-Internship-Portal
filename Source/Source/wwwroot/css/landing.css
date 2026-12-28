@@ -119,6 +119,7 @@
 
 .ut-hero-panel-title {
   margin: 0 0 16px;
+  color: var(--ut-white);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -126,6 +127,41 @@
 .ut-hero-panel .ut-stack {
   display: grid;
   gap: 12px;
+}
+
+.ut-hero-panel .ut-hero-job-link {
+  color: var(--ut-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ut-hero-panel .ut-hero-job-link:hover {
+  color: var(--ut-blue);
+}
+
+.ut-hero-panel-note,
+.ut-hero-panel-note:hover {
+  color: var(--ut-white);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+
+.ut-hero-panel :focus-visible {
+  outline-color: var(--ut-white);
+}
+
+.ut-hero-panel .ut-card :focus-visible {
+  outline-color: var(--ut-blue);
+}
+
+.ut-job-logo {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius);
+  background: var(--ut-white);
+  object-fit: contain;
 }
 
 /* Stats strip */
@@ -173,8 +209,38 @@
   gap: 12px;
 }
 
+a.ut-company {
+  color: var(--ut-text);
+  text-decoration: none;
+}
+
+a.ut-company:hover {
+  border-color: var(--ut-blue-line);
+}
+
 .ut-company strong {
   display: block;
+}
+
+.ut-company-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ut-company-name a {
+  color: var(--ut-text);
+  text-decoration: none;
+}
+
+.ut-company-name a:hover {
+  color: var(--ut-blue);
+  text-decoration: underline;
+}
+
+.ut-company > small {
+  flex: 0 0 auto;
 }
 
 .ut-company small {
@@ -192,10 +258,105 @@
   padding: 28px;
 }
 
-.ut-cta h3 {
+.ut-cta h2 {
+  color: inherit;
   margin: 8px 0;
   font-size: 1.3rem;
   font-weight: 800;
+}
+
+/* Liên kết theo ngành và địa điểm */
+.ut-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.ut-topics h3 {
+  margin: 0 0 8px;
+  color: var(--ut-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ut-topics ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ut-topics li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ut-border);
+}
+
+.ut-topics a {
+  color: var(--ut-text);
+  text-decoration: none;
+}
+
+.ut-topics a:hover {
+  color: var(--ut-blue);
+  text-decoration: underline;
+}
+
+.ut-topics span {
+  flex: 0 0 auto;
+  color: var(--ut-muted);
+  font-size: 0.875rem;
+}
+
+/* Câu hỏi thường gặp */
+.ut-faq {
+  border: 1px solid var(--ut-border);
+  border-radius: var(--ut-radius-lg);
+  background: var(--ut-white);
+}
+
+.ut-faq details + details {
+  border-top: 1px solid var(--ut-border);
+}
+
+.ut-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ut-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.ut-faq h3 {
+  margin: 0;
+  color: var(--ut-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.ut-faq summary i {
+  color: var(--ut-blue);
+}
+
+.ut-faq details[open] summary i {
+  transform: rotate(180deg);
+}
+
+.ut-faq details p {
+  max-width: 760px;
+  margin: 0;
+  padding: 0 20px 18px;
+  color: var(--ut-text-soft);
+  line-height: 1.7;
 }
 
 /* Footer */
@@ -267,7 +428,35 @@
   }
 }
 
+@media (max-width: 767.98px) {
+  .ut-topics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
 @media (max-width: 575.98px) {
+  .ut-hero-panel {
+    padding: 16px;
+  }
+
+  .ut-hero-panel .ut-card {
+    padding: 14px;
+  }
+
+  .ut-hero-panel .ut-card .d-flex {
+    flex-wrap: wrap;
+    gap: 8px 12px !important;
+  }
+
+  .ut-hero-panel .ut-card .flex-grow-1 {
+    flex: 1 1 calc(100% - 52px);
+  }
+
+  .ut-hero-panel .ut-card .ut-badge {
+    margin-left: 52px;
+  }
+
   .ut-hero-search label + label {
     border-left: 0;
     border-top: 1px solid var(--ut-border);

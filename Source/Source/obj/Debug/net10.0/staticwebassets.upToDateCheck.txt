@@ -1,16 +1,27 @@
+wwwroot\css\admin-ads.css
 wwwroot\css\chat.css
 wwwroot\css\dashboard.css
 wwwroot\css\employer-applications.css
 wwwroot\css\employer-dashboard.css
+wwwroot\css\info.css
 wwwroot\css\landing.css
 wwwroot\css\notifications.css
+wwwroot\css\promotions.css
 wwwroot\css\rich-text.css
 wwwroot\css\site.css
 wwwroot\css\student-workspace.css
 wwwroot\css\user-portal.css
 wwwroot\favicon.ico
+wwwroot\images\quang-cao\highlands-ngang.png
+wwwroot\images\quang-cao\highlands-vuong.png
+wwwroot\images\quang-cao\ielts-ngang.png
+wwwroot\images\quang-cao\ielts-vuong.png
+wwwroot\images\quang-cao\tieng-anh.png
+wwwroot\images\quang-cao\tieng-trung.png
+wwwroot\js\admin-ads.js
 wwwroot\js\chat.js
 wwwroot\js\dashboard.js
+wwwroot\js\promotions.js
 wwwroot\js\realtime-notifications.js
 wwwroot\js\rich-text-editor.js
 wwwroot\js\site.js
@@ -315,7 +326,7 @@ wwwroot\themes\user\vendors\bootstrap-icons\fonts\bootstrap-icons.woff
 wwwroot\themes\user\vendors\bootstrap-icons\fonts\bootstrap-icons.woff2
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\chat.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\dashboard.css
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\landing.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\info.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\chat.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\rich-text.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\site.css
@@ -418,9 +429,9 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\js\bootstrap.bundle.min.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\js\main.js
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\employer\vendors\bootstrap-icons\bootstrap-icons.css
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\auth-modern.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\landing.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\roboto.css
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\admin-ads.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\fonts\be-vietnam-pro\LICENSE.txt
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\fonts\roboto\LICENSE.txt
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\images\brand\favicon.ico
@@ -433,3 +444,8 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\bootstrap.min.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme-auth.css
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\employer-dashboard.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\auth-modern.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\themes\user\css\user-theme.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\admin-ads.js
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\css\promotions.css
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\wwwroot\js\promotions.js

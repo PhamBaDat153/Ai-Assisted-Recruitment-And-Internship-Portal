@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Điều khoản sử dụng";
+    ViewData["MetaDescription"] = "Điều khoản sử dụng UEF Network: tài khoản, trách nhiệm của sinh viên và nhà tuyển dụng, quy định đăng tin tuyển dụng, kết quả đánh giá bằng AI.";
+    ViewData["Canonical"] = InfoPages.Terms;
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(baseUrl, ("Trang chủ", "/"), ("Điều khoản sử dụng", InfoPages.Terms))
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/info.css" asp-append-version="true" />
+}
+
+<section class="ut-section ut-info">
+    <partial name="_InfoHead" model='new InfoHeadViewModel("Điều khoản sử dụng", "Điều khoản sử dụng", "Các quy định áp dụng khi bạn tìm việc, ứng tuyển hoặc đăng tin tuyển dụng trên UEF Network.", InfoPages.LegalUpdatedOn)' />
+
+    <div class="ut-legal">
+        <nav class="ut-legal-toc" aria-label="Nội dung trang">
+            <strong>Nội dung</strong>
+            <ol>
+                <li><a href="#pham-vi">Phạm vi áp dụng</a></li>
+                <li><a href="#tai-khoan">Tài khoản</a></li>
+                <li><a href="#sinh-vien">Trách nhiệm của sinh viên</a></li>
+                <li><a href="#nha-tuyen-dung">Trách nhiệm của nhà tuyển dụng</a></li>
+                <li><a href="#dang-tin">Quy định đăng tin tuyển dụng</a></li>
+                <li><a href="#ai">Kết quả đánh giá bằng AI</a></li>
+                <li><a href="#bi-cam">Hành vi bị cấm</a></li>
+                <li><a href="#noi-dung">Nội dung bạn đăng</a></li>
+                <li><a href="#tam-khoa">Tạm khóa và chấm dứt</a></li>
+                <li><a href="#trach-nhiem">Giới hạn trách nhiệm</a></li>
+                <li><a href="#thay-doi">Thay đổi điều khoản và luật áp dụng</a></li>
+            </ol>
+        </nav>
+        <div class="ut-card ut-info-prose ut-legal-body">
+            <section id="pham-vi">
+                <h2>1. Phạm vi áp dụng</h2>
+                <p>Khi tạo tài khoản hoặc sử dụng UEF Network, bạn đồng ý với điều khoản này và <a asp-controller="Info" asp-action="Privacy">Chính sách bảo mật</a>. Nếu không đồng ý, vui lòng ngừng sử dụng.</p>
+                <p>UEF Network là sản phẩm học tập do một nhóm sinh viên UEF phát triển. Trong điều khoản này, “chúng tôi” là nhóm phát triển UEF Network.</p>
+            </section>
+            <section id="tai-khoan">
+                <h2>2. Tài khoản</h2>
+                <ul>
+                <li>Thông tin đăng ký phải chính xác và email phải được xác nhận.</li>
+                <li>Mỗi tài khoản có một vai trò: sinh viên hoặc nhà tuyển dụng.</li>
+                <li>Bạn tự giữ bí mật mật khẩu và chịu trách nhiệm với hoạt động trên tài khoản của mình. Hãy báo ngay cho chúng tôi nếu nghi ngờ tài khoản bị chiếm.</li>
+                <li>Nhập sai mật khẩu 5 lần liên tiếp sẽ khóa đăng nhập trong 15 phút.</li>
+                </ul>
+            </section>
+            <section id="sinh-vien">
+                <h2>3. Trách nhiệm của sinh viên</h2>
+                <ul>
+                <li>CV, học vấn, kinh nghiệm và kỹ năng phải là của bạn và đúng sự thật.</li>
+                <li>Chỉ tải lên tệp bạn có quyền sử dụng, không chứa mã độc.</li>
+                <li>Khi đã chọn khung giờ phỏng vấn, hãy tham gia đúng giờ hoặc báo sớm cho nhà tuyển dụng.</li>
+                </ul>
+            </section>
+            <section id="nha-tuyen-dung">
+                <h2>4. Trách nhiệm của nhà tuyển dụng</h2>
+                <ul>
+                <li>Chỉ đăng tin sau khi công ty được quản trị viên xác minh. Người đăng tin phải được công ty cho phép.</li>
+                <li>Thông tin về công việc, mức lương, địa điểm và thời hạn phải đúng với thực tế.</li>
+                <li>Chỉ dùng hồ sơ ứng viên cho mục đích tuyển dụng của tin đã đăng. Không bán, chia sẻ hoặc dùng để quảng cáo.</li>
+                <li>Tệp danh sách ứng viên đã xuất ra ngoài do nhà tuyển dụng chịu trách nhiệm bảo quản.</li>
+                </ul>
+            </section>
+            <section id="dang-tin">
+                <h2>5. Quy định đăng tin tuyển dụng</h2>
+                <p>Tin tuyển dụng được quản trị viên duyệt trước khi hiện công khai. Chúng tôi từ chối hoặc gỡ tin thuộc các trường hợp sau:</p>
+                <ul>
+                <li>Thu phí, yêu cầu đặt cọc hoặc giữ giấy tờ gốc của ứng viên.</li>
+                <li>Phân biệt đối xử về giới tính, tôn giáo, vùng miền, tình trạng hôn nhân hoặc khuyết tật mà không do tính chất công việc.</li>
+                <li>Công việc trái pháp luật, bán hàng đa cấp trá hình, nội dung lừa đảo.</li>
+                <li>Tin trùng lặp, thiếu thông tin hoặc dẫn người đọc sang mục đích khác.</li>
+                </ul>
+            </section>
+            <section id="ai">
+                <h2>6. Kết quả đánh giá bằng AI</h2>
+                <p>Điểm CV, điểm phù hợp và gợi ý do AI tạo ra để tham khảo và có thể sai sót. Kết quả không phải là lời cam kết được tuyển dụng và không thay cho đánh giá của nhà tuyển dụng.</p>
+                <p>Nhà tuyển dụng có thể đặt điểm phù hợp tối thiểu cho một tin. Khi đó, bạn cần đánh giá CV với tin và đạt mức này mới nộp được hồ sơ.</p>
+            </section>
+            <section id="bi-cam">
+                <h2>7. Hành vi bị cấm</h2>
+                <ul>
+                <li>Mạo danh cá nhân hoặc tổ chức khác.</li>
+                <li>Thu thập dữ liệu hàng loạt, dò quét lỗ hổng hoặc làm gián đoạn hệ thống.</li>
+                <li>Gửi nội dung xúc phạm, quấy rối hoặc thư rác qua tính năng nhắn tin.</li>
+                <li>Tìm cách vượt qua điều kiện nhận hồ sơ, giả mạo nội dung CV để tăng điểm.</li>
+                </ul>
+            </section>
+            <section id="noi-dung">
+                <h2>8. Nội dung bạn đăng</h2>
+                <p>Bạn giữ quyền với CV, tin tuyển dụng và nội dung mình đăng. Bạn cho phép chúng tôi lưu trữ, hiển thị và xử lý nội dung đó trong phạm vi cần thiết để vận hành UEF Network.</p>
+            </section>
+            <section id="tam-khoa">
+                <h2>9. Tạm khóa và chấm dứt</h2>
+                <p>Chúng tôi có thể gỡ nội dung, tạm khóa hoặc chấm dứt tài khoản vi phạm điều khoản. Bạn có thể ngừng sử dụng bất cứ lúc nào và yêu cầu xóa tài khoản qua trang <a asp-controller="Info" asp-action="Contact">Liên hệ</a>.</p>
+            </section>
+            <section id="trach-nhiem">
+                <h2>10. Giới hạn trách nhiệm</h2>
+                <p>UEF Network là nơi kết nối, không phải một bên trong quan hệ lao động giữa sinh viên và doanh nghiệp. Bạn nên tự kiểm tra thông tin công ty và đọc kỹ hợp đồng trước khi ký.</p>
+                <p>Chúng tôi cố gắng giữ hệ thống ổn định nhưng không bảo đảm hoạt động liên tục hoặc không có lỗi.</p>
+            </section>
+            <section id="thay-doi">
+                <h2>11. Thay đổi điều khoản và luật áp dụng</h2>
+                <p>Khi điều khoản thay đổi, chúng tôi cập nhật ngày ở đầu trang. Việc bạn tiếp tục sử dụng sau ngày cập nhật nghĩa là bạn đồng ý với bản mới. Điều khoản này tuân theo pháp luật Việt Nam.</p>
+                <p>Có câu hỏi về điều khoản, hãy <a asp-controller="Info" asp-action="Contact">liên hệ với chúng tôi</a>.</p>
+            </section>
+        </div>
+    </div>
+</section>

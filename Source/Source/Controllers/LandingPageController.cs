@@ -1,20 +1,27 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Source.Constants;
 using Source.Models.ViewModels;
+using Source.Services.Interfaces;
 
 namespace Source.Controllers;
 
 // Trang công khai (khách, sinh viên). Layout: Views/Shared/_LandingLayout.cshtml
 // [AllowAnonymous]: vẫn mở cho khách nếu sau này bật fallback policy bắt đăng nhập mọi trang.
 [AllowAnonymous]
-public class LandingPageController(ILogger<LandingPageController> logger) : Controller
+public class LandingPageController(ILandingPageService landingPage, ILogger<LandingPageController> logger) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
         try
         {
-            return View();
+            Guid? studentUserId = User.IsInRole(AppRoles.Student)
+                && Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId)
+                ? userId
+                : null;
+            return View(await landingPage.GetAsync(studentUserId, User.Identity?.IsAuthenticated == true));
         }
         catch (Exception ex)
         {

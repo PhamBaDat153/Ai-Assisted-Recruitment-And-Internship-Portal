@@ -29,6 +29,11 @@ public sealed class AuditLogSaveChangesInterceptor(IHttpContextAccessor httpCont
             [typeof(Skill)] = Policy([nameof(Skill.Name), nameof(Skill.Category), nameof(Skill.IsApproved), nameof(Skill.IsActive)]),
             [typeof(RecruitmentTag)] = Policy([nameof(RecruitmentTag.Code), nameof(RecruitmentTag.NameVi), nameof(RecruitmentTag.NameEn),
                 nameof(RecruitmentTag.SortOrder), nameof(RecruitmentTag.IsActive)]),
+            [typeof(Advertisement)] = Policy([nameof(Advertisement.Format), nameof(Advertisement.Title), nameof(Advertisement.SponsorName),
+                nameof(Advertisement.TargetUrl), nameof(Advertisement.StartDate), nameof(Advertisement.EndDate), nameof(Advertisement.IsEnabled)],
+                [nameof(Advertisement.Description), nameof(Advertisement.ButtonText), nameof(Advertisement.ImageUrl),
+                    nameof(Advertisement.WideImageUrl), nameof(Advertisement.SquareImageUrl), nameof(Advertisement.ImageAlt)]),
+            [typeof(AdSlot)] = Policy([nameof(AdSlot.MaxVisible)]),
             [typeof(Company)] = Policy(
                 [nameof(Company.NameVi), nameof(Company.NameEn), nameof(Company.ShortName), nameof(Company.IndustryId),
                     nameof(Company.CompanySize), nameof(Company.Website), nameof(Company.LogoUrl), nameof(Company.VerificationStatus),

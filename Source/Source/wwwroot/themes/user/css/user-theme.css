@@ -764,6 +764,7 @@ img { max-width: 100%; }
 .ut-breadcrumb a:hover { color: var(--ut-blue); }
 
 .ut-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.ut-detail-grid > .ut-stack { grid-template-columns: minmax(0, 1fr); }
 
 .ut-hero-job { display: flex; gap: 16px; align-items: flex-start; }
 .ut-hero-job h1 { margin: 0; font-size: 1.6rem; font-weight: 800; }
@@ -781,6 +782,7 @@ img { max-width: 100%; }
 .ut-prose p { color: var(--ut-text-soft); }
 
 .ut-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ut-tags .ut-badge { display: inline-block; height: auto; padding-block: 3px; line-height: 1.4; white-space: normal; }
 
 .ut-match-card { text-align: center; }
 .ut-ring {

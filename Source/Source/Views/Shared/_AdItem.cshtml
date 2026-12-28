@@ -1,0 +1,33 @@
+@model AdItemViewModel
+@* Một quảng cáo. Cách xếp ảnh, chữ và nút theo từng vị trí nằm trong wwwroot/css/promotions.css *@
+@{
+    var ad = Model.Ad;
+    bool isEn = ViewData["Lang"] as string == LanguageCodes.English;
+    bool isImage = ad.Format == AdFormats.Image;
+    // Đi qua AdsController để đếm lượt bấm rồi mới chuyển tới trang của đơn vị quảng cáo
+    string? href = Model.IsPreview ? null : Url.Action("Open", "Ads", new { id = ad.Id });
+}
+<aside class="ut-promo" data-format="@(isImage ? "image" : "mix")" data-promo-id="@(Model.IsPreview ? null : ad.Id)"
+       aria-label="@(isEn ? "Advertisement from" : "Quảng cáo của") @ad.SponsorName">
+    @if (isImage)
+    {
+        <span class="ut-promo-tab">@(isEn ? "Ad from" : "Quảng cáo từ") <span data-promo="sponsor">@ad.SponsorName</span></span>
+        <a class="ut-promo-box" href="@href" target="_blank" rel="sponsored nofollow noopener">
+            <img class="ut-promo-wide" src="@ad.WideImageUrl" alt="@ad.ImageAlt" width="1600" height="400" loading="lazy" />
+            <img class="ut-promo-square" src="@ad.SquareImageUrl" alt="@ad.ImageAlt" width="1080" height="1080" loading="lazy" />
+        </a>
+    }
+    else
+    {
+        <span class="ut-promo-tab">@(isEn ? "Ad" : "Quảng cáo")</span>
+        <div class="ut-promo-box">
+            <img class="ut-promo-img" src="@ad.ImageUrl" alt="" width="1200" height="675" loading="lazy" />
+            <p class="ut-promo-title" data-promo="title">@ad.Title</p>
+            <p class="ut-promo-desc" data-promo="desc">@ad.Description</p>
+            <p class="ut-promo-by">@(isEn ? "Sponsored by" : "Tài trợ bởi") <strong data-promo="sponsor">@ad.SponsorName</strong></p>
+            <a class="ut-promo-cta" href="@href" target="_blank" rel="sponsored nofollow noopener">
+                <span data-promo="cta">@ad.ButtonText</span><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    }
+</aside>

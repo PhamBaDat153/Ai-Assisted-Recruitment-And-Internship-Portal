@@ -27,6 +27,7 @@ namespace Source.Controllers
         private readonly ICvMatchProfileService _cvMatchProfileService;
         private readonly ICvJobMatchService _cvJobMatchService;
         private readonly IApplicationService _applicationService;
+        private readonly ILandingPageService _landingPageService;
         private readonly ILogger<JobsController> _logger;
 
         public JobsController(
@@ -41,10 +42,12 @@ namespace Source.Controllers
             ICvMatchProfileService cvMatchProfileService,
             ICvJobMatchService cvJobMatchService,
             IApplicationService applicationService,
+            ILandingPageService landingPageService,
             ILogger<JobsController> logger)
         {
             _cvJobMatchService = cvJobMatchService;
             _applicationService = applicationService;
+            _landingPageService = landingPageService;
             _logger = logger;
             _cvMatchProfileService = cvMatchProfileService;
             _cvService = cvService;
@@ -90,7 +93,7 @@ namespace Source.Controllers
                 normalizedSort = "newest";
             }
 
-            // Tương thích sẵn với ô tìm kiếm nhanh trên Trang chủ (area = hcm | hn | remote)
+            // Tương thích sẵn với ô tìm kiếm nhanh trên Trang chủ (area = mã tỉnh | remote; hcm, hn là liên kết cũ)
             if (!string.IsNullOrWhiteSpace(area))
             {
                 string areaCode = area.Trim().ToLowerInvariant();
@@ -105,6 +108,10 @@ namespace Source.Controllers
                 else if (!workMode.HasValue && areaCode == "remote")
                 {
                     workMode = WorkModes.Remote;
+                }
+                else if (!provinceCode.HasValue && int.TryParse(areaCode, out int areaProvince))
+                {
+                    provinceCode = areaProvince; // Trang chủ gửi mã tỉnh
                 }
             }
 
@@ -144,42 +151,12 @@ namespace Source.Controllers
             List<Province> provinces = await _locationService.GetProvincesAsync();
             List<RecruitmentTag> tags = await _recruitmentTagService.GetActiveAsync();
 
-            var cards = postings.Select(p =>
-            {
-                ResolvedJobPostingContent content = JobPostingLocalizationHelper.ResolveContent(p, normalizedLang);
-                string companyName = normalizedLang == LanguageCodes.English && !string.IsNullOrWhiteSpace(p.Company?.NameEn)
-                    ? p.Company.NameEn
-                    : (p.Company?.NameVi ?? "Doanh nghiệp");
+            List<PublicJobCardViewModel> cards = postings
+                .Select(p => PublicJobCardViewModel.From(p, normalizedLang, matchCv ? CvMatchInfo.From(p, cvData!) : null))
+                .ToList();
 
-                List<string> orderedSkills = p.JobPostingSkills
-                    .Where(js => js.Skill != null && js.Skill.IsActive)
-                    .OrderByDescending(js => js.IsRequired)
-                    .ThenBy(js => js.Skill.Name)
-                    .Select(js => js.Skill.Name)
-                    .ToList();
-
-                const int maxVisibleSkills = 3;
-                return new PublicJobCardViewModel
-                {
-                    Id = p.Id,
-                    CompanyId = p.CompanyId,
-                    Title = content.Title,
-                    CompanyName = companyName,
-                    CompanyInitials = PublicJobDetailViewModel.BuildInitials(p.Company?.ShortName ?? companyName),
-                    CompanyLogoUrl = p.Company?.LogoUrl,
-                    IndustryName = JobPostingLocalizationHelper.GetIndustryName(p.Industry, normalizedLang),
-                    ProvinceName = p.ProvinceCodeNavigation?.Name ?? "—",
-                    JobTypeLabel = JobPostingLocalizationHelper.GetJobTypeLabel(p.JobType, normalizedLang),
-                    WorkModeLabel = JobPostingLocalizationHelper.GetWorkModeLabel(p.WorkMode, normalizedLang),
-                    SalaryDisplay = JobPostingLocalizationHelper.FormatSalary(p, normalizedLang),
-                    ApplicationDeadline = p.ApplicationDeadline,
-                    PublishedAt = p.PublishedAt,
-                    HasEnglishTranslation = content.HasEnglish,
-                    HighlightSkills = orderedSkills.Take(maxVisibleSkills).ToList(),
-                    ExtraSkillCount = Math.Max(0, orderedSkills.Count - maxVisibleSkills),
-                    CvMatch = matchCv ? BuildCvMatch(p, cvData!) : null
-                };
-            }).ToList();
+            bool isPlainList = string.IsNullOrWhiteSpace(q) && !industryId.HasValue && !provinceCode.HasValue
+                && !jobType.HasValue && !workMode.HasValue && tagFilter == null && !matchCv && currentPage == 1;
 
             var viewModel = new PublicJobIndexViewModel
             {
@@ -202,7 +179,8 @@ namespace Source.Controllers
                 Jobs = cards,
                 Industries = industries,
                 Provinces = provinces,
-                Tags = tags
+                Tags = tags,
+                Topics = isPlainList && normalizedLang == LanguageCodes.Vietnamese ? await _landingPageService.GetTopicsAsync() : null
             };
 
             return View(viewModel);
@@ -402,29 +380,6 @@ namespace Source.Controllers
 
             StudentProfile? profile = await _studentProfileService.GetByUserIdAsync(userId);
             return profile == null ? null : await _cvMatchProfileService.BuildAsync(profile);
-        }
-
-        // Tính mức khớp của một tin với CV (trên dữ liệu đã nạp của thẻ tin).
-        private static CvMatchInfo BuildCvMatch(JobPosting posting, CvMatchProfile cvData)
-        {
-            List<JobPostingSkill> activeSkills = posting.JobPostingSkills
-                .Where(js => js.Skill != null && js.Skill.IsActive)
-                .ToList();
-            List<JobPostingSkill> matched = activeSkills
-                .Where(js => cvData.SkillIds.Contains(js.SkillId))
-                .OrderByDescending(js => js.IsRequired)
-                .ThenBy(js => js.Skill.Name)
-                .ToList();
-
-            return new CvMatchInfo
-            {
-                MatchedSkillCount = matched.Count,
-                TotalSkillCount = activeSkills.Count,
-                MatchedRequiredCount = matched.Count(js => js.IsRequired),
-                RequiredSkillCount = activeSkills.Count(js => js.IsRequired),
-                MatchedTagCount = posting.JobPostingTags.Count(link => cvData.TagIds.Contains(link.TagId)),
-                MatchedSkillNames = matched.Select(js => js.Skill.Name).ToList()
-            };
         }
 
         private static string NormalizeSort(string? sortBy)

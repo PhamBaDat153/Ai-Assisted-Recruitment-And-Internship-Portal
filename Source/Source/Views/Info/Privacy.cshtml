@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "Chính sách bảo mật";
+    ViewData["MetaDescription"] = "UEF Network thu thập dữ liệu nào, dùng CV của bạn ra sao, ai xem được hồ sơ và số điện thoại, dữ liệu gửi cho AI và cách yêu cầu xem, sửa, xóa.";
+    ViewData["Canonical"] = InfoPages.Privacy;
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(baseUrl, ("Trang chủ", "/"), ("Chính sách bảo mật", InfoPages.Privacy))
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/info.css" asp-append-version="true" />
+}
+
+<section class="ut-section ut-info">
+    <partial name="_InfoHead" model='new InfoHeadViewModel("Chính sách bảo mật", "Chính sách bảo mật", "Chúng tôi lưu dữ liệu nào, dùng để làm gì, ai xem được và bạn kiểm soát ra sao.", InfoPages.LegalUpdatedOn)' />
+
+    <div class="ut-legal">
+        <nav class="ut-legal-toc" aria-label="Nội dung trang">
+            <strong>Nội dung</strong>
+            <ol>
+                <li><a href="#du-lieu">Dữ liệu chúng tôi thu thập</a></li>
+                <li><a href="#muc-dich">Mục đích sử dụng</a></li>
+                <li><a href="#ai-xem">Ai xem được hồ sơ của bạn</a></li>
+                <li><a href="#xu-ly-ai">Xử lý bằng AI</a></li>
+                <li><a href="#ben-thu-ba">Dịch vụ bên thứ ba</a></li>
+                <li><a href="#cookie">Cookie</a></li>
+                <li><a href="#luu-tru">Thời gian lưu trữ</a></li>
+                <li><a href="#quyen">Quyền của bạn</a></li>
+                <li><a href="#bao-ve">Bảo vệ dữ liệu</a></li>
+                <li><a href="#thay-doi">Thay đổi chính sách</a></li>
+            </ol>
+        </nav>
+        <div class="ut-card ut-info-prose ut-legal-body">
+            <section id="du-lieu">
+                <h2>1. Dữ liệu chúng tôi thu thập</h2>
+                <ul>
+                <li><strong>Tài khoản:</strong> email, mật khẩu đã được băm (chúng tôi không đọc được mật khẩu gốc), vai trò, thời điểm đăng nhập gần nhất.</li>
+                <li><strong>Hồ sơ sinh viên:</strong> họ tên, ngày sinh, giới tính, số điện thoại, địa chỉ, ảnh, học vấn, kinh nghiệm, kỹ năng.</li>
+                <li><strong>CV:</strong> tệp bạn tải lên, phần chữ trích từ CV và kết quả phân tích.</li>
+                <li><strong>Nhà tuyển dụng:</strong> họ tên, chức danh, số điện thoại; thông tin công ty, mã số thuế và giấy tờ xác minh.</li>
+                <li><strong>Hoạt động:</strong> đơn ứng tuyển, lịch phỏng vấn, tin nhắn, thông báo.</li>
+                <li><strong>Nhật ký hệ thống:</strong> địa chỉ IP, loại trình duyệt và thao tác quan trọng, dùng để bảo mật và tra cứu sự cố.</li>
+                </ul>
+            </section>
+            <section id="muc-dich">
+                <h2>2. Mục đích sử dụng</h2>
+                <ul>
+                <li>Tạo và bảo vệ tài khoản, gửi email xác nhận và thông báo.</li>
+                <li>Gợi ý việc làm, đánh giá CV và tính mức phù hợp với tin tuyển dụng.</li>
+                <li>Chuyển hồ sơ của bạn tới đúng nhà tuyển dụng mà bạn ứng tuyển.</li>
+                <li>Xác minh doanh nghiệp, duyệt tin và xử lý vi phạm.</li>
+                <li>Thống kê hoạt động chung của hệ thống.</li>
+                </ul>
+                <p>Chúng tôi không bán dữ liệu cá nhân.</p>
+            </section>
+            <section id="ai-xem">
+                <h2>3. Ai xem được hồ sơ của bạn</h2>
+                <p>Khi bạn nộp hồ sơ vào một tin, nhà tuyển dụng của tin đó xem được hồ sơ, CV bạn chọn và điểm phù hợp. Số điện thoại và email chỉ hiện khi bạn bật trong mục Cài đặt quyền riêng tư. Lưu ý rằng thông tin liên hệ ghi trong tệp CV vẫn hiện cùng tệp.</p>
+                <p>Quản trị viên truy cập dữ liệu khi cần để duyệt, hỗ trợ và bảo đảm an toàn.</p>
+            </section>
+            <section id="xu-ly-ai">
+                <h2>4. Xử lý bằng AI</h2>
+                <p>Khi bạn yêu cầu phân tích CV hoặc so CV với một tin, phần chữ trong CV, kỹ năng trong hồ sơ và nội dung tin được gửi tới dịch vụ Google Gemini để tạo kết quả. Bạn được hỏi xác nhận trước mỗi lần gửi.</p>
+                <p>Phần chữ trong CV có thể gồm họ tên và thông tin liên hệ. Nếu không muốn gửi các thông tin này, hãy bỏ chúng khỏi tệp CV trước khi phân tích.</p>
+            </section>
+            <section id="ben-thu-ba">
+                <h2>5. Dịch vụ bên thứ ba</h2>
+                <ul>
+                <li><strong>Google Gemini:</strong> phân tích CV và chấm mức phù hợp.</li>
+                <li><strong>Cloudinary:</strong> lưu tệp CV, ảnh đại diện và logo.</li>
+                <li><strong>Google:</strong> đăng nhập bằng tài khoản Google, nếu bạn chọn cách này.</li>
+                <li><strong>Dịch vụ gửi email:</strong> gửi email xác nhận, đặt lại mật khẩu và thông báo.</li>
+                </ul>
+                <p>Máy chủ của các dịch vụ này có thể đặt ngoài Việt Nam.</p>
+            </section>
+            <section id="cookie">
+                <h2>6. Cookie</h2>
+                <p>Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập (hết hạn sau 8 giờ không hoạt động) và chống giả mạo biểu mẫu. Hiện chúng tôi không dùng cookie quảng cáo hay theo dõi.</p>
+                <p>Một số trang có quảng cáo, luôn được ghi rõ là quảng cáo. Chúng tôi chỉ đếm tổng số lượt xem và lượt bấm, không lưu ai đã xem hay bấm. Khi bạn bấm vào quảng cáo, trang của đơn vị quảng cáo áp dụng chính sách riêng của họ.</p>
+            </section>
+            <section id="luu-tru">
+                <h2>7. Thời gian lưu trữ</h2>
+                <p>Dữ liệu được giữ trong thời gian tài khoản còn hoạt động. Khi bạn xóa một CV, CV đó không còn trong danh sách của bạn và không dùng để ứng tuyển được nữa, nhưng các đơn đã nộp trước đó vẫn giữ CV để nhà tuyển dụng đối chiếu.</p>
+                <p>Để xóa hẳn dữ liệu, hãy gửi yêu cầu qua trang <a asp-controller="Info" asp-action="Contact">Liên hệ</a>.</p>
+            </section>
+            <section id="quyen">
+                <h2>8. Quyền của bạn</h2>
+                <p>Theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân, bạn có quyền được biết, xem, chỉnh sửa, rút lại sự đồng ý, yêu cầu xóa hoặc hạn chế xử lý dữ liệu của mình.</p>
+                <ul>
+                <li>Sửa hồ sơ, học vấn, kinh nghiệm và kỹ năng ngay trong tài khoản.</li>
+                <li>Bật hoặc tắt hiển thị số điện thoại, email và trạng thái tìm việc trong Cài đặt quyền riêng tư.</li>
+                <li>Các yêu cầu khác: gửi qua trang <a asp-controller="Info" asp-action="Contact">Liên hệ</a>. Chúng tôi có thể đề nghị bạn xác nhận danh tính trước khi thực hiện.</li>
+                </ul>
+            </section>
+            <section id="bao-ve">
+                <h2>9. Bảo vệ dữ liệu</h2>
+                <p>Chúng tôi dùng kết nối HTTPS, băm mật khẩu, khóa đăng nhập khi nhập sai nhiều lần và phân quyền theo vai trò. Không hệ thống nào an toàn tuyệt đối, vì vậy hãy dùng mật khẩu riêng cho UEF Network.</p>
+            </section>
+            <section id="thay-doi">
+                <h2>10. Thay đổi chính sách</h2>
+                <p>Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang. Xem thêm <a asp-controller="Info" asp-action="Terms">Điều khoản sử dụng</a>.</p>
+            </section>
+        </div>
+    </div>
+</section>

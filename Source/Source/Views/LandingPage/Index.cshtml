@@ -1,35 +1,25 @@
+@model LandingPageViewModel
+@using Source.Utilities
+@inject IConfiguration Configuration
 @{
     Layout = "_LandingLayout";
-    ViewData["Title"] = "Trang chủ";
+    ViewData["Title"] = "Việc làm và thực tập cho sinh viên";
+    ViewData["MetaDescription"] = "Tìm việc làm, thực tập cho sinh viên và người mới ra trường. AI đọc CV, gợi ý tin phù hợp, ứng tuyển và chọn lịch phỏng vấn trên UEF Network.";
+    ViewData["Canonical"] = "/";
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[] { SeoSchema.WebSite(baseUrl), SeoSchema.Organization(baseUrl) };
 
-    // Dữ liệu mẫu — sẽ thay bằng dữ liệu từ JobPostingService / CompanyService.
-    var featuredJobs = new[]
-    {
-        new { Initials = "LF", Tile = "ut-tile-solid", Title = "Thực tập sinh Phân tích dữ liệu", Company = "Lotus Fintech", Type = "Thực tập", Area = "TP. Hồ Chí Minh", Salary = "8–10 triệu", Deadline = "18/12/2026" },
-        new { Initials = "OS", Tile = "ut-tile-red", Title = "Thực tập sinh Lập trình .NET", Company = "Orbit Software", Type = "Thực tập", Area = "TP. Hồ Chí Minh", Salary = "6–8 triệu", Deadline = "22/12/2026" },
-        new { Initials = "GM", Tile = "", Title = "Nhân viên Digital Marketing", Company = "Green Mart", Type = "Toàn thời gian", Area = "Hà Nội", Salary = "12–15 triệu", Deadline = "05/01/2027" },
-        new { Initials = "SB", Tile = "ut-tile-gray", Title = "Thực tập sinh Kế toán", Company = "Sun Bank", Type = "Thực tập", Area = "TP. Hồ Chí Minh", Salary = "5–7 triệu", Deadline = "10/01/2027" },
-        new { Initials = "VL", Tile = "ut-tile-solid", Title = "Trợ lý Nhân sự", Company = "Viet Logistics", Type = "Bán thời gian", Area = "Bình Dương", Salary = "7–9 triệu", Deadline = "15/01/2027" },
-        new { Initials = "NC", Tile = "ut-tile-red", Title = "Thực tập sinh Thiết kế UI/UX", Company = "Nova Creative", Type = "Thực tập", Area = "Làm từ xa", Salary = "Thỏa thuận", Deadline = "20/01/2027" },
-    };
-
-    var companies = new[]
-    {
-        new { Initials = "LF", Tile = "ut-tile-solid", Name = "Lotus Fintech", Industry = "Tài chính – Công nghệ", Jobs = 8 },
-        new { Initials = "OS", Tile = "ut-tile-red", Name = "Orbit Software", Industry = "Phần mềm", Jobs = 12 },
-        new { Initials = "GM", Tile = "", Name = "Green Mart", Industry = "Bán lẻ", Jobs = 5 },
-        new { Initials = "SB", Tile = "ut-tile-gray", Name = "Sun Bank", Industry = "Ngân hàng", Jobs = 6 },
-    };
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
 }
 
 <section class="ut-hero">
     <div class="ut-hero-inner">
         <div>
             <span class="ut-eyebrow">Cổng tuyển dụng &amp; thực tập ứng dụng AI</span>
-            <h1 class="ut-hero-title">Tìm việc làm và thực tập <span>phù hợp với bạn</span></h1>
+            <h1 class="ut-hero-title">Việc làm và thực tập <span>cho sinh viên</span></h1>
             <p class="ut-hero-lead">
-                UEF Network kết nối sinh viên với doanh nghiệp. AI đọc CV của bạn, gợi ý việc làm phù hợp
-                và giúp nhà tuyển dụng tìm đúng ứng viên nhanh hơn.
+                Tìm việc làm, thực tập từ doanh nghiệp đã xác minh. Tải CV lên để AI chỉ ra điểm mạnh,
+                gợi ý tin phù hợp, rồi ứng tuyển và hẹn phỏng vấn ngay trên UEF Network.
             </p>
 
             <form class="ut-hero-search" role="search" asp-controller="Jobs" asp-action="Index" method="get">
@@ -41,47 +31,90 @@
                     <i class="bi bi-geo-alt" aria-hidden="true"></i>
                     <select name="area" aria-label="Khu vực">
                         <option value="">Tất cả khu vực</option>
-                        <option value="hcm">TP. Hồ Chí Minh</option>
-                        <option value="hn">Hà Nội</option>
-                        <option value="remote">Làm từ xa</option>
+                        @foreach (var province in Model.Topics.Provinces.OrderBy(item => item.Name))
+                        {
+                            <option value="@province.Code">@province.Name</option>
+                        }
+                        @if (Model.HasRemoteJobs)
+                        {
+                            <option value="remote">Làm từ xa</option>
+                        }
                     </select>
                 </label>
                 <button class="ut-btn ut-btn-primary ut-btn-lg" type="submit">Tìm việc</button>
             </form>
 
-            <div class="ut-hero-tags">
-                <span>Tìm nhiều:</span>
-                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Thực tập">Thực tập</a>
-                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Marketing">Marketing</a>
-                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Kế toán">Kế toán</a>
-                <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-q="Lập trình">Lập trình</a>
-            </div>
+            @if (Model.Topics.Industries.Count > 0)
+            {
+                <div class="ut-hero-tags">
+                    <span>Đang tuyển nhiều:</span>
+                    @foreach (var industry in Model.Topics.Industries.Take(4))
+                    {
+                        <a class="ut-chip" asp-controller="Jobs" asp-action="Index" asp-route-industryId="@industry.Id">@industry.Name</a>
+                    }
+                </div>
+            }
         </div>
 
-        <aside class="ut-hero-panel" aria-label="Gợi ý từ AI">
-            <h2 class="ut-hero-panel-title"><i class="bi bi-stars me-1" aria-hidden="true"></i>AI gợi ý cho bạn</h2>
+        <aside class="ut-hero-panel" aria-labelledby="heroPanelTitle">
+            <h2 class="ut-hero-panel-title" id="heroPanelTitle">
+                <i class="bi @(Model.HighlightsMatchCv ? "bi-stars" : "bi-hourglass-split") me-1" aria-hidden="true"></i>@(Model.HighlightsMatchCv ? "Gợi ý theo CV của bạn" : "Sắp hết hạn nộp")
+            </h2>
             <div class="ut-stack">
-                <article class="ut-card">
-                    <div class="d-flex gap-3 align-items-center">
-                        <span class="ut-tile ut-tile-solid" aria-hidden="true">LF</span>
-                        <div class="flex-grow-1">
-                            <strong class="d-block">Thực tập sinh Phân tích dữ liệu</strong>
-                            <small class="ut-muted">Lotus Fintech · TP. Hồ Chí Minh</small>
+                @foreach (var job in Model.HighlightJobs)
+                {
+                    <article class="ut-card">
+                        <div class="d-flex gap-3 align-items-center">
+                            @if (!string.IsNullOrWhiteSpace(job.CompanyLogoUrl))
+                            {
+                                <img class="ut-job-logo" src="@job.CompanyLogoUrl" alt="" />
+                            }
+                            else
+                            {
+                                <span class="ut-tile ut-tile-solid" aria-hidden="true">@job.CompanyInitials</span>
+                            }
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="ut-hero-job-link" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a>
+                                <small class="ut-muted d-block">@job.CompanyName, @job.ProvinceName</small>
+                            </div>
+                            @if (job.CvMatch is { TotalSkillCount: > 0 } match)
+                            {
+                                <span class="ut-badge ut-badge-solid" title="@string.Join(", ", match.MatchedSkillNames)">Khớp @match.MatchedSkillCount/@match.TotalSkillCount kỹ năng</span>
+                            }
+                            else if (job.CvMatch != null)
+                            {
+                                <span class="ut-badge ut-badge-blue">Cùng nhóm chuyên môn</span>
+                            }
+                            else
+                            {
+                                <span class="ut-badge ut-badge-red">@job.ApplicationDeadline.ToString("dd/MM")</span>
+                            }
                         </div>
-                        <span class="ut-badge ut-badge-solid">92%</span>
-                    </div>
-                </article>
-                <article class="ut-card">
-                    <div class="d-flex gap-3 align-items-center">
-                        <span class="ut-tile ut-tile-red" aria-hidden="true">OS</span>
-                        <div class="flex-grow-1">
-                            <strong class="d-block">Thực tập sinh Lập trình .NET</strong>
-                            <small class="ut-muted">Orbit Software · TP. Hồ Chí Minh</small>
-                        </div>
-                        <span class="ut-badge ut-badge-solid">87%</span>
-                    </div>
-                </article>
-                <p class="mb-0 small">Tải CV lên để nhận gợi ý dành riêng cho bạn.</p>
+                    </article>
+                }
+                @if (Model.HighlightJobs.Count == 0)
+                {
+                    <p class="mb-0 small">Hiện chưa có tin nào đang tuyển.</p>
+                }
+
+                @switch (Model.CvState)
+                {
+                    case LandingCvState.Matched:
+                        <a class="ut-hero-panel-note" asp-controller="Jobs" asp-action="Index" asp-route-matchCv="true">Xem tất cả việc làm khớp CV</a>
+                        break;
+                    case LandingCvState.Guest:
+                        <a class="ut-hero-panel-note" asp-controller="Account" asp-action="Login">Đăng nhập tài khoản sinh viên để nhận gợi ý theo CV</a>
+                        break;
+                    case LandingCvState.NoCv:
+                        <a class="ut-hero-panel-note" asp-controller="CV" asp-action="Index">Tải CV lên để nhận gợi ý dành riêng cho bạn</a>
+                        break;
+                    case LandingCvState.NoCvData:
+                        <a class="ut-hero-panel-note" asp-controller="CV" asp-action="Index">Phân tích kỹ năng CV để nhận gợi ý dành riêng cho bạn</a>
+                        break;
+                    case LandingCvState.NoMatch:
+                        <p class="mb-0 small">Chưa có tin nào khớp với CV mặc định của bạn.</p>
+                        break;
+                }
             </div>
         </aside>
     </div>
@@ -89,64 +122,85 @@
 
 <section class="ut-section" aria-label="Số liệu nổi bật">
     <div class="ut-stat-strip">
-        <div class="ut-card"><strong>1.200+</strong><span>Việc làm &amp; thực tập</span></div>
-        <div class="ut-card"><strong>350+</strong><span>Doanh nghiệp đối tác</span></div>
-        <div class="ut-card"><strong>8.000+</strong><span>Sinh viên tham gia</span></div>
-        <div class="ut-card"><strong>24/7</strong><span>Trợ lý nghề nghiệp AI</span></div>
+        <div class="ut-card"><strong>@Model.OpenJobCount.ToString("N0", vi)</strong><span>Việc làm đang tuyển</span></div>
+        <div class="ut-card"><strong>@Model.VerifiedCompanyCount.ToString("N0", vi)</strong><span>Doanh nghiệp đã xác minh</span></div>
+        <div class="ut-card"><strong>@Model.StudentCount.ToString("N0", vi)</strong><span>Sinh viên tham gia</span></div>
+        <div class="ut-card"><strong>@Model.ApplicationCount.ToString("N0", vi)</strong><span>Đơn ứng tuyển đã nộp</span></div>
     </div>
 </section>
+
+@await Component.InvokeAsync("AdSlot", new { code = (byte)1, cssClass = "ut-promo-section" })
 
 <section class="ut-section pt-0" aria-labelledby="featuredJobsTitle">
     <div class="ut-section-head">
         <div>
             <span class="ut-eyebrow">Mới cập nhật</span>
-            <h2 class="ut-section-title" id="featuredJobsTitle">Việc làm nổi bật</h2>
+            <h2 class="ut-section-title" id="featuredJobsTitle">Việc làm mới nhất</h2>
         </div>
         <a class="ut-link" asp-controller="Jobs" asp-action="Index">Xem tất cả việc làm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
 
-    <div class="ut-grid-3">
-        @foreach (var job in featuredJobs)
-        {
-            <article class="ut-job">
-                <div class="ut-job-head">
-                    <span class="ut-tile @job.Tile" aria-hidden="true">@job.Initials</span>
-                    <div class="flex-grow-1">
-                        <h3 class="ut-job-title"><a asp-controller="Jobs" asp-action="Index">@job.Title</a></h3>
-                        <span class="ut-job-company">@job.Company</span>
+    @if (Model.LatestJobs.Count == 0)
+    {
+        <div class="ut-empty">
+            <i class="bi bi-briefcase" aria-hidden="true"></i>
+            <p class="mb-0">Hiện chưa có tin nào đang tuyển. Tin mới sẽ hiện ở đây ngay khi được duyệt.</p>
+        </div>
+    }
+    else
+    {
+        <div class="ut-grid-3">
+            @foreach (var job in Model.LatestJobs)
+            {
+                <article class="ut-job">
+                    <div class="ut-job-head">
+                        @if (!string.IsNullOrWhiteSpace(job.CompanyLogoUrl))
+                        {
+                            <img class="ut-job-logo" src="@job.CompanyLogoUrl" alt="" />
+                        }
+                        else
+                        {
+                            <span class="ut-tile ut-tile-solid" aria-hidden="true">@job.CompanyInitials</span>
+                        }
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="ut-job-title"><a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a></h3>
+                            <span class="ut-job-company">@job.CompanyName</span>
+                        </div>
                     </div>
-                </div>
-                <ul class="ut-job-facts">
-                    <li><i class="bi bi-briefcase" aria-hidden="true"></i>@job.Type</li>
-                    <li><i class="bi bi-geo-alt" aria-hidden="true"></i>@job.Area</li>
-                    <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>@job.Salary</li>
-                </ul>
-                <div class="ut-job-foot">
-                    <span class="ut-deadline"><small>Hạn nộp</small>@job.Deadline</span>
-                    <a class="ut-btn ut-btn-primary ut-btn-sm" asp-controller="Jobs" asp-action="Index">Xem chi tiết</a>
-                </div>
-            </article>
-        }
-    </div>
+                    <ul class="ut-job-facts">
+                        <li><i class="bi bi-briefcase" aria-hidden="true"></i>@job.JobTypeLabel, @job.WorkModeLabel</li>
+                        <li><i class="bi bi-geo-alt" aria-hidden="true"></i>@job.ProvinceName</li>
+                        <li class="is-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i>@job.SalaryDisplay</li>
+                    </ul>
+                    <div class="ut-job-foot">
+                        <span class="ut-deadline"><small>Hạn nộp</small>@job.ApplicationDeadline.ToString("dd/MM/yyyy")</span>
+                        <a class="ut-btn ut-btn-primary ut-btn-sm" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">Xem chi tiết</a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
 </section>
+
+@await Component.InvokeAsync("AdSlot", new { code = (byte)2, cssClass = "ut-promo-section" })
 
 <section class="ut-section pt-0" aria-labelledby="howTitle">
     <div class="ut-section-head">
         <div>
-            <span class="ut-eyebrow">Cách hoạt động</span>
-            <h2 class="ut-section-title" id="howTitle">Từ CV đến lời mời phỏng vấn</h2>
+            <span class="ut-eyebrow">Từ CV đến buổi phỏng vấn</span>
+            <h2 class="ut-section-title" id="howTitle">Cách tìm việc trên UEF Network</h2>
         </div>
     </div>
     <div class="ut-grid-3">
         <article class="ut-card ut-feature">
             <span class="ut-tile ut-tile-solid" aria-hidden="true"><i class="bi bi-file-earmark-person"></i></span>
             <h3>1. Tạo hồ sơ &amp; tải CV</h3>
-            <p>AI đọc CV, nhận diện kỹ năng và gợi ý cách cải thiện để hồ sơ nổi bật hơn.</p>
+            <p>AI đọc CV, nhận diện kỹ năng và chỉ ra chỗ nên sửa để hồ sơ thuyết phục hơn.</p>
         </article>
         <article class="ut-card ut-feature">
             <span class="ut-tile ut-tile-solid-red" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
             <h3>2. Nhận việc làm phù hợp</h3>
-            <p>Mỗi tin tuyển dụng có điểm phù hợp với CV của bạn, kèm lý do và kỹ năng còn thiếu.</p>
+            <p>Lọc tin theo kỹ năng trong CV. So CV với từng tin để biết điểm phù hợp và kỹ năng còn thiếu.</p>
         </article>
         <article class="ut-card ut-feature">
             <span class="ut-tile" aria-hidden="true"><i class="bi bi-calendar-check"></i></span>
@@ -156,34 +210,64 @@
     </div>
 </section>
 
-<section class="ut-section pt-0" aria-labelledby="companiesTitle">
-    <div class="ut-section-head">
-        <div>
-            <span class="ut-eyebrow">Doanh nghiệp</span>
-            <h2 class="ut-section-title" id="companiesTitle">Công ty đang tuyển</h2>
+@if (Model.HiringCompanies.Count > 0)
+{
+    <section class="ut-section pt-0" aria-labelledby="companiesTitle">
+        <div class="ut-section-head">
+            <div>
+                <span class="ut-eyebrow">Doanh nghiệp</span>
+                <h2 class="ut-section-title" id="companiesTitle">Công ty đang tuyển</h2>
+            </div>
+            <a class="ut-link" asp-controller="Companies" asp-action="Index">Xem tất cả công ty <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
-        <a class="ut-link" asp-controller="Companies" asp-action="Index">Xem tất cả công ty <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <div class="ut-grid-2">
+            @foreach (var company in Model.HiringCompanies)
+            {
+                <a class="ut-card ut-company" asp-controller="Jobs" asp-action="Index" asp-route-q="@company.Name">
+                    @if (!string.IsNullOrWhiteSpace(company.LogoUrl))
+                    {
+                        <img class="ut-job-logo" src="@company.LogoUrl" alt="" />
+                    }
+                    else
+                    {
+                        <span class="ut-tile ut-tile-solid" aria-hidden="true">@company.Initials</span>
+                    }
+                    <span class="flex-grow-1 min-w-0">
+                        <strong>@company.Name</strong>
+                        <small>@company.IndustryName</small>
+                    </span>
+                    <span class="ut-badge ut-badge-blue">@company.OpenJobCount việc làm</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@await Component.InvokeAsync("AdSlot", new { code = (byte)3, cssClass = "ut-promo-section" })
+
+@if (Model.Topics.Industries.Count > 0)
+{
+    <section class="ut-section pt-0" aria-labelledby="topicsTitle">
+        <div class="ut-section-head">
+            <h2 class="ut-section-title" id="topicsTitle">Tìm việc theo ngành và địa điểm</h2>
+        </div>
+        <partial name="_JobTopics" model="Model.Topics" />
+    </section>
+}
+
+<section class="ut-section pt-0" aria-labelledby="faqTitle">
+    <div class="ut-section-head">
+        <h2 class="ut-section-title" id="faqTitle">Câu hỏi thường gặp</h2>
+        <a class="ut-link" asp-controller="Info" asp-action="Faq">Xem tất cả câu hỏi</a>
     </div>
-    <div class="ut-grid-2">
-        @foreach (var company in companies)
-        {
-            <article class="ut-card ut-company">
-                <span class="ut-tile @company.Tile" aria-hidden="true">@company.Initials</span>
-                <div class="flex-grow-1">
-                    <strong>@company.Name</strong>
-                    <small>@company.Industry</small>
-                </div>
-                <span class="ut-badge ut-badge-blue">@company.Jobs việc làm</span>
-            </article>
-        }
-    </div>
+    <partial name="_FaqList" model="FaqContent.HomeItems.ToList()" />
 </section>
 
 <section class="ut-section pt-0" id="for-employers" aria-label="Bắt đầu">
     <div class="ut-cta">
         <article class="ut-card ut-card-blue">
             <span class="ut-label">Dành cho sinh viên</span>
-            <h3>Sẵn sàng cho công việc đầu tiên?</h3>
+            <h2>Sẵn sàng cho công việc đầu tiên?</h2>
             <p class="mb-3" style="opacity:.9">Tạo hồ sơ miễn phí, tải CV và nhận gợi ý việc làm từ AI.</p>
             <a class="ut-btn" style="background:#fff;color:var(--ut-blue)" asp-controller="Account" asp-action="Register">
                 Tạo tài khoản sinh viên <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -191,7 +275,7 @@
         </article>
         <article class="ut-card ut-card-red">
             <span class="ut-label">Dành cho nhà tuyển dụng</span>
-            <h3>Tuyển đúng người, nhanh hơn</h3>
+            <h2>Tuyển thực tập sinh và nhân sự trẻ</h2>
             <p class="mb-3" style="opacity:.9">Đăng tin, sàng lọc CV bằng AI và quản lý lịch phỏng vấn trên một bảng điều khiển.</p>
             <a class="ut-btn" style="background:#fff;color:var(--ut-red)" asp-controller="EmployerDashboard" asp-action="Index">
                 Bắt đầu tuyển dụng <i class="bi bi-arrow-right" aria-hidden="true"></i>

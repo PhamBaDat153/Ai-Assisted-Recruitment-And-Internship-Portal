@@ -4,6 +4,8 @@
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Đăng nhập";
+    ViewData["MetaDescription"] = "Đăng nhập UEF Network để tìm việc làm, thực tập, quản lý CV, theo dõi đơn ứng tuyển và lịch phỏng vấn.";
+    ViewData["Robots"] = "index, follow";
     var externalSchemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
 }
 

@@ -11,6 +11,8 @@
     string? Current(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 
+    bool isEmployersPage = currentController == "Info" && ViewContext.RouteData.Values["action"]?.ToString() == "Employers";
+
     // Tên hiển thị trên nút tài khoản: họ tên trong hồ sơ, nếu chưa có thì lấy phần trước @ của email
     bool isSignedIn = User.Identity?.IsAuthenticated == true;
     bool isStudent = isSignedIn && User.IsInRole(AppRoles.Student);
@@ -75,7 +77,7 @@
                 @if (!isStudent)
                 {
                     <li>
-                        <a class="ut-tab" asp-controller="LandingPage" asp-action="Index" asp-fragment="for-employers">
+                        <a class="@(isEmployersPage ? "ut-tab active" : "ut-tab")" aria-current="@(isEmployersPage ? "page" : null)" asp-controller="Info" asp-action="Employers">
                             <i class="bi bi-person-workspace" aria-hidden="true"></i><span>Nhà tuyển dụng</span>
                         </a>
                     </li>

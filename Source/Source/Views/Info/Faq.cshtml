@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Câu hỏi thường gặp khi tìm việc và thực tập";
+    ViewData["MetaDescription"] = "Giải đáp về CV, đánh giá CV bằng AI, điều kiện nộp hồ sơ, lịch phỏng vấn, quyền riêng tư và cách doanh nghiệp đăng tin trên UEF Network.";
+    ViewData["Canonical"] = InfoPages.Faq;
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(baseUrl, ("Trang chủ", "/"), ("Câu hỏi thường gặp", InfoPages.Faq)),
+        SeoSchema.Faq(FaqContent.Groups.SelectMany(group => group.Items))
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/info.css" asp-append-version="true" />
+}
+
+<section class="ut-section ut-info">
+    <partial name="_InfoHead" model='new InfoHeadViewModel("Câu hỏi thường gặp", "Câu hỏi thường gặp", "Những điều sinh viên và nhà tuyển dụng hay hỏi khi dùng UEF Network.")' />
+
+    @foreach (var group in FaqContent.Groups)
+    {
+        <h2 class="ut-info-title">@group.Title</h2>
+        <partial name="_FaqList" model="group.Items" />
+    }
+
+    <p class="ut-info-more">Chưa thấy câu trả lời bạn cần? <a asp-controller="Info" asp-action="Contact">Liên hệ với chúng tôi</a>.</p>
+
+    @await Component.InvokeAsync("AdSlot", new { code = (byte)10, cssClass = "is-after-content" })
+</section>

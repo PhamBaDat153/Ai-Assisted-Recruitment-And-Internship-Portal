@@ -1,0 +1,26 @@
+@model Source.Models.ViewModels.LandingTopics
+@using Source.Utilities
+@* Liên kết tới danh sách việc làm theo ngành và địa điểm đang có tin *@
+@if (Model.Industries.Count > 0)
+{
+    <div class="ut-topics">
+        <section aria-labelledby="topicIndustries">
+            <h3 id="topicIndustries">Theo ngành nghề</h3>
+            <ul>
+                @foreach (var item in Model.Industries)
+                {
+                    <li><a asp-controller="Jobs" asp-action="Index" asp-route-industryId="@item.Id">Việc làm @item.Name</a><span>@item.OpenJobCount tin</span></li>
+                }
+            </ul>
+        </section>
+        <section aria-labelledby="topicProvinces">
+            <h3 id="topicProvinces">Theo địa điểm</h3>
+            <ul>
+                @foreach (var item in Model.Provinces)
+                {
+                    <li><a asp-controller="Jobs" asp-action="Index" asp-route-provinceCode="@item.Code">Việc làm tại @SeoHelper.PlaceName(item.Name)</a><span>@item.OpenJobCount tin</span></li>
+                }
+            </ul>
+        </section>
+    </div>
+}

@@ -1,0 +1,213 @@
+@model AdminAdListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý quảng cáo";
+
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var filters = Model.Filters;
+    var statuses = new (AdStatus Value, string Label, string Badge)[]
+    {
+        (AdStatus.Running, "Đang chạy", "text-bg-success"),
+        (AdStatus.Upcoming, "Sắp chạy", "text-bg-info"),
+        (AdStatus.Paused, "Tạm dừng", "text-bg-warning"),
+        (AdStatus.Ended, "Đã kết thúc", "text-bg-secondary"),
+    };
+    bool hasFilters = !string.IsNullOrWhiteSpace(filters.Q) || !string.IsNullOrEmpty(filters.Area) || filters.Status != null;
+
+    // Mô tả ngắn những gì đang hiện ở một vị trí
+    string Describe(AdSlotOverview slot, bool isStrip)
+    {
+        var ads = slot.RunningAds.Where(ad => !isStrip || ad.Format == AdFormats.Mixed).ToList();
+        if (slot.MaxVisible == 0) return ads.Count == 0 ? "Đang tắt" : $"Đang tắt, có {ads.Count} quảng cáo chờ";
+        if (ads.Count == 0) return "Chưa có quảng cáo, vị trí được ẩn";
+        string names = ads.Count <= 2 ? string.Join(" và ", ads.Select(ad => ad.Title)) : $"{ads[0].Title} và {ads.Count - 1} quảng cáo khác";
+        return ads.Count > slot.MaxVisible ? names + ", thay phiên nhau" : names;
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-ads.css" asp-append-version="true" />
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+        <div>
+            <h1 class="h3 mb-1">Quản lý quảng cáo</h1>
+            <div class="text-muted">Chọn quảng cáo hiện ở @AdPositions.All.Count vị trí trên các trang công khai.</div>
+        </div>
+    </div>
+    <a class="btn btn-primary" asp-action="Edit"><i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm quảng cáo</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>@errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<section class="panel mt-3" aria-labelledby="slotsTitle">
+    <form asp-action="SetSlotLimits" method="post">
+        <h2 class="h5 mb-1" id="slotsTitle">Đang hiện trên trang công khai</h2>
+        <p class="text-muted small mb-4">Số trên sơ đồ là vị trí trong danh sách bên cạnh. Một quảng cáo không lặp lại trên cùng một trang. Vị trí không có quảng cáo thì ẩn hẳn.</p>
+
+        <div class="ad-pages">
+            @foreach (var area in AdPositions.Pages)
+            {
+                <div class="ad-page">
+                    <partial name="_PageSketch" model="area.Key" />
+                    <div class="ad-page-body">
+                        <h3 class="h6 mb-1">@area.Name</h3>
+                        @foreach (var position in area.Positions)
+                        {
+                            var slot = Model.Slots[position.Code];
+                            <div class="ad-slot-row">
+                                <span class="ad-slot-no">@position.Code</span>
+                                <label class="ad-slot-text" for="slot@(position.Code)">
+                                    <strong>@position.Name</strong>
+                                    <small>@Describe(slot, position.IsStrip)</small>
+                                </label>
+                                <select class="form-select" id="slot@(position.Code)" name="limits[@position.Code]">
+                                    @for (int count = 0; count <= position.Capacity; count++)
+                                    {
+                                        <option value="@count" selected="@(count == slot.MaxVisible)">@(count == 0 ? "Tắt" : $"{count} quảng cáo")</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-end mt-3">
+            <button class="btn btn-outline-primary" type="submit">Lưu số lượng</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel mt-3" aria-label="Danh sách quảng cáo">
+    <div class="panel-header flex-wrap gap-2">
+        <ul class="nav nav-pills flex-wrap gap-1" aria-label="Lọc theo trạng thái">
+            <li class="nav-item">
+                <a class="nav-link py-1 px-3 @(filters.Status == null ? "active" : "")" aria-current="@(filters.Status == null ? "page" : null)"
+                   asp-action="Index" asp-route-q="@filters.Q" asp-route-area="@filters.Area">
+                    Tất cả <span class="badge rounded-pill @(filters.Status == null ? "text-bg-light" : "text-bg-secondary") ms-1">@Model.Counts.Values.Sum()</span>
+                </a>
+            </li>
+            @foreach (var status in statuses)
+            {
+                bool isActive = filters.Status == status.Value;
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)"
+                       asp-action="Index" asp-route-status="@status.Value" asp-route-q="@filters.Q" asp-route-area="@filters.Area">
+                        @status.Label <span class="badge rounded-pill @(isActive ? "text-bg-light" : "text-bg-secondary") ms-1">@Model.Counts[status.Value]</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-center" role="search">
+            <input type="hidden" name="status" value="@filters.Status" />
+            <input name="q" type="search" class="form-control form-control-sm w-auto" aria-label="Tìm quảng cáo"
+                   placeholder="Tên quảng cáo, đơn vị" value="@filters.Q" maxlength="100" />
+            <select name="area" class="form-select form-select-sm w-auto" aria-label="Vị trí">
+                <option value="">Tất cả vị trí</option>
+                @foreach (var area in AdPositions.Pages)
+                {
+                    <option value="@area.Key" selected="@(area.Key == filters.Area)">@area.Name</option>
+                }
+            </select>
+            <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Tìm</button>
+        </form>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="text-center text-muted py-5">
+            @if (hasFilters)
+            {
+                <p class="mb-2">Không có quảng cáo nào khớp bộ lọc.</p>
+                <a asp-action="Index">Xem tất cả quảng cáo</a>
+            }
+            else
+            {
+                <p class="mb-2">Chưa có quảng cáo nào. Các vị trí trên trang công khai đang được ẩn.</p>
+                <a asp-action="Edit">Thêm quảng cáo đầu tiên</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 ad-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Quảng cáo</th>
+                        <th scope="col">Vị trí</th>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col" class="text-end">Lượt xem</th>
+                        <th scope="col" class="text-end">Lượt bấm</th>
+                        <th scope="col" class="text-end">Tỉ lệ bấm</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var (ad, status) in Model.Rows)
+                    {
+                        var meta = statuses.First(item => item.Value == status);
+                        <tr>
+                            <td>
+                                <div class="ad-name">
+                                    <img src="@(ad.Format == AdFormats.Image ? ad.WideImageUrl : ad.ImageUrl)" alt="" loading="lazy" />
+                                    <div>
+                                        <a class="fw-semibold" asp-action="Edit" asp-route-id="@ad.Id">@ad.Title</a>
+                                        <div class="small text-muted">@ad.SponsorName@(ad.Format == AdFormats.Image ? ", chỉ ảnh" : "")</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="ad-slot-list">
+                                    @foreach (byte code in ad.Placements.Select(placement => placement.SlotCode).Order())
+                                    {
+                                        <span class="ad-slot-no" title="@AdPositions.PageOf(code).Name: @AdPositions.Find(code)!.Name">@code</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="text-nowrap">
+                                @ad.StartDate.ToString("dd/MM/yyyy")
+                                <div class="small text-muted">đến @ad.EndDate.ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td class="text-end">@ad.ViewCount.ToString("N0", vi)</td>
+                            <td class="text-end">@ad.ClickCount.ToString("N0", vi)</td>
+                            <td class="text-end">@(ad.ViewCount == 0 ? "–" : ((double)ad.ClickCount / ad.ViewCount).ToString("P1", vi))</td>
+                            <td><span class="badge @meta.Badge">@meta.Label</span></td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@ad.Id">Sửa</a>
+                                    @if (status != AdStatus.Ended)
+                                    {
+                                        <form asp-action="SetEnabled" asp-all-route-data="filters.ToRouteValues()" asp-route-page="@Model.Results.Page" method="post">
+                                            <input type="hidden" name="id" value="@ad.Id" />
+                                            <input type="hidden" name="isEnabled" value="@(ad.IsEnabled ? "false" : "true")" />
+                                            <button class="btn btn-outline-secondary btn-sm text-nowrap" type="submit">@(ad.IsEnabled ? "Tạm dừng" : "Chạy tiếp")</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_AdminPagination" model="@(new AdminPaginationViewModel(Model.Results.Page, Model.Results.TotalPages, filters.ToRouteValues()))" />
+</section>

@@ -1,0 +1,37 @@
+@model string
+@* Sơ đồ một trang công khai: khối xám là nội dung, khối xanh có số là vị trí quảng cáo (AdPositions) *@
+<svg class="ad-sketch" viewBox="0 0 120 150" aria-hidden="true">
+    <rect class="is-page" width="120" height="150" rx="6" />
+    <path class="is-topbar" d="M0 6a6 6 0 0 1 6-6h108a6 6 0 0 1 6 6v5H0z" />
+    @switch (Model)
+    {
+        case AdPages.Home:
+            <rect x="10" y="17" width="58" height="15" rx="2" /><rect x="74" y="17" width="36" height="15" rx="2" /><rect x="10" y="36" width="22" height="6" rx="2" /><rect x="36" y="36" width="22" height="6" rx="2" /><rect x="62" y="36" width="22" height="6" rx="2" /><rect x="88" y="36" width="22" height="6" rx="2" />
+            <g class="is-slot"><rect x="10" y="46" width="100" height="10" rx="2" /><text x="60" y="54">1</text></g>
+            <rect x="10" y="60" width="31" height="8" rx="2" /><rect x="44.5" y="60" width="31" height="8" rx="2" /><rect x="79" y="60" width="31" height="8" rx="2" /><rect x="10" y="71" width="31" height="8" rx="2" /><rect x="44.5" y="71" width="31" height="8" rx="2" /><rect x="79" y="71" width="31" height="8" rx="2" />
+            <g class="is-slot"><rect x="10" y="83" width="100" height="16" rx="2" /><text x="60" y="94">2</text></g>
+            <rect x="10" y="103" width="31" height="8" rx="2" /><rect x="44.5" y="103" width="31" height="8" rx="2" /><rect x="79" y="103" width="31" height="8" rx="2" /><rect x="10" y="115" width="48" height="6" rx="2" /><rect x="62" y="115" width="48" height="6" rx="2" />
+            <g class="is-slot"><rect x="10" y="125" width="100" height="16" rx="2" /><text x="60" y="136">3</text></g>
+            break;
+        case AdPages.JobList:
+            <rect x="10" y="17" width="60" height="5" rx="2" /><rect x="10" y="26" width="100" height="10" rx="2" />
+            <g class="is-slot"><rect x="10" y="40" width="100" height="10" rx="2" /><text x="60" y="48">4</text></g>
+            <rect x="10" y="54" width="31" height="9" rx="2" /><rect x="44.5" y="54" width="31" height="9" rx="2" /><rect x="79" y="54" width="31" height="9" rx="2" /><rect x="10" y="66" width="31" height="9" rx="2" /><rect x="44.5" y="66" width="31" height="9" rx="2" /><rect x="79" y="66" width="31" height="9" rx="2" />
+            <g class="is-slot"><rect x="10" y="79" width="100" height="13" rx="2" /><text x="60" y="88.5">5</text></g>
+            <rect x="10" y="96" width="31" height="9" rx="2" /><rect x="44.5" y="96" width="31" height="9" rx="2" /><rect x="79" y="96" width="31" height="9" rx="2" /><rect x="10" y="108" width="31" height="9" rx="2" /><rect x="44.5" y="108" width="31" height="9" rx="2" /><rect x="79" y="108" width="31" height="9" rx="2" /><rect x="46" y="121" width="28" height="4" rx="2" />
+            <g class="is-slot"><rect x="10" y="129" width="100" height="13" rx="2" /><text x="60" y="138.5">6</text></g>
+            break;
+        case AdPages.JobDetail:
+            <rect x="10" y="17" width="66" height="20" rx="2" /><rect x="10" y="41" width="66" height="10" rx="2" /><rect x="10" y="55" width="66" height="68" rx="2" />
+            <g class="is-slot"><rect x="10" y="127" width="66" height="14" rx="2" /><text x="43" y="137">7</text></g>
+            <rect x="80" y="17" width="30" height="22" rx="2" />
+            <g class="is-slot"><rect x="80" y="43" width="30" height="34" rx="2" /><text x="95" y="63">8</text></g>
+            <rect x="80" y="81" width="30" height="20" rx="2" />
+            <g class="is-slot"><rect x="80" y="105" width="30" height="36" rx="2" /><text x="95" y="126">9</text></g>
+            break;
+        case AdPages.Info:
+            <rect x="10" y="17" width="60" height="8" rx="2" /><rect x="10" y="29" width="80" height="4" rx="2" /><rect x="10" y="39" width="48" height="26" rx="2" /><rect x="62" y="39" width="48" height="26" rx="2" /><rect x="10" y="72" width="46" height="5" rx="2" /><rect x="10" y="81" width="74" height="3" rx="2" /><rect x="10" y="87" width="66" height="3" rx="2" /><rect x="10" y="93" width="40" height="3" rx="2" /><rect x="10" y="102" width="70" height="3" rx="2" /><rect x="10" y="108" width="52" height="3" rx="2" />
+            <g class="is-slot"><rect x="10" y="120" width="100" height="20" rx="2" /><text x="60" y="133">10</text></g>
+            break;
+    }
+</svg>

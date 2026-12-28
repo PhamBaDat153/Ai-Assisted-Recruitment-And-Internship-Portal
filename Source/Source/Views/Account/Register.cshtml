@@ -3,7 +3,9 @@
 @inject SignInManager<Source.Models.Entities.User> SignInManager
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Đăng ký";
+    ViewData["Title"] = "Đăng ký tài khoản sinh viên và nhà tuyển dụng";
+    ViewData["MetaDescription"] = "Tạo tài khoản UEF Network miễn phí. Sinh viên tải CV, nhận gợi ý việc làm; nhà tuyển dụng đăng tin và tìm thực tập sinh phù hợp.";
+    ViewData["Robots"] = "index, follow";
     var externalSchemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
 }
 
@@ -55,7 +57,7 @@
     </div>
     <div class="form-check ut-terms">
         <input asp-for="AcceptTerms" class="form-check-input" aria-required="true" />
-        <label asp-for="AcceptTerms" class="form-check-label">Tôi đồng ý với điều khoản và chính sách bảo mật <span class="ut-required" aria-hidden="true">*</span></label>
+        <label asp-for="AcceptTerms" class="form-check-label">Tôi đồng ý với <a asp-controller="Info" asp-action="Terms" target="_blank">điều khoản sử dụng</a> và <a asp-controller="Info" asp-action="Privacy" target="_blank">chính sách bảo mật</a> <span class="ut-required" aria-hidden="true">*</span></label>
         <span asp-validation-for="AcceptTerms" class="text-danger ut-small d-block"></span>
     </div>
 

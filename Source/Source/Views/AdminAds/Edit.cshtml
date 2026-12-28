@@ -1,0 +1,251 @@
+@model AdminAdEditViewModel
+@using Source.Models.Entities
+@{
+    Layout = "_AdminLayout";
+    var input = Model.Input;
+    string heading = Model.Id.HasValue ? "Sửa quảng cáo" : "Thêm quảng cáo";
+    ViewData["Title"] = heading;
+    bool isImage = input.Format == AdFormats.Image;
+
+    // Xem trước dùng đúng khung và CSS của trang công khai; admin-ads.js cập nhật nội dung khi gõ.
+    AdItemViewModel PreviewOf(byte format) => new(new Advertisement
+    {
+        Format = format,
+        Title = input.Title ?? "",
+        SponsorName = input.SponsorName ?? "",
+        Description = input.Description,
+        ButtonText = input.ButtonText,
+        ImageUrl = Model.ImageUrl,
+        WideImageUrl = Model.WideImageUrl,
+        SquareImageUrl = Model.SquareImageUrl
+    }, IsPreview: true);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/promotions.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-ads.css" asp-append-version="true" />
+}
+
+<a class="d-inline-flex align-items-center gap-2 mb-3 fw-semibold" asp-action="Index"><i class="bi bi-chevron-left" aria-hidden="true"></i>Quản lý quảng cáo</a>
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+        <div>
+            <h1 class="h3 mb-1">@heading</h1>
+            <div class="text-muted">Thay đổi có hiệu lực trên trang công khai ngay sau khi lưu.</div>
+        </div>
+    </div>
+</div>
+
+<div class="ad-editor">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="ad-form" id="adForm">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger mb-0" role="alert">
+                <div asp-validation-summary="All"></div>
+                Nếu bạn vừa chọn ảnh mới, hãy chọn lại ảnh trước khi lưu.
+            </div>
+        }
+
+        <section class="panel">
+            <h2 class="h5 mb-3">Nội dung</h2>
+            <div class="ad-fields">
+                <fieldset>
+                    <legend class="form-label">Dạng quảng cáo</legend>
+                    <div class="ad-two">
+                        <label class="ad-choice">
+                            <input class="form-check-input" type="radio" name="Input.Format" value="@AdFormats.Mixed" checked="@(!isImage)" />
+                            <span><strong>Ảnh và chữ</strong><small>Hệ thống tự ghép ảnh, tiêu đề và nút</small></span>
+                        </label>
+                        <label class="ad-choice">
+                            <input class="form-check-input" type="radio" name="Input.Format" value="@AdFormats.Image" checked="@isImage" />
+                            <span><strong>Chỉ ảnh</strong><small>Banner đã thiết kế sẵn, bấm vào ảnh để mở liên kết</small></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="ad-two">
+                    <div>
+                        <div class="ad-label"><label class="form-label" for="Input_Title" data-title-label>@(isImage ? "Tên quảng cáo" : "Tiêu đề")</label><span class="ad-count" data-count-for="Input_Title"></span></div>
+                        <input asp-for="Input.Title" class="form-control" maxlength="60" required />
+                        <p class="form-text mb-0" data-only="image" hidden="@(!isImage)">Chỉ hiện trong trang quản trị.</p>
+                    </div>
+                    <div>
+                        <div class="ad-label"><label asp-for="Input.SponsorName" class="form-label"></label></div>
+                        <input asp-for="Input.SponsorName" class="form-control" maxlength="80" required />
+                    </div>
+                </div>
+
+                <div class="ad-fields" data-only="mix" hidden="@isImage">
+                    <div>
+                        <div class="ad-label"><label asp-for="Input.Description" class="form-label"></label><span class="ad-count" data-count-for="Input_Description"></span></div>
+                        <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="120"></textarea>
+                    </div>
+                    <div>
+                        <div class="ad-label"><label asp-for="Input.ButtonText" class="form-label"></label><span class="ad-count" data-count-for="Input_ButtonText"></span></div>
+                        <input asp-for="Input.ButtonText" class="form-control" maxlength="24" placeholder="Xem chương trình" />
+                    </div>
+                    <div class="ad-upload">
+                        <span class="form-label d-block" id="photoLabel">Hình ảnh</span>
+                        <div class="ad-upload-row">
+                            <img class="ad-thumb is-photo" src="@Model.ImageUrl" alt="" data-image="photo" hidden="@(Model.ImageUrl == null)" />
+                            <div>
+                                <label class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-upload" aria-hidden="true"></i> @(Model.ImageUrl == null ? "Chọn ảnh" : "Đổi ảnh")
+                                    <input class="visually-hidden" type="file" name="Input.ImageFile" accept=".jpg,.jpeg,.png,.webp" aria-labelledby="photoLabel" data-file="photo" />
+                                </label>
+                                <p class="form-text mb-0">JPG, PNG hoặc WebP, tỉ lệ 16:9, rộng từ 1200 px, tối đa 2 MB. Không đặt chữ trong ảnh vì trên điện thoại sẽ khó đọc.</p>
+                                <p class="small text-danger mb-0" data-file-note="photo" role="status"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ad-fields" data-only="image" hidden="@(!isImage)">
+                    <div class="ad-upload">
+                        <span class="form-label d-block" id="wideLabel">Ảnh ngang</span>
+                        <div class="ad-upload-row">
+                            <img class="ad-thumb is-wide" src="@Model.WideImageUrl" alt="" data-image="wide" hidden="@(Model.WideImageUrl == null)" />
+                            <div>
+                                <label class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-upload" aria-hidden="true"></i> @(Model.WideImageUrl == null ? "Chọn ảnh" : "Đổi ảnh")
+                                    <input class="visually-hidden" type="file" name="Input.WideImageFile" accept=".jpg,.jpeg,.png,.webp" aria-labelledby="wideLabel" data-file="wide" />
+                                </label>
+                                <p class="form-text mb-0">Tỉ lệ 4:1, từ 1600 × 400 px, tối đa 2 MB. Dùng trên máy tính, ở vị trí rộng hiện 1 quảng cáo.</p>
+                                <p class="small text-danger mb-0" data-file-note="wide" role="status"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ad-upload">
+                        <span class="form-label d-block" id="squareLabel">Ảnh vuông</span>
+                        <div class="ad-upload-row">
+                            <img class="ad-thumb is-square" src="@Model.SquareImageUrl" alt="" data-image="square" hidden="@(Model.SquareImageUrl == null)" />
+                            <div>
+                                <label class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-upload" aria-hidden="true"></i> @(Model.SquareImageUrl == null ? "Chọn ảnh" : "Đổi ảnh")
+                                    <input class="visually-hidden" type="file" name="Input.SquareImageFile" accept=".jpg,.jpeg,.png,.webp" aria-labelledby="squareLabel" data-file="square" />
+                                </label>
+                                <p class="form-text mb-0">Tỉ lệ 1:1, từ 1080 × 1080 px, tối đa 2 MB. Dùng trên điện thoại, ở cột phải và khi hiện từ 2 quảng cáo.</p>
+                                <p class="small text-danger mb-0" data-file-note="square" role="status"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="ad-label"><label asp-for="Input.ImageAlt" class="form-label"></label><span class="ad-count" data-count-for="Input_ImageAlt"></span></div>
+                        <input asp-for="Input.ImageAlt" class="form-control" maxlength="120" />
+                        <p class="form-text mb-0">Ghi lại nội dung chữ trong ảnh cho người dùng trình đọc màn hình và khi ảnh không tải được.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Input.TargetUrl" class="form-label"></label>
+                    <input asp-for="Input.TargetUrl" type="url" class="form-control" maxlength="500" placeholder="https://" required />
+                    <p class="form-text mb-0">Liên kết mở ở thẻ mới và được đánh dấu là liên kết tài trợ, không ảnh hưởng tới SEO của trang.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2 class="h5 mb-3">Vị trí hiển thị</h2>
+            <div class="ad-placements">
+                @foreach (var area in AdPositions.Pages)
+                {
+                    <fieldset class="ad-placement">
+                        <partial name="_PageSketch" model="area.Key" />
+                        <div class="ad-page-body">
+                            <legend class="h6 mb-1">@area.Name</legend>
+                            @foreach (var position in area.Positions)
+                            {
+                                <label class="ad-slot-check" data-strip="@(position.IsStrip ? "true" : null)">
+                                    <input class="form-check-input" type="checkbox" name="Input.SlotCodes" value="@position.Code"
+                                           checked="@input.SlotCodes.Contains(position.Code)" disabled="@(position.IsStrip && isImage)" />
+                                    <span class="ad-slot-no">@position.Code</span>
+                                    <span class="ad-slot-text">
+                                        <strong>@position.Name</strong>
+                                        @if (position.IsStrip)
+                                        {
+                                            <small>Dải mỏng, chỉ nhận dạng Ảnh và chữ</small>
+                                        }
+                                        @if (Model.SlotNotes.TryGetValue(position.Code, out string? note))
+                                        {
+                                            <small class="is-note">@note</small>
+                                        }
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                }
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2 class="h5 mb-3">Thời gian chạy</h2>
+            <div class="ad-two">
+                <div>
+                    <label asp-for="Input.StartDate" class="form-label"></label>
+                    <input asp-for="Input.StartDate" type="date" class="form-control" required />
+                </div>
+                <div>
+                    <label asp-for="Input.EndDate" class="form-label"></label>
+                    <input asp-for="Input.EndDate" type="date" class="form-control" required />
+                </div>
+            </div>
+            <label class="ad-slot-check mt-3">
+                <input asp-for="Input.IsEnabled" class="form-check-input" />
+                <span class="ad-slot-text"><strong>Cho phép hiển thị</strong><small>Bỏ chọn để tạm dừng, số liệu vẫn được giữ.</small></span>
+            </label>
+        </section>
+    </form>
+
+    <aside class="ad-preview panel" aria-labelledby="previewTitle">
+        <h2 class="h5 mb-3" id="previewTitle">Xem trước</h2>
+        <label class="form-label" for="previewSlot">Vị trí</label>
+        <select class="form-select mb-2" id="previewSlot">
+            @foreach (var area in AdPositions.Pages)
+            {
+                <optgroup label="@area.Name">
+                    @foreach (var position in area.Positions)
+                    {
+                        <option value="@position.Code" data-layout="@position.Layout" selected="@(position.Code == (input.SlotCodes.Count > 0 ? input.SlotCodes.Min() : 2))">@position.Code. @position.Name</option>
+                    }
+                </optgroup>
+            }
+        </select>
+        <div class="ad-devices" role="group" aria-label="Thiết bị xem trước">
+            <button type="button" class="btn btn-sm" data-device="desktop" aria-pressed="true"><i class="bi bi-laptop" aria-hidden="true"></i> Máy tính</button>
+            <button type="button" class="btn btn-sm" data-device="phone" aria-pressed="false"><i class="bi bi-phone" aria-hidden="true"></i> Điện thoại</button>
+        </div>
+        @* inert: không bấm hay đưa tiêu điểm vào quảng cáo xem trước *@
+        <div class="ad-stage" inert>
+            <div class="ad-canvas">
+                <span class="ad-block"></span>
+                <div class="ut-promos" data-layout="wide" data-count="1">
+                    <div class="ut-promo-list">
+                        <partial name="_AdItem" model="PreviewOf(AdFormats.Mixed)" />
+                        <partial name="_AdItem" model="PreviewOf(AdFormats.Image)" />
+                    </div>
+                </div>
+                <span class="ad-block"></span>
+            </div>
+        </div>
+        <p class="small text-muted mt-2 mb-0" id="previewNote" role="status"></p>
+    </aside>
+
+    <div class="ad-actions">
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit" form="adForm">@(Model.Id.HasValue ? "Lưu thay đổi" : "Thêm quảng cáo")</button>
+            <a class="btn btn-light" asp-action="Index">Hủy</a>
+        </div>
+        @if (Model.Id.HasValue)
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Xóa hẳn quảng cáo này cùng ảnh và số liệu? Thao tác này không hoàn tác được.');">
+                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Xóa quảng cáo</button>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-ads.js" asp-append-version="true"></script>
+}

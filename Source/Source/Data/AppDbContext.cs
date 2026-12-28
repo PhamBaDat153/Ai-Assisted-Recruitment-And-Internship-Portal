@@ -73,6 +73,12 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     public virtual DbSet<RecruitmentTag> RecruitmentTags { get; set; }
 
+    public virtual DbSet<Advertisement> Advertisements { get; set; }
+
+    public virtual DbSet<AdvertisementPlacement> AdvertisementPlacements { get; set; }
+
+    public virtual DbSet<AdSlot> AdSlots { get; set; }
+
     public virtual DbSet<Skill> Skills { get; set; }
 
     public virtual DbSet<StudentEducation> StudentEducations { get; set; }
@@ -748,6 +754,47 @@ public partial class AppDbContext : IdentityDbContext<User, Role, Guid>
             entity.Property(e => e.IsActive).HasDefaultValue(true, "DF_RecruitmentTags_IsActive");
             entity.Property(e => e.NameEn).HasMaxLength(100);
             entity.Property(e => e.NameVi).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<AdSlot>(entity =>
+        {
+            entity.HasKey(e => e.Code);
+            entity.Property(e => e.Code).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<Advertisement>(entity =>
+        {
+            entity.HasIndex(e => new { e.EndDate, e.StartDate }, "IX_Advertisements_EndDate");
+
+            // Mọi cột đều do ứng dụng gửi xuống, kể cả IsEnabled = false (xem AppDbContext.Defaults.cs)
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.Title).HasMaxLength(60);
+            entity.Property(e => e.SponsorName).HasMaxLength(80);
+            entity.Property(e => e.Description).HasMaxLength(120);
+            entity.Property(e => e.ButtonText).HasMaxLength(24);
+            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+            entity.Property(e => e.WideImageUrl).HasMaxLength(500);
+            entity.Property(e => e.SquareImageUrl).HasMaxLength(500);
+            entity.Property(e => e.ImageAlt).HasMaxLength(120);
+            entity.Property(e => e.TargetUrl).HasMaxLength(500);
+            entity.Property(e => e.CreatedAt)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())", "DF_Advertisements_CreatedAt");
+            entity.Property(e => e.UpdatedAt).HasPrecision(0);
+        });
+
+        modelBuilder.Entity<AdvertisementPlacement>(entity =>
+        {
+            entity.HasKey(e => new { e.AdvertisementId, e.SlotCode });
+            entity.HasIndex(e => e.SlotCode, "IX_AdvertisementPlacements_SlotCode");
+
+            entity.HasOne(e => e.Advertisement).WithMany(e => e.Placements)
+                .HasForeignKey(e => e.AdvertisementId)
+                .HasConstraintName("FK_AdvertisementPlacements_Advertisements");
+            entity.HasOne(e => e.Slot).WithMany(e => e.Placements)
+                .HasForeignKey(e => e.SlotCode)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_AdvertisementPlacements_AdSlots");
         });
 
         modelBuilder.Entity<JobPostingTranslation>(entity =>

@@ -1,9 +1,13 @@
+@{
+    // Chỉ trang Đăng nhập và Đăng ký tự khai báo "index"; các trang còn lại (quên mật khẩu, xác nhận email...) thì không.
+    ViewData["Robots"] ??= "noindex, nofollow";
+}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] | UEF Network</title>
+    <partial name="_SeoHead" />
     <link rel="icon" href="~/themes/user/images/brand/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="~/themes/user/images/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="~/themes/user/css/bootstrap.min.css" />
@@ -35,9 +39,9 @@
                     <span class="ut-auth-pill-dot"></span>
                     UEF Career Portal
                 </span>
-                <h1>Khởi đầu sự nghiệp từ <span>kỳ thực tập phù hợp</span>.</h1>
+                <p class="ut-auth-title">Khởi đầu sự nghiệp từ <span>kỳ thực tập phù hợp</span>.</p>
                 <p class="ut-auth-lead">
-                    Cổng kết nối sinh viên UEF với doanh nghiệp đối tác, tối ưu CV và theo dõi tuyển dụng tập trung.
+                    Tìm việc làm và thực tập từ doanh nghiệp đã xác minh, cải thiện CV với AI và theo dõi hồ sơ tại một nơi.
                 </p>
                 <ul class="ut-auth-points">
                     <li><i class="bi bi-stars"></i>AI gợi ý tối ưu CV</li>

@@ -1,0 +1,15 @@
+@model InfoHeadViewModel
+@* Đường dẫn, tiêu đề và đoạn mở đầu của trang thông tin *@
+<nav class="ut-breadcrumb" aria-label="Đường dẫn">
+    <a asp-controller="LandingPage" asp-action="Index">Trang chủ</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">@Model.Crumb</span>
+</nav>
+<header class="ut-info-head">
+    <h1>@Model.Heading</h1>
+    <p>@Model.Lead</p>
+    @if (Model.UpdatedOn is { } updatedOn)
+    {
+        <p class="ut-info-date">Cập nhật ngày <time datetime="@updatedOn.ToString("yyyy-MM-dd")">@updatedOn.ToString("dd/MM/yyyy")</time></p>
+    }
+</header>

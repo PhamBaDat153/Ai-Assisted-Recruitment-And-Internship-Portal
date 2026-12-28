@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Tuyển thực tập sinh và sinh viên mới ra trường";
+    ViewData["MetaDescription"] = "Đăng tin tuyển thực tập sinh, sinh viên và người mới ra trường. AI chấm mức phù hợp của CV, xếp hạng ứng viên và quản lý lịch phỏng vấn tại một nơi.";
+    ViewData["Canonical"] = InfoPages.Employers;
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(baseUrl, ("Trang chủ", "/"), ("Nhà tuyển dụng", InfoPages.Employers))
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/info.css" asp-append-version="true" />
+}
+
+<section class="ut-section ut-info">
+    <partial name="_InfoHead" model='new InfoHeadViewModel("Nhà tuyển dụng", "Tuyển thực tập sinh và nhân sự trẻ", "Đăng tin, nhận hồ sơ đã được AI chấm mức phù hợp và hẹn phỏng vấn trên cùng một bảng điều khiển.")' />
+    <div class="ut-info-actions">
+        <a class="ut-btn ut-btn-primary ut-btn-lg" asp-controller="Account" asp-action="Register" asp-route-type="Employer">Tạo tài khoản nhà tuyển dụng</a>
+        <a class="ut-btn ut-btn-outline ut-btn-lg" asp-controller="EmployerDashboard" asp-action="Index">Vào bảng tuyển dụng</a>
+    </div>
+
+    <h2 class="ut-info-title">Bắt đầu tuyển dụng trong 4 bước</h2>
+    <ol class="ut-info-steps">
+        <li class="ut-card"><h3>Tạo tài khoản</h3><p>Đăng ký bằng email công việc hoặc Google, chọn vai trò nhà tuyển dụng.</p></li>
+        <li class="ut-card"><h3>Xác minh công ty</h3><p>Khai báo thông tin kèm mã số thuế. Nếu công ty đã có trên hệ thống, bạn gửi yêu cầu tham gia.</p></li>
+        <li class="ut-card"><h3>Đăng tin</h3><p>Nhập mô tả, yêu cầu, mức lương và kỹ năng. Tin hiện công khai sau khi quản trị viên duyệt.</p></li>
+        <li class="ut-card"><h3>Chọn ứng viên</h3><p>Xem hồ sơ theo điểm phù hợp, nhắn tin, gửi khung giờ và chốt lịch phỏng vấn.</p></li>
+    </ol>
+
+    <div class="ut-info-prose">
+        <h2>Công cụ dành cho nhà tuyển dụng</h2>
+        <dl>
+            <dt>Sàng lọc CV bằng AI</dt>
+            <dd>Mỗi CV được so với tin theo kỹ năng, kinh nghiệm và học vấn, kèm điểm từ 0 đến 100 cùng danh sách kỹ năng còn thiếu.</dd>
+            <dt>Điều kiện nhận hồ sơ</dt>
+            <dd>Bạn đặt điểm phù hợp tối thiểu và tag ngành. Sinh viên biết mình còn thiếu gì trước khi nộp, nên hồ sơ bạn nhận sát yêu cầu hơn.</dd>
+            <dt>Lịch phỏng vấn</dt>
+            <dd>Tạo nhiều khung giờ để ứng viên tự chọn. Đổi hoặc hủy lịch thì ứng viên nhận thông báo.</dd>
+            <dt>Báo cáo</dt>
+            <dd>Theo dõi lượt xem tin, số hồ sơ và tiến độ tuyển dụng. Xuất danh sách ứng viên ra Excel và báo cáo tổng quan ra PDF.</dd>
+        </dl>
+    </div>
+
+    <h2 class="ut-info-title">Câu hỏi của nhà tuyển dụng</h2>
+    <partial name="_FaqList" model="FaqContent.Groups[^1].Items" />
+
+    @await Component.InvokeAsync("AdSlot", new { code = (byte)10, cssClass = "is-after-content" })
+</section>

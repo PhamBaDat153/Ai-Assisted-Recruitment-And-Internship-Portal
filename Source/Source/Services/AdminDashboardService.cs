@@ -241,6 +241,7 @@ namespace Source.Services
             "Universities" => db.Universities.Where(item => item.Id == id).Select(item => item.NameVi).FirstOrDefaultAsync(),
             "Majors" => db.Majors.Where(item => item.Id == id).Select(item => item.NameVi).FirstOrDefaultAsync(),
             "RecruitmentTags" => db.RecruitmentTags.Where(item => item.Id == id).Select(item => item.NameVi).FirstOrDefaultAsync(),
+            "Advertisements" => db.Advertisements.Where(item => item.Id == id).Select(item => item.Title).FirstOrDefaultAsync(),
             _ => Task.FromResult<string?>(null)
         };
 
@@ -266,6 +267,8 @@ namespace Source.Services
                 "Universities" => "trường",
                 "Majors" => "chuyên ngành",
                 "RecruitmentTags" => "tag tuyển dụng",
+                "Advertisements" => "quảng cáo",
+                "AdSlots" => "số lượng ở vị trí quảng cáo",
                 _ => entityType ?? "dữ liệu"
             };
 
@@ -291,6 +294,8 @@ namespace Source.Services
                     AccountStatuses.Active => "Khôi phục",
                     _ => null
                 },
+                "Advertisements" when action == "Update" && ReadBool(newValues, nameof(Advertisement.IsEnabled)) is bool isEnabled =>
+                    isEnabled ? "Chạy lại" : "Tạm dừng",
                 _ when action == "Update" && ReadBool(newValues, nameof(Skill.IsApproved)) == true => "Duyệt",
                 _ when action == "Update" && ReadBool(newValues, nameof(Skill.IsActive)) is bool isActive => isActive ? "Kích hoạt" : "Ngừng sử dụng",
                 _ => null

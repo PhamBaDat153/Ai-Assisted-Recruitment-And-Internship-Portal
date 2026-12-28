@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = "Về UEF Network: cổng việc làm và thực tập cho sinh viên";
+    ViewData["MetaDescription"] = "UEF Network là cổng việc làm và thực tập cho sinh viên: AI đọc CV, gợi ý tin phù hợp, ứng tuyển và chọn lịch phỏng vấn. Tìm hiểu cách chúng tôi hoạt động.";
+    ViewData["Canonical"] = InfoPages.About;
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(baseUrl, ("Trang chủ", "/"), ("Về chúng tôi", InfoPages.About)),
+        SeoSchema.Organization(baseUrl)
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/info.css" asp-append-version="true" />
+}
+
+<section class="ut-section ut-info">
+    <partial name="_InfoHead" model='new InfoHeadViewModel("Về chúng tôi", "Về UEF Network", "UEF Network là cổng việc làm và thực tập dành cho sinh viên. Bạn biết CV của mình đang mạnh ở đâu, tìm được tin phù hợp và đi tới buổi phỏng vấn trên cùng một nơi.")' />
+
+    <div class="ut-info-pair">
+        <section class="ut-card">
+            <h2>Dành cho sinh viên</h2>
+            <ul>
+                <li>Tìm <a asp-controller="Jobs" asp-action="Index">việc làm và thực tập</a> theo ngành, địa điểm, loại hình và nhóm chuyên môn.</li>
+                <li>Nhận nhận xét của AI về CV: điểm mạnh, chỗ cần sửa và kỹ năng nhận diện được.</li>
+                <li>So CV với từng tin để biết mình đáp ứng tới đâu và còn thiếu kỹ năng nào.</li>
+                <li>Nộp hồ sơ, nhắn tin với nhà tuyển dụng và chọn khung giờ phỏng vấn.</li>
+            </ul>
+        </section>
+        <section class="ut-card">
+            <h2>Dành cho doanh nghiệp</h2>
+            <ul>
+                <li>Đăng tin tuyển dụng bằng tiếng Việt, có thể thêm bản tiếng Anh.</li>
+                <li>Đặt điều kiện nhận hồ sơ theo tag ngành và điểm phù hợp tối thiểu.</li>
+                <li>Xếp hạng ứng viên theo mức độ phù hợp và cập nhật trạng thái từng hồ sơ.</li>
+                <li>Tạo khung giờ phỏng vấn, đổi lịch, xuất danh sách ứng viên ra Excel.</li>
+            </ul>
+            <p class="mb-0"><a asp-controller="Info" asp-action="Employers">Xem cách tuyển dụng trên UEF Network</a></p>
+        </section>
+    </div>
+
+    <div class="ut-info-prose">
+        <h2>Nguyên tắc của chúng tôi</h2>
+        <dl>
+            <dt>Tin tuyển dụng được duyệt trước khi hiện</dt>
+            <dd>Quản trị viên xác minh công ty và xem từng tin trước khi tin xuất hiện công khai.</dd>
+            <dt>AI hỗ trợ, con người quyết định</dt>
+            <dd>Điểm phù hợp giúp bạn và nhà tuyển dụng nhìn nhanh hơn. Việc nhận hay từ chối một ứng viên luôn do nhà tuyển dụng thực hiện.</dd>
+            <dt>Bạn kiểm soát thông tin của mình</dt>
+            <dd>Bạn chọn có cho nhà tuyển dụng thấy số điện thoại và email hay không. Chi tiết nằm trong <a asp-controller="Info" asp-action="Privacy">Chính sách bảo mật</a>.</dd>
+            <dt>Miễn phí với sinh viên</dt>
+            <dd>Tìm việc, đánh giá CV và ứng tuyển đều không mất phí.</dd>
+        </dl>
+
+        <h2>Ai xây dựng UEF Network</h2>
+        <p>
+            UEF Network do một nhóm sinh viên Trường Đại học Kinh tế – Tài chính TP.HCM (UEF) phát triển trong môn
+            Phát triển ứng dụng Web nâng cao. Đây là sản phẩm học tập, không phải kênh thông tin chính thức của nhà trường.
+        </p>
+        <p>Bạn có góp ý hoặc phát hiện lỗi? Hãy <a asp-controller="Info" asp-action="Contact">liên hệ với chúng tôi</a>.</p>
+    </div>
+
+    @await Component.InvokeAsync("AdSlot", new { code = (byte)10, cssClass = "is-after-content" })
+</section>

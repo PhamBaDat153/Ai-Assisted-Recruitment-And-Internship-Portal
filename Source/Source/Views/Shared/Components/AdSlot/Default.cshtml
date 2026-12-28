@@ -1,0 +1,15 @@
+@model AdSlotViewModel
+@{
+    bool isEn = ViewData["Lang"] as string == LanguageCodes.English;
+    bool isMany = Model.Ads.Count > 1;
+}
+<div class="ut-promos @Model.CssClass" data-layout="@Model.Position.Layout" data-count="@Model.Ads.Count">
+    @* Màn hình hẹp có từ 2 quảng cáo thì vuốt ngang, nên khung cần nhận được phím mũi tên *@
+    <div class="ut-promo-list" role="@(isMany ? "group" : null)" tabindex="@(isMany ? "0" : null)"
+         aria-label="@(isMany ? (isEn ? "Advertisements" : "Quảng cáo") : null)">
+        @foreach (var ad in Model.Ads)
+        {
+            <partial name="_AdItem" model="new AdItemViewModel(ad)" />
+        }
+    </div>
+</div>

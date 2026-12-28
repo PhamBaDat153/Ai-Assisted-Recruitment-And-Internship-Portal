@@ -1,14 +1,47 @@
 ﻿@using Source.Constants
 @using Source.Utilities
 @model Source.Models.ViewModels.PublicJobDetailViewModel
+@inject IConfiguration Configuration
 @{
     Layout = "_LandingLayout";
     string activeLang = Model.Content.ActiveLanguage;
     bool isEn = Model.Content.IsEnglishActive;
-    ViewData["Title"] = Model.Content.Title;
 
     var posting = Model.Posting;
     var company = Model.Company;
+
+    // Thẻ SEO: tiêu đề gồm vị trí, công ty, địa điểm; tin đã đóng thì không lập chỉ mục nữa.
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    string detailPath = "/Jobs/Details/" + posting.Id;
+    string canonicalPath = isEn ? detailPath + "?lang=en" : detailPath;
+    string place = SeoHelper.PlaceName(posting.ProvinceCodeNavigation?.Name ?? "");
+    string shortCompany = SeoHelper.ShortCompanyName(Model.CompanyDisplayName);
+    string salary = JobPostingLocalizationHelper.FormatSalary(posting, activeLang);
+    string jobType = JobPostingLocalizationHelper.GetJobTypeLabel(posting.JobType, activeLang);
+    ViewData["Title"] = isEn
+        ? $"{Model.Content.Title} at {shortCompany}{(place.Length > 0 ? ", " + place : "")}"
+        : $"{Model.Content.Title} - {shortCompany}{(place.Length > 0 ? ", " + place : "")}";
+    ViewData["MetaDescription"] = SeoHelper.Truncate(isEn
+        ? $"{shortCompany} is hiring: {Model.Content.Title}{(place.Length > 0 ? " in " + place : "")}. {jobType}, salary: {salary}, apply by {posting.ApplicationDeadline:dd/MM/yyyy}. See requirements and benefits."
+        : $"{shortCompany} tuyển {Model.Content.Title}{(place.Length > 0 ? " tại " + place : "")}. {jobType}, lương: {salary}, hạn nộp {posting.ApplicationDeadline:dd/MM/yyyy}. Xem yêu cầu và quyền lợi.");
+    ViewData["Lang"] = activeLang;
+    ViewData["Canonical"] = canonicalPath;
+    ViewData["Robots"] = Model.IsOpenForApplications ? null : SeoHelper.NoIndex;
+    ViewData["OgType"] = "article";
+    ViewData["OgImage"] = string.IsNullOrWhiteSpace(company.LogoUrl) ? null : company.LogoUrl;
+    if (Model.Content.HasEnglish)
+    {
+        ViewData["Alternates"] = new Dictionary<string, string>
+        {
+            [LanguageCodes.Vietnamese] = detailPath,
+            [LanguageCodes.English] = detailPath + "?lang=en"
+        };
+    }
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.JobPosting(Model, baseUrl + canonicalPath),
+        SeoSchema.Breadcrumb(baseUrl, (isEn ? "Home" : "Trang chủ", "/"), (isEn ? "Jobs" : "Việc làm", "/Jobs"), (Model.Content.Title, canonicalPath))
+    };
 
     var orderedSkills = posting.JobPostingSkills
         .Where(js => js.Skill != null && js.Skill.IsActive)
@@ -493,6 +526,8 @@
                     </div>
                 }
             </article>
+
+            @await Component.InvokeAsync("AdSlot", new { code = (byte)7 })
         </div>
 
         <!-- Cột phải: Tóm tắt thông tin chung & Thông tin công ty -->
@@ -547,6 +582,8 @@
                 </div>
             </div>
 
+            @await Component.InvokeAsync("AdSlot", new { code = (byte)8 })
+
             <div class="ut-card">
                 <h2 class="ut-card-title">@(isEn ? "About the company" : "Thông tin doanh nghiệp")</h2>
                 <div class="d-flex align-items-center gap-3 mb-3">
@@ -599,6 +636,8 @@
                     }
                 </ul>
             </div>
+
+            @await Component.InvokeAsync("AdSlot", new { code = (byte)9 })
         </aside>
     </div>
 </section>

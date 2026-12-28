@@ -29,7 +29,7 @@
     </div>
     <div class="form-check">
         <input asp-for="AcceptTerms" class="form-check-input" />
-        <label asp-for="AcceptTerms" class="form-check-label">Tôi đồng ý với điều khoản và chính sách bảo mật</label>
+        <label asp-for="AcceptTerms" class="form-check-label">Tôi đồng ý với <a asp-controller="Info" asp-action="Terms" target="_blank">điều khoản sử dụng</a> và <a asp-controller="Info" asp-action="Privacy" target="_blank">chính sách bảo mật</a></label>
         <span asp-validation-for="AcceptTerms" class="text-danger ut-small d-block"></span>
     </div>
 

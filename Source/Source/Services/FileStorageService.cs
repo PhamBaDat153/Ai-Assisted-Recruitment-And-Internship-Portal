@@ -16,6 +16,7 @@ namespace Source.Services
         public const int MaxLogoSizeBytes = 2 * 1024 * 1024; // 2 MB
         public const int MaxAvatarSizeBytes = 2 * 1024 * 1024; // 2 MB
         public const int MaxCoverSizeBytes = 5 * 1024 * 1024;  // 5 MB
+        public const int MaxAdImageSizeBytes = 2 * 1024 * 1024; // 2 MB
 
         private const string PdfContentType = "application/pdf";
         private const string DocxContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -121,7 +122,14 @@ namespace Source.Services
             return UploadImageAsync(file, "recruitment-portal/covers", MaxCoverSizeBytes, "ảnh bìa", wideCrop, cancellationToken);
         }
 
-        // Dùng chung cho logo, ảnh đại diện và ảnh bìa: kiểm tra định dạng, dung lượng, magic bytes rồi tải lên.
+        // Tải ảnh quảng cáo lên Cloudinary, cắt quanh tâm ảnh cho đúng tỉ lệ của vị trí hiển thị.
+        public Task<string> UploadAdImageAsync(IFormFile file, int width, int height, CancellationToken cancellationToken = default)
+        {
+            Transformation crop = new Transformation().Width(width).Height(height).Crop("fill").Gravity("center");
+            return UploadImageAsync(file, "recruitment-portal/ads", MaxAdImageSizeBytes, "ảnh quảng cáo", crop, cancellationToken);
+        }
+
+        // Dùng chung cho logo, ảnh đại diện, ảnh bìa và ảnh quảng cáo: kiểm tra định dạng, dung lượng, magic bytes rồi tải lên.
         private async Task<string> UploadImageAsync(
             IFormFile file,
             string folder,

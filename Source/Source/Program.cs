@@ -262,6 +262,8 @@ builder.Services.AddScoped<ICvAiAnalysisService, CvAiAnalysisService>();
 builder.Services.AddScoped<ICvMatchProfileService, CvMatchProfileService>(); // suy ra tiêu chí lọc việc làm từ CV mặc định
 // Nghiệp vụ tài khoản (đăng nhập, đăng ký, Google...). Cần IHttpContextAccessor để đọc cookie / người dùng hiện tại.
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<ILandingPageService, LandingPageService>(); // dữ liệu trang chủ công khai
+builder.Services.AddScoped<IAdvertisementService, AdvertisementService>(); // quảng cáo trên các trang công khai
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>(); // số liệu trang Tổng quan hệ thống
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<AdminReferenceService>();

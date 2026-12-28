@@ -26,7 +26,7 @@ namespace Source.Services
     public class AccountService : IAccountService
     {
         // Phiên bản điều khoản người dùng đồng ý; đổi khi cập nhật điều khoản.
-        private const string TermsVersion = "2026-01";
+        private const string TermsVersion = "2026-12";
 
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;

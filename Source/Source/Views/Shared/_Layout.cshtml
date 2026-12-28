@@ -1,11 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@{
+    // Khu vực cá nhân sau đăng nhập: không cho công cụ tìm kiếm lập chỉ mục.
+    ViewData["Robots"] ??= "noindex, nofollow";
+}
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="UEF Network – Cổng tuyển dụng &amp; thực tập ứng dụng AI" />
     <meta name="theme-color" content="#1F6AA2" />
-    <title>@(ViewData["Title"] ?? "Trang chủ") | UEF Network</title>
+    <partial name="_SeoHead" />
 
     <link rel="icon" href="~/themes/user/images/brand/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="~/themes/user/images/brand/apple-touch-icon.png" />

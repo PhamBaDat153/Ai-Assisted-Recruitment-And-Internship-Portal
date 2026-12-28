@@ -1,0 +1,50 @@
+@* Thẻ SEO trong <head>. Cách khai báo từ trang: xem Utilities/SeoHelper.cs *@
+@using Source.Utilities
+@inject IConfiguration Configuration
+@{
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    string pageTitle = ViewData["Title"] as string ?? "Việc làm và thực tập cho sinh viên";
+    string fullTitle = SeoHelper.FullTitle(pageTitle);
+    string? description = ViewData["MetaDescription"] as string;
+    string robots = ViewData["Robots"] as string ?? "index, follow";
+    bool isIndexed = !robots.StartsWith("noindex");
+    string canonical = baseUrl + (ViewData["Canonical"] as string ?? Context.Request.Path.Value);
+    string image = ViewData["OgImage"] as string ?? baseUrl + "/themes/user/images/brand/icon-192.png";
+    var alternates = ViewData["Alternates"] as IReadOnlyDictionary<string, string>;
+    var schemas = ViewData["JsonLd"] as IEnumerable<object>;
+}
+<title>@fullTitle</title>
+@if (!string.IsNullOrWhiteSpace(description))
+{
+    <meta name="description" content="@description" />
+}
+<meta name="robots" content="@robots" />
+@if (isIndexed)
+{
+    <link rel="canonical" href="@canonical" />
+    @if (alternates != null)
+    {
+        foreach (var (language, path) in alternates)
+        {
+            <link rel="alternate" hreflang="@language" href="@(baseUrl + path)" />
+        }
+    }
+    <meta property="og:site_name" content="@SeoHelper.SiteName" />
+    <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")" />
+    <meta property="og:title" content="@pageTitle" />
+    @if (!string.IsNullOrWhiteSpace(description))
+    {
+        <meta property="og:description" content="@description" />
+    }
+    <meta property="og:url" content="@canonical" />
+    <meta property="og:image" content="@image" />
+    <meta property="og:locale" content="@(ViewData["Lang"] as string == "en" ? "en_US" : "vi_VN")" />
+    <meta name="twitter:card" content="summary" />
+    @if (schemas != null)
+    {
+        foreach (var schema in schemas)
+        {
+            <script type="application/ld+json">@Html.Raw(SeoHelper.ToJsonLd(schema))</script>
+        }
+    }
+}

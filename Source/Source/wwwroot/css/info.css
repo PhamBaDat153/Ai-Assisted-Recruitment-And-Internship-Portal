@@ -1,0 +1,243 @@
+/* Trang thông tin công khai: Về chúng tôi, Nhà tuyển dụng, Câu hỏi thường gặp, Liên hệ, Điều khoản, Bảo mật.
+   Dùng lại biến --ut-* của user-theme.css; khung chung nằm trong landing.css. */
+
+.ut-info {
+  padding-top: 32px;
+}
+
+.ut-info-head {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.ut-info-head h1 {
+  margin: 0 0 10px;
+  color: var(--ut-text);
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ut-info-head p {
+  margin: 0;
+  color: var(--ut-text-soft);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.ut-info-head .ut-info-date {
+  margin-top: 10px;
+  color: var(--ut-muted);
+  font-size: 0.875rem;
+}
+
+.ut-info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ut-info-title {
+  margin: 40px 0 16px;
+  color: var(--ut-text);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.ut-info-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ut-info-pair .ut-card {
+  padding: 24px;
+}
+
+.ut-info-pair h2 {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.ut-info ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  color: var(--ut-text-soft);
+  line-height: 1.65;
+}
+
+.ut-info li::marker {
+  color: var(--ut-blue);
+}
+
+.ut-info address p {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+
+.ut-info address i {
+  color: var(--ut-blue);
+}
+
+/* Đoạn văn dài: giữ dòng dưới khoảng 80 ký tự */
+.ut-info-prose {
+  max-width: 760px;
+}
+
+.ut-info-prose h2 {
+  margin: 40px 0 12px;
+  color: var(--ut-text);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.ut-info-prose p,
+.ut-info-prose dd {
+  color: var(--ut-text-soft);
+  line-height: 1.7;
+}
+
+.ut-info-prose dl {
+  margin: 0;
+}
+
+.ut-info-prose dt {
+  margin-top: 16px;
+  color: var(--ut-text);
+  font-weight: 700;
+}
+
+.ut-info-prose dd {
+  margin: 4px 0 0;
+}
+
+/* Các bước theo thứ tự */
+.ut-info-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.ut-info-steps li {
+  counter-increment: step;
+}
+
+.ut-info-steps li::before {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ut-blue);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  content: counter(step);
+}
+
+.ut-info-steps h3 {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ut-info-steps p {
+  margin: 0;
+  color: var(--ut-text-soft);
+}
+
+.ut-info-more {
+  margin: 28px 0 0;
+}
+
+/* Điều khoản, bảo mật: mục lục đứng yên bên trái */
+.ut-legal {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.ut-legal-toc {
+  position: sticky;
+  top: 88px;
+}
+
+.ut-legal-toc strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.ut-legal-toc ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ut-legal-toc a {
+  display: block;
+  padding: 7px 12px;
+  border-left: 2px solid var(--ut-border);
+  color: var(--ut-text-soft);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.ut-legal-toc a:hover {
+  border-left-color: var(--ut-blue);
+  color: var(--ut-blue);
+}
+
+.ut-legal-body {
+  max-width: none;
+  padding: 32px;
+}
+
+.ut-legal-body > section {
+  max-width: 720px;
+  scroll-margin-top: 88px;
+}
+
+.ut-legal-body > section + section {
+  margin-top: 32px;
+}
+
+.ut-legal-body h2 {
+  margin: 0 0 10px;
+  font-size: 1.1875rem;
+}
+
+.ut-legal-body section > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 991.98px) {
+  .ut-info-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ut-legal {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ut-legal-toc {
+    position: static;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ut-info-pair,
+  .ut-info-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ut-legal-body {
+    padding: 20px;
+  }
+}

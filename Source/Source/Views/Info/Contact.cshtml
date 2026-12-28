@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Liên hệ và hỗ trợ";
+    ViewData["MetaDescription"] = "Liên hệ UEF Network để được hỗ trợ tài khoản, hồ sơ ứng tuyển, xác minh doanh nghiệp, báo cáo tin tuyển dụng sai sự thật hoặc yêu cầu về dữ liệu cá nhân.";
+    ViewData["Canonical"] = InfoPages.Contact;
+    string baseUrl = SeoHelper.BaseUrl(Configuration, Context.Request);
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(baseUrl, ("Trang chủ", "/"), ("Liên hệ", InfoPages.Contact))
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/info.css" asp-append-version="true" />
+}
+@{
+    string? contactEmail = Configuration["App:ContactEmail"]?.Trim();
+    bool hasEmail = !string.IsNullOrWhiteSpace(contactEmail);
+}
+<section class="ut-section ut-info">
+    <partial name="_InfoHead" model='new InfoHeadViewModel("Liên hệ", "Liên hệ và hỗ trợ", "Chọn đúng vấn đề bạn gặp để được giải quyết nhanh nhất.")' />
+
+    <div class="ut-info-pair">
+        <section class="ut-card">
+            <h2>Tự xử lý ngay</h2>
+            <ul>
+                <li>Không đăng nhập được: <a asp-controller="Account" asp-action="ForgotPassword">đặt lại mật khẩu</a>.</li>
+                <li>Không nộp được hồ sơ, CV không đọc được: xem <a asp-controller="Info" asp-action="Faq">câu hỏi thường gặp</a>.</li>
+                <li>Hỏi về một tin đã ứng tuyển: nhắn thẳng cho nhà tuyển dụng trong mục <a asp-controller="Messages" asp-action="Index">Tin nhắn</a>.</li>
+                <li>Muốn tuyển dụng: xem <a asp-controller="Info" asp-action="Employers">hướng dẫn cho nhà tuyển dụng</a>.</li>
+            </ul>
+        </section>
+        <section class="ut-card">
+            <h2>Gửi cho chúng tôi</h2>
+            <address>
+                @if (hasEmail)
+                {
+                    <p><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:@contactEmail">@contactEmail</a></p>
+                }
+                <p><i class="bi bi-geo-alt" aria-hidden="true"></i>Trường Đại học Kinh tế – Tài chính TP.HCM (UEF), 141–145 Điện Biên Phủ, TP. Hồ Chí Minh</p>
+            </address>
+            <p class="mb-0">Để được hỗ trợ nhanh, hãy ghi email tài khoản, đường dẫn trang gặp lỗi và ảnh chụp màn hình. Đừng gửi mật khẩu cho bất kỳ ai, kể cả chúng tôi.</p>
+        </section>
+    </div>
+
+    <div class="ut-info-prose">
+        <h2>Báo cáo tin tuyển dụng đáng ngờ</h2>
+        <p>
+            Hãy báo cho chúng tôi nếu một tin yêu cầu đặt cọc, thu phí hồ sơ, giữ giấy tờ gốc, hoặc nội dung công việc khác với mô tả.
+            Ghi kèm đường dẫn của tin để quản trị viên kiểm tra và gỡ nếu vi phạm.
+        </p>
+        <h2>Yêu cầu về dữ liệu cá nhân</h2>
+        <p>
+            Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu của mình. Các quyền này được nêu trong
+            <a asp-controller="Info" asp-action="Privacy">Chính sách bảo mật</a>.
+        </p>
+    </div>
+</section>

@@ -1,0 +1,87 @@
+@model CompanyDirectoryViewModel
+@using Source.Utilities
+@inject IConfiguration Configuration
+@{
+    Layout = "_LandingLayout";
+    string path = Model.CurrentPage > 1 ? "/Companies?page=" + Model.CurrentPage : "/Companies";
+    ViewData["Title"] = Model.CurrentPage > 1 ? $"Công ty tuyển dụng sinh viên - trang {Model.CurrentPage}" : "Công ty tuyển dụng sinh viên và thực tập sinh";
+    ViewData["MetaDescription"] = $"Danh sách {Model.TotalCount} công ty đã xác minh trên UEF Network. Xem ngành nghề, địa điểm và các vị trí thực tập, việc làm mỗi công ty đang tuyển.";
+    ViewData["Canonical"] = path;
+    ViewData["JsonLd"] = new object[]
+    {
+        SeoSchema.Breadcrumb(SeoHelper.BaseUrl(Configuration, Context.Request), ("Trang chủ", "/"), ("Công ty", "/Companies"))
+    };
+}
+
+<section class="ut-section pt-4">
+    <div class="ut-page-head">
+        <div>
+            <h1 class="ut-page-title">Công ty tuyển dụng sinh viên</h1>
+            <p class="ut-page-sub">@Model.TotalCount công ty đã được quản trị viên xác minh. Chọn một công ty đang tuyển để xem các vị trí của họ.</p>
+        </div>
+    </div>
+
+    @if (Model.Companies.Count == 0)
+    {
+        <div class="ut-empty">
+            <i class="bi bi-buildings" aria-hidden="true"></i>
+            <p class="mb-0">Chưa có công ty nào được xác minh.</p>
+        </div>
+    }
+    else
+    {
+        <div class="ut-grid-2">
+            @foreach (var company in Model.Companies)
+            {
+                <article class="ut-card ut-company">
+                    @if (!string.IsNullOrWhiteSpace(company.LogoUrl))
+                    {
+                        <img class="ut-job-logo" src="@company.LogoUrl" alt="" />
+                    }
+                    else
+                    {
+                        <span class="ut-tile ut-tile-solid" aria-hidden="true">@company.Initials</span>
+                    }
+                    <div class="flex-grow-1 min-w-0">
+                        <h2 class="ut-company-name">
+                            @if (company.OpenJobCount > 0)
+                            {
+                                <a asp-controller="Jobs" asp-action="Index" asp-route-q="@company.Name">@company.Name</a>
+                            }
+                            else
+                            {
+                                @company.Name
+                            }
+                        </h2>
+                        <small>@company.IndustryName, @SeoHelper.PlaceName(company.ProvinceName)</small>
+                    </div>
+                    @if (company.OpenJobCount > 0)
+                    {
+                        <span class="ut-badge ut-badge-blue">@company.OpenJobCount việc làm</span>
+                    }
+                    else
+                    {
+                        <small>Chưa có tin</small>
+                    }
+                </article>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="ut-pagination" aria-label="Phân trang danh sách công ty">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.CurrentPage)
+                    {
+                        <span class="active" aria-current="page">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Companies" asp-action="Index" asp-route-page="@(i > 1 ? i : null)">@i</a>
+                    }
+                }
+            </nav>
+        }
+    }
+</section>

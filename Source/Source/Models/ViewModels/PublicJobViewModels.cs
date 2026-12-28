@@ -1,5 +1,6 @@
 ﻿using Source.Constants;
 using Source.Models.Entities;
+using Source.Models.Search;
 using Source.Utilities;
 
 namespace Source.Models.ViewModels
@@ -28,6 +29,45 @@ namespace Source.Models.ViewModels
 
         // Độ phù hợp với CV mặc định (chỉ có khi đang lọc theo CV; null nếu không).
         public CvMatchInfo? CvMatch { get; init; }
+
+        private const int MaxVisibleSkills = 3;
+
+        // Dựng thẻ từ tin đã nạp kèm công ty, ngành, tỉnh, nội dung và kỹ năng (SearchPagedAsync).
+        public static PublicJobCardViewModel From(JobPosting posting, string lang, CvMatchInfo? cvMatch = null)
+        {
+            ResolvedJobPostingContent content = JobPostingLocalizationHelper.ResolveContent(posting, lang);
+            string companyName = lang == LanguageCodes.English && !string.IsNullOrWhiteSpace(posting.Company?.NameEn)
+                ? posting.Company.NameEn
+                : (posting.Company?.NameVi ?? "Doanh nghiệp");
+
+            List<string> orderedSkills = posting.JobPostingSkills
+                .Where(js => js.Skill != null && js.Skill.IsActive)
+                .OrderByDescending(js => js.IsRequired)
+                .ThenBy(js => js.Skill.Name)
+                .Select(js => js.Skill.Name)
+                .ToList();
+
+            return new PublicJobCardViewModel
+            {
+                Id = posting.Id,
+                CompanyId = posting.CompanyId,
+                Title = content.Title,
+                CompanyName = companyName,
+                CompanyInitials = PublicJobDetailViewModel.BuildInitials(posting.Company?.ShortName ?? companyName),
+                CompanyLogoUrl = posting.Company?.LogoUrl,
+                IndustryName = JobPostingLocalizationHelper.GetIndustryName(posting.Industry, lang),
+                ProvinceName = posting.ProvinceCodeNavigation?.Name ?? "—",
+                JobTypeLabel = JobPostingLocalizationHelper.GetJobTypeLabel(posting.JobType, lang),
+                WorkModeLabel = JobPostingLocalizationHelper.GetWorkModeLabel(posting.WorkMode, lang),
+                SalaryDisplay = JobPostingLocalizationHelper.FormatSalary(posting, lang),
+                ApplicationDeadline = posting.ApplicationDeadline,
+                PublishedAt = posting.PublishedAt,
+                HasEnglishTranslation = content.HasEnglish,
+                HighlightSkills = orderedSkills.Take(MaxVisibleSkills).ToList(),
+                ExtraSkillCount = Math.Max(0, orderedSkills.Count - MaxVisibleSkills),
+                CvMatch = cvMatch
+            };
+        }
     }
 
     /// <summary>
@@ -43,6 +83,29 @@ namespace Source.Models.ViewModels
 
         // Tên các kỹ năng khớp (bắt buộc trước) để hiện trong tooltip.
         public List<string> MatchedSkillNames { get; init; } = new();
+
+        // Tính mức khớp của một tin với CV (trên dữ liệu đã nạp của thẻ tin).
+        public static CvMatchInfo From(JobPosting posting, CvMatchProfile cvData)
+        {
+            List<JobPostingSkill> activeSkills = posting.JobPostingSkills
+                .Where(js => js.Skill != null && js.Skill.IsActive)
+                .ToList();
+            List<JobPostingSkill> matched = activeSkills
+                .Where(js => cvData.SkillIds.Contains(js.SkillId))
+                .OrderByDescending(js => js.IsRequired)
+                .ThenBy(js => js.Skill.Name)
+                .ToList();
+
+            return new CvMatchInfo
+            {
+                MatchedSkillCount = matched.Count,
+                TotalSkillCount = activeSkills.Count,
+                MatchedRequiredCount = matched.Count(js => js.IsRequired),
+                RequiredSkillCount = activeSkills.Count(js => js.IsRequired),
+                MatchedTagCount = posting.JobPostingTags.Count(link => cvData.TagIds.Contains(link.TagId)),
+                MatchedSkillNames = matched.Select(js => js.Skill.Name).ToList()
+            };
+        }
     }
 
     /// <summary>
@@ -84,6 +147,9 @@ namespace Source.Models.ViewModels
         public List<Industry> Industries { get; init; } = new();
         public List<Province> Provinces { get; init; } = new();
         public List<RecruitmentTag> Tags { get; init; } = new();
+
+        // Ngành và tỉnh đang có tin, hiện dưới danh sách khi chưa lọc; null thì không hiện.
+        public LandingTopics? Topics { get; init; }
 
         public bool HasActiveFilters =>
             !string.IsNullOrWhiteSpace(Keyword)
