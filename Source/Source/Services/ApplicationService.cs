@@ -72,6 +72,7 @@ namespace Source.Services
             return applications;
         }
 
+        // Lấy hồ sơ của sinh viên ở một tin, để biết đã nộp tin đó chưa.
         public Task<Application?> GetForPostingAsync(Guid studentProfileId, Guid jobPostingId) =>
             _applicationRepository.GetByStudentAndPostingAsync(studentProfileId, jobPostingId);
 
@@ -203,46 +204,71 @@ namespace Source.Services
             return newApplication;
         }
 
-        // Nhà tuyển dụng đổi trạng thái hồ sơ.
-        public async Task ChangeStatusAsync(Guid applicationId, byte newStatusId, Guid changedByUserId, string? note)
+        // Nhà tuyển dụng hoàn thành bước đang mở.
+        public async Task AdvanceAsync(Guid applicationId, byte expectedStep, Guid employerUserId, string? note)
         {
-            // Rút hồ sơ là quyền của sinh viên, đi qua hàm WithdrawAsync.
-            if (newStatusId == ApplicationStatusIds.Withdrawn)
-            {
-                throw new InvalidOperationException("Chỉ sinh viên mới được rút hồ sơ.");
-            }
-
+            // Bước 1: hồ sơ phải còn ở đúng bước người dùng đang thấy.
             Application application = await GetApplicationOrThrowAsync(applicationId);
-            if (newStatusId == ApplicationStatusIds.Offered && application.CurrentStatusId != newStatusId &&
-                await _interviewRepository.Query().AnyAsync(interview =>
-                    interview.ApplicationId == applicationId && interview.Status == InterviewStatuses.SlotsOffered))
+            EnsureStep(application, expectedStep);
+
+            // Bước 2: bước đang mở phải đủ điều kiện hoàn thành.
+            List<Interview> rounds = await _interviewRepository.GetByApplicationAsync(applicationId);
+            RecruitmentStage stage = RecruitmentFlow.GetStage(application.CurrentStatusId, rounds, DateTime.UtcNow);
+            if (RecruitmentFlow.NextStepForEmployer(stage) is not byte nextStep)
             {
-                throw new InvalidOperationException("Ứng viên chưa chọn giờ phỏng vấn. Hãy đợi xác nhận giờ hoặc hủy lịch trước khi gửi đề nghị nhận việc.");
+                throw new InvalidOperationException(RecruitmentFlow.GetBlockedReason(stage));
+            }
+            if (nextStep == ApplicationStatusIds.Offered && string.IsNullOrWhiteSpace(note))
+            {
+                throw new InvalidOperationException("Hãy viết lời đề nghị gửi ứng viên.");
             }
 
-            bool changed = await MoveToStatusAsync(application, newStatusId, changedByUserId, note);
-            if (changed)
-            {
-                await NotifyStatusChangedToStudentSafeAsync(application, newStatusId);
-            }
+            // Bước 3: mở bước kế tiếp.
+            await MoveToStatusAsync(application, nextStep, employerUserId, note);
+            await NotifyStatusChangedToStudentSafeAsync(application, nextStep);
         }
 
-        // Sinh viên rút hồ sơ.
-        public async Task WithdrawAsync(Guid applicationId, Guid studentProfileId, Guid studentUserId)
+        // Nhà tuyển dụng dừng hồ sơ.
+        public async Task RejectAsync(Guid applicationId, byte expectedStep, Guid employerUserId, string? reason)
         {
-            // Bước 1: hồ sơ phải thuộc về sinh viên.
             Application application = await GetApplicationOrThrowAsync(applicationId);
-            if (application.StudentProfileId != studentProfileId)
+            EnsureStep(application, expectedStep);
+            if (string.IsNullOrWhiteSpace(reason))
             {
-                throw new KeyNotFoundException("Không tìm thấy hồ sơ ứng tuyển.");
+                throw new InvalidOperationException("Hãy ghi lý do gửi ứng viên.");
             }
 
-            // Bước 2: chuyển sang "Đã rút hồ sơ".
-            bool changed = await MoveToStatusAsync(application, ApplicationStatusIds.Withdrawn, studentUserId, null);
-            if (changed)
+            await CancelOpenRoundsAsync(applicationId);
+            await MoveToStatusAsync(application, ApplicationStatusIds.Rejected, employerUserId, reason);
+            await NotifyStatusChangedToStudentSafeAsync(application, ApplicationStatusIds.Rejected);
+        }
+
+        // Sinh viên nhận lời đề nghị.
+        public async Task AcceptOfferAsync(Guid applicationId, Guid studentProfileId, Guid studentUserId)
+        {
+            Application application = await GetOwnApplicationOrThrowAsync(applicationId, studentProfileId);
+            if (application.CurrentStatusId != ApplicationStatusIds.Offered)
             {
-                await NotifyApplicationWithdrawnSafeAsync(application);
+                throw new InvalidOperationException("Hồ sơ này không có lời mời nhận việc đang chờ trả lời.");
             }
+
+            await MoveToStatusAsync(application, ApplicationStatusIds.Hired, studentUserId, null);
+            await NotifyStudentDecisionSafeAsync(application, "Ứng viên đã nhận lời", "đã nhận lời mời nhận việc cho vị trí");
+        }
+
+        // Sinh viên rút hồ sơ hoặc từ chối lời mời.
+        public async Task WithdrawAsync(Guid applicationId, byte expectedStep, Guid studentProfileId, Guid studentUserId, string? reason)
+        {
+            Application application = await GetOwnApplicationOrThrowAsync(applicationId, studentProfileId);
+            EnsureStep(application, expectedStep);
+            bool declinesOffer = application.CurrentStatusId == ApplicationStatusIds.Offered;
+
+            await CancelOpenRoundsAsync(applicationId);
+            await MoveToStatusAsync(application, ApplicationStatusIds.Withdrawn, studentUserId, reason);
+            await NotifyStudentDecisionSafeAsync(
+                application,
+                declinesOffer ? "Ứng viên từ chối lời mời" : "Ứng viên đã rút hồ sơ",
+                declinesOffer ? "đã từ chối lời mời nhận việc cho vị trí" : "đã rút hồ sơ khỏi vị trí");
         }
 
         // ===== Các hàm phụ dùng nội bộ =====
@@ -258,29 +284,55 @@ namespace Source.Services
             return application;
         }
 
-        // Đổi trạng thái hồ sơ và ghi lịch sử (dùng chung cho nhà tuyển dụng và sinh viên).
-        // Trả về true nếu trạng thái thực sự thay đổi và đã lưu thành công.
-        private async Task<bool> MoveToStatusAsync(Application application, byte newStatusId, Guid changedByUserId, string? note)
+        // Tìm hồ sơ của chính sinh viên; hồ sơ của người khác coi như không có.
+        private async Task<Application> GetOwnApplicationOrThrowAsync(Guid applicationId, Guid studentProfileId)
         {
-            // Bước 1: hồ sơ đã ở trạng thái kết thúc (Đã tuyển / Từ chối / Đã rút) thì không đổi được nữa.
-            ApplicationStatus? currentStatus = await _statusRepository.GetByIdAsync(application.CurrentStatusId);
-            if (currentStatus != null && currentStatus.IsFinal)
+            Application application = await GetApplicationOrThrowAsync(applicationId);
+            if (application.StudentProfileId != studentProfileId)
             {
-                throw new InvalidOperationException("Hồ sơ đã kết thúc, không thể đổi trạng thái.");
+                throw new KeyNotFoundException("Không tìm thấy hồ sơ ứng tuyển.");
             }
+            return application;
+        }
 
-            // Bước 2: trạng thái mới phải tồn tại và khác trạng thái hiện tại.
-            ApplicationStatus? newStatus = await _statusRepository.GetByIdAsync(newStatusId);
-            if (newStatus == null)
+        // Hồ sơ phải đang mở và còn ở đúng bước người dùng nhìn thấy lúc bấm.
+        private static void EnsureStep(Application application, byte expectedStep)
+        {
+            if (!RecruitmentFlow.IsOpen(application.CurrentStatusId))
             {
-                throw new ArgumentException("Trạng thái không hợp lệ.");
+                throw new InvalidOperationException("Hồ sơ đã kết thúc, không thể thay đổi.");
             }
-            if (newStatusId == application.CurrentStatusId)
+            if (application.CurrentStatusId != expectedStep)
             {
-                return false;   // không thay đổi gì
+                throw new InvalidOperationException($"Hồ sơ đã sang bước {RecruitmentFlow.StepName(application.CurrentStatusId)}. Hãy xem lại trước khi thao tác.");
             }
+        }
 
-            // Bước 3: ghi dòng lịch sử (từ trạng thái cũ sang trạng thái mới).
+        // Hồ sơ dừng thì lịch phỏng vấn đang chờ cũng hủy theo. Lưu cùng lúc với trạng thái hồ sơ.
+        private async Task CancelOpenRoundsAsync(Guid applicationId)
+        {
+            List<Interview> rounds = await _interviewRepository.Query()
+                .Include(round => round.SelectedSlot)
+                .Where(round => round.ApplicationId == applicationId
+                    && (round.Status == InterviewStatuses.SlotsOffered || round.Status == InterviewStatuses.Scheduled))
+                .ToListAsync();
+
+            // Vòng vừa ghi kết quả trong cùng thao tác đã đổi trong bộ nhớ nên phải kiểm tra lại IsActive.
+            foreach (Interview round in rounds.Where(round => round.IsActive))
+            {
+                round.Status = InterviewStatuses.Cancelled;
+                round.UpdatedAt = DateTime.UtcNow;
+                if (round.SelectedSlot != null)
+                {
+                    round.SelectedSlot.IsBooked = false;
+                }
+            }
+        }
+
+        // Đổi trạng thái hồ sơ và ghi lịch sử. Nơi gọi phải kiểm tra luật chuyển bước trước.
+        private async Task MoveToStatusAsync(Application application, byte newStatusId, Guid changedByUserId, string? note)
+        {
+            // Bước 1: ghi dòng lịch sử (từ trạng thái cũ sang trạng thái mới).
             DateTime now = DateTime.UtcNow;
             ApplicationStatusHistory history = new ApplicationStatusHistory();
             history.ApplicationId = application.Id;
@@ -291,13 +343,12 @@ namespace Source.Services
             history.Note = TextHelper.TrimOrNull(note);
             await _historyRepository.AddAsync(history);
 
-            // Bước 4: cập nhật trạng thái hiện tại của hồ sơ (bản sao của dòng lịch sử mới nhất).
+            // Bước 2: cập nhật trạng thái hiện tại của hồ sơ (bản sao của dòng lịch sử mới nhất).
             application.CurrentStatusId = newStatusId;
             application.LastStatusChangedAt = now;
 
-            // Bước 5: lưu cả 2 thay đổi trong một transaction.
+            // Bước 3: lưu tất cả thay đổi trong một transaction.
             await _applicationRepository.SaveChangesAsync();
-            return true;
         }
 
         // ===== Các hàm gửi thông báo an toàn (không làm hỏng nghiệp vụ chính) =====
@@ -324,20 +375,11 @@ namespace Source.Services
             }
         }
 
+        // Báo cho sinh viên khi hồ sơ đổi bước. Lỗi gửi thông báo chỉ ghi log, không làm hỏng thao tác chính.
         private async Task NotifyStatusChangedToStudentSafeAsync(Application application, byte newStatusId)
         {
             try
             {
-                // Khi InterviewService.CreateAsync tự chuyển trạng thái sang Interviewing kèm lịch SlotsOffered,
-                // InterviewService sẽ gửi riêng thông báo interview_slots_offered để tránh bắn trùng 2 chuông.
-                if (newStatusId == ApplicationStatusIds.Interviewing &&
-                    await _interviewRepository.Query().AnyAsync(interview =>
-                        interview.ApplicationId == application.Id &&
-                        interview.Status == InterviewStatuses.SlotsOffered))
-                {
-                    return;
-                }
-
                 StudentProfile? student = await _studentProfileRepository.GetByIdAsync(application.StudentProfileId);
                 if (student == null)
                 {
@@ -345,13 +387,13 @@ namespace Source.Services
                 }
 
                 string jobTitle = await GetJobTitleAsync(application.JobPostingId);
-                string statusLabel = GetStatusLabel(newStatusId);
+                (string title, string body) = DescribeForStudent(newStatusId, jobTitle);
 
                 await _notificationService.CreateAsync(
                     student.UserId,
                     NotificationTypes.ApplicationStatusChanged,
-                    "Cập nhật trạng thái hồ sơ",
-                    $"Hồ sơ ứng tuyển vị trí \"{jobTitle}\" đã chuyển sang trạng thái \"{statusLabel}\".",
+                    title,
+                    body,
                     $"/StudentApplications/Details/{application.Id}",
                     NotificationEntityTypes.Application,
                     application.Id);
@@ -365,7 +407,9 @@ namespace Source.Services
             }
         }
 
-        private async Task NotifyApplicationWithdrawnSafeAsync(Application application)
+        // Báo cho nhà tuyển dụng khi sinh viên nhận lời, từ chối lời mời hoặc rút hồ sơ.
+        // Gửi cho mọi nhà tuyển dụng đang hoạt động của công ty; lỗi chỉ ghi log.
+        private async Task NotifyStudentDecisionSafeAsync(Application application, string title, string action)
         {
             try
             {
@@ -379,8 +423,8 @@ namespace Source.Services
                 await NotifyActiveRecruitersAsync(
                     posting.CompanyId,
                     NotificationTypes.ApplicationStatusChanged,
-                    "Ứng viên đã rút hồ sơ",
-                    $"Một ứng viên đã rút hồ sơ khỏi vị trí \"{jobTitle}\".",
+                    title,
+                    $"Một ứng viên {action} \"{jobTitle}\".",
                     $"/EmployerApplications/Details/{application.Id}",
                     application.Id);
             }
@@ -388,11 +432,12 @@ namespace Source.Services
             {
                 _logger.LogWarning(
                     ex,
-                    "Không tạo được thông báo rút hồ sơ cho đơn {ApplicationId}.",
+                    "Không tạo được thông báo quyết định của ứng viên cho đơn {ApplicationId}.",
                     application.Id);
             }
         }
 
+        // Lấy các thành viên đang hoạt động của công ty rồi tạo cho mỗi người một thông báo.
         private async Task NotifyActiveRecruitersAsync(
             Guid companyId,
             string type,
@@ -424,12 +469,14 @@ namespace Source.Services
             }
         }
 
+        // Lấy tên tin tuyển dụng để đưa vào nội dung thông báo.
         private async Task<string> GetJobTitleAsync(Guid jobPostingId)
         {
             JobPosting? posting = await _jobPostingRepository.GetDetailAsync(jobPostingId);
             return posting == null ? "tin tuyển dụng" : ResolveJobTitle(posting);
         }
 
+        // Lấy tiêu đề tiếng Việt của tin, chưa có nội dung thì dùng cụm từ chung.
         private static string ResolveJobTitle(JobPosting posting)
         {
             string rawTitle = posting.JobPostingTranslations.Count > 0
@@ -439,6 +486,7 @@ namespace Source.Services
             return TruncateText(rawTitle, 120);
         }
 
+        // Cắt chữ quá dài và thêm dấu ba chấm.
         private static string TruncateText(string value, int maxLength)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -452,16 +500,18 @@ namespace Source.Services
                 : string.Concat(trimmed.AsSpan(0, maxLength - 1), "…");
         }
 
-        private static string GetStatusLabel(byte statusId) => statusId switch
+        // Tiêu đề và nội dung thông báo cho sinh viên khi hồ sơ đổi bước.
+        private static (string Title, string Body) DescribeForStudent(byte statusId, string jobTitle) => statusId switch
         {
-            ApplicationStatusIds.Submitted => "Đã nộp",
-            ApplicationStatusIds.Reviewing => "Đang xem xét",
-            ApplicationStatusIds.Interviewing => "Đang phỏng vấn",
-            ApplicationStatusIds.Offered => "Đề nghị nhận việc",
-            ApplicationStatusIds.Hired => "Đã tuyển",
-            ApplicationStatusIds.Rejected => "Từ chối",
-            ApplicationStatusIds.Withdrawn => "Đã rút hồ sơ",
-            _ => "Đã cập nhật"
+            ApplicationStatusIds.Reviewing => ("Hồ sơ đang được xem xét",
+                $"Nhà tuyển dụng đã nhận hồ sơ của bạn cho vị trí \"{jobTitle}\" và đang xem xét."),
+            ApplicationStatusIds.Interviewing => ("Hồ sơ của bạn đã đạt",
+                $"Hồ sơ cho vị trí \"{jobTitle}\" đã đạt và sang bước Phỏng vấn. Bạn sẽ nhận khung giờ để chọn."),
+            ApplicationStatusIds.Offered => ("Bạn có lời mời nhận việc",
+                $"Nhà tuyển dụng mời bạn nhận việc ở vị trí \"{jobTitle}\". Hãy mở đơn để đọc lời mời và trả lời."),
+            ApplicationStatusIds.Rejected => ("Hồ sơ đã dừng",
+                $"Hồ sơ cho vị trí \"{jobTitle}\" không đi tiếp. Mở đơn để xem lý do từ nhà tuyển dụng."),
+            _ => ("Cập nhật trạng thái hồ sơ", $"Hồ sơ cho vị trí \"{jobTitle}\" vừa được cập nhật.")
         };
     }
 }

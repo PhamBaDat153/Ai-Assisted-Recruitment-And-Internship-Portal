@@ -1,0 +1,258 @@
+@* Việc phải làm trong bước đang mở, phía nhà tuyển dụng. Mỗi lúc chỉ một nút chính: nút hoàn thành bước. *@
+@using Source.Models.Entities
+@using Source.Utilities
+@model ApplicationDetailViewModel
+@{
+    var application = Model.Application;
+    var stage = Model.Stage;
+    var round = Model.Round;
+    byte step = Model.Step;
+    string name = application.StudentProfile.FullName;
+    string changedAt = RecruitmentFlowDisplay.Time(application.LastStatusChangedAt);
+    var slot = round?.SelectedSlot;
+    string slotDay = slot is null ? "" : InterviewDisplay.FormatDay(VietnamTime.FromUtc(slot.StartAt));
+    string slotTime = slot is null ? "" : $"{VietnamTime.FromUtc(slot.StartAt):HH:mm} đến {VietnamTime.FromUtc(slot.EndAt):HH:mm}";
+    string version = round is null ? "" : Convert.ToBase64String(round.RowVersion);
+    var meeting = round is null ? null : InterviewDisplay.SafeMeetingUrl(round.MeetingUrl);
+    bool isRejected = application.CurrentStatusId == ApplicationStatusIds.Rejected;
+    bool failed = round is { Status: InterviewStatuses.Completed, Outcome: InterviewOutcomes.Fail };
+    bool noShow = stage == RecruitmentStage.WaitingInvitation && round?.Status == InterviewStatuses.NoShow;
+
+    (string title, string lead) = stage switch
+    {
+        RecruitmentStage.WaitingReceive => ("Nhận hồ sơ để bắt đầu xem xét",
+            $"{name} nộp hồ sơ lúc {RecruitmentFlowDisplay.Time(application.SubmittedAt)}. Khi bạn nhận, ứng viên được báo hồ sơ đang được xem xét."),
+        RecruitmentStage.WaitingReview => ("Đọc CV rồi kết luận hồ sơ",
+            "Kết luận Đạt thì bước Phỏng vấn mới mở."),
+        RecruitmentStage.WaitingInvitation when noShow => ($"Ứng viên vắng mặt ở vòng {round!.RoundNumber}",
+            "Mời lại bằng một vòng mới, hoặc từ chối hồ sơ. Bước này xong khi vòng phỏng vấn gần nhất có kết quả Đạt."),
+        RecruitmentStage.WaitingInvitation => ("Mời ứng viên phỏng vấn",
+            $"Gửi vài khung giờ để {name} chọn. Bước này xong khi vòng phỏng vấn gần nhất có kết quả Đạt."),
+        RecruitmentStage.WaitingSlot => ("Chờ ứng viên chọn giờ phỏng vấn",
+            $"Đã gửi {round!.InterviewSlots.Count} khung giờ. Bạn sẽ nhận thông báo ngay khi ứng viên chọn."),
+        RecruitmentStage.SlotsExpired => ("Các khung giờ đã qua",
+            "Ứng viên chưa chọn khung giờ nào. Gửi khung giờ mới để tiếp tục bước này."),
+        RecruitmentStage.WaitingInterview => ($"Phỏng vấn lúc {VietnamTime.FromUtc(slot!.StartAt):HH:mm}, {slotDay}",
+            "Ứng viên đã xác nhận giờ. Phần ghi kết quả mở khi buổi phỏng vấn bắt đầu."),
+        RecruitmentStage.WaitingResult => ($"Ghi kết quả phỏng vấn vòng {round!.RoundNumber}",
+            "Buổi phỏng vấn đã tới giờ. Bước Đề nghị nhận việc chỉ mở khi kết quả là Đạt."),
+        RecruitmentStage.InterviewPassed => ($"Vòng {round!.RoundNumber} đạt, gửi đề nghị nhận việc",
+            "Bước Phỏng vấn đã đủ điều kiện hoàn thành. Nếu cần kiểm tra thêm, bạn mời ứng viên vào vòng tiếp theo."),
+        RecruitmentStage.WaitingAnswer => ("Chờ ứng viên trả lời đề nghị",
+            $"Đã gửi lúc {changedAt}. Chỉ ứng viên mới hoàn thành được bước này."),
+        RecruitmentStage.Hired => ($"Đã tuyển {name}",
+            $"Hoàn tất lúc {changedAt}. Hồ sơ chỉ còn để xem."),
+        _ => isRejected
+            ? ($"Hồ sơ dừng ở bước {RecruitmentFlow.StepName(step)}", $"{(failed ? $"Kết quả vòng {round!.RoundNumber} là Không đạt. " : "")}Hồ sơ bị từ chối lúc {changedAt} và không mở lại được.")
+            : (step == ApplicationStatusIds.Offered ? "Ứng viên từ chối lời mời" : "Ứng viên đã rút hồ sơ", $"Hồ sơ dừng ở bước {RecruitmentFlow.StepName(step)} lúc {changedAt}. Các bước sau không mở.")
+    };
+
+    // Bốn việc trong một vòng phỏng vấn, cũng đi lần lượt. Số việc đã xong của vòng đang xét:
+    int roundDone = stage switch
+    {
+        RecruitmentStage.WaitingSlot or RecruitmentStage.SlotsExpired => 1,
+        RecruitmentStage.WaitingInterview => 2,
+        RecruitmentStage.WaitingResult => 3,
+        RecruitmentStage.InterviewPassed => 4,
+        _ => 0
+    };
+    var roundTasks = new[] { "Gửi khung giờ", "Ứng viên chọn giờ", "Phỏng vấn", "Ghi kết quả" };
+    bool showRound = step == ApplicationStatusIds.Interviewing && RecruitmentFlow.IsOpen(application.CurrentStatusId) && !noShow;
+    bool canReject = RecruitmentFlow.IsOpen(application.CurrentStatusId);
+    string rejectLabel = stage == RecruitmentStage.WaitingAnswer ? "Thu hồi đề nghị" : "Từ chối hồ sơ";
+}
+
+<h2 class="rf-title">@title</h2>
+<p class="rf-lead">@lead</p>
+
+@if (showRound)
+{
+    <div class="rf-round" id="interviews">
+        <div class="rf-round-top">
+            <div class="rf-round-head">
+                <strong>@(round is null ? "Vòng 1" : $"Vòng {round.RoundNumber}: {round.Title}")</strong>
+                @if (round is not null)
+                {
+                    <span>@InterviewDisplay.GetModeLabel(round.Mode), @round.DurationMinutes phút</span>
+                }
+            </div>
+            <ol class="rf-tasks" aria-label="Các việc của vòng phỏng vấn">
+                @for (int index = 0; index < roundTasks.Length; index++)
+                {
+                    bool done = index < roundDone, now = index == roundDone;
+                    <li class="@(done ? "is-done" : now ? "is-current" : "")" aria-current="@(now ? "step" : null)">
+                        @if (done)
+                        {
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        }
+                        else if (!now)
+                        {
+                            <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                        }
+                        @roundTasks[index]
+                    </li>
+                }
+            </ol>
+        </div>
+
+        @if (stage is RecruitmentStage.WaitingSlot or RecruitmentStage.SlotsExpired)
+        {
+            <ul class="rf-round-body rf-slots" aria-label="Khung giờ đã gửi">
+                @foreach (var offered in round!.InterviewSlots.OrderBy(item => item.StartAt))
+                {
+                    <li class="@(offered.StartAt <= DateTime.UtcNow ? "is-past" : "")">@VietnamTime.FromUtc(offered.StartAt).ToString("dd/MM, HH:mm") đến @VietnamTime.FromUtc(offered.EndAt).ToString("HH:mm")</li>
+                }
+            </ul>
+        }
+        else if (stage is RecruitmentStage.WaitingInterview or RecruitmentStage.WaitingResult)
+        {
+            var start = VietnamTime.FromUtc(slot!.StartAt);
+            <div class="rf-round-body">
+                <div class="rf-when">
+                    <span class="rf-date" aria-hidden="true"><b>@start.ToString("dd")</b><small>Th @start.Month</small></span>
+                    <div>
+                        <strong>@slotDay</strong>
+                        <span>@slotTime@(round!.Mode == InterviewModes.Onsite && !string.IsNullOrWhiteSpace(round.Location) ? ", " + round.Location : "")</span>
+                    </div>
+                    @if (meeting is not null)
+                    {
+                        <a class="btn btn-outline-secondary" href="@meeting" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video" aria-hidden="true"></i> Vào phòng họp</a>
+                    }
+                </div>
+
+                @if (stage == RecruitmentStage.WaitingResult)
+                {
+                    <form method="post" asp-action="RecordResult" asp-route-id="@application.Id" id="result-form" class="rf-result" data-rf-form data-rf-result>
+                        <input type="hidden" name="interviewId" value="@round.Id" />
+                        <input type="hidden" name="version" value="@version" />
+                        <fieldset>
+                            <legend class="rf-field">Kết quả</legend>
+                            <div class="rf-options">
+                                <label class="rf-option">
+                                    <input type="radio" name="outcome" value="@InterviewOutcomes.Pass" required />
+                                    <span><strong>Đạt</strong><small>Mở bước Đề nghị nhận việc.</small></span>
+                                </label>
+                                <label class="rf-option">
+                                    <input type="radio" name="outcome" value="@InterviewOutcomes.Fail" />
+                                    <span><strong>Không đạt</strong><small>Hồ sơ dừng tại đây, kèm lý do gửi ứng viên.</small></span>
+                                </label>
+                                <label class="rf-option">
+                                    <input type="radio" name="outcome" value="@InterviewResultInput.NoShow" />
+                                    <span><strong>Vắng mặt</strong><small>Bạn mời lại vòng mới hoặc từ chối hồ sơ.</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+                        <div data-rf-fail>
+                            <label class="rf-field" for="fail-reason">Lý do gửi ứng viên</label>
+                            <textarea class="form-control" id="fail-reason" name="reason" rows="3" maxlength="1000"></textarea>
+                        </div>
+                        <div>
+                            <label class="rf-field" for="feedback">Nhận xét nội bộ, ứng viên không thấy</label>
+                            <textarea class="form-control" id="feedback" name="feedback" rows="3" maxlength="2000"></textarea>
+                        </div>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (stage == RecruitmentStage.WaitingReview)
+{
+    <form method="post" asp-action="Advance" asp-route-id="@application.Id" id="advance-form" class="rf-form" data-rf-form>
+        <input type="hidden" name="step" value="@step" />
+        <label class="rf-field" for="review-note">Ghi chú gửi ứng viên, không bắt buộc</label>
+        <textarea class="form-control" id="review-note" name="note" rows="3" maxlength="1000"></textarea>
+    </form>
+}
+else if (stage == RecruitmentStage.InterviewPassed)
+{
+    <form method="post" asp-action="Advance" asp-route-id="@application.Id" id="advance-form" class="rf-form" data-rf-form>
+        <input type="hidden" name="step" value="@step" />
+        <label class="rf-field" for="offer-note">Lời đề nghị gửi ứng viên</label>
+        <textarea class="form-control" id="offer-note" name="note" rows="4" maxlength="1000" required
+                  placeholder="VD: Mời bạn thực tập từ 11/01/2027, trợ cấp 7.000.000 đồng mỗi tháng. Bạn trả lời trước 05/01/2027 nhé."></textarea>
+        <p class="rf-help">Ghi rõ ngày bắt đầu, mức lương hoặc trợ cấp và hạn trả lời. Tối đa 1.000 ký tự, gửi rồi không sửa được.</p>
+    </form>
+}
+else if (stage == RecruitmentStage.WaitingReceive)
+{
+    <form method="post" asp-action="Advance" asp-route-id="@application.Id" id="advance-form" data-rf-form>
+        <input type="hidden" name="step" value="@step" />
+    </form>
+}
+else if (stage is RecruitmentStage.WaitingAnswer or RecruitmentStage.Stopped && !string.IsNullOrWhiteSpace(Model.LatestNote))
+{
+    <blockquote class="rf-quote">@Model.LatestNote</blockquote>
+    @if (stage == RecruitmentStage.Stopped)
+    {
+        <p class="rf-help">@(isRejected ? "Đây là lý do ứng viên nhận được." : "Đây là lời nhắn của ứng viên.")</p>
+    }
+}
+
+<div class="rf-foot">
+    <div class="rf-actions">
+        @switch (stage)
+        {
+            case RecruitmentStage.WaitingReceive:
+                <button class="btn btn-primary" type="submit" form="advance-form">Nhận hồ sơ</button>
+                break;
+            case RecruitmentStage.WaitingReview:
+                <button class="btn btn-primary" type="submit" form="advance-form">Đạt, sang bước Phỏng vấn</button>
+                break;
+            case RecruitmentStage.WaitingInvitation:
+                <a class="btn btn-primary" asp-action="Schedule" asp-route-id="@application.Id"><i class="bi bi-calendar-plus" aria-hidden="true"></i> @(noShow ? "Mời lại" : "Gửi khung giờ")</a>
+                break;
+            case RecruitmentStage.SlotsExpired:
+                <a class="btn btn-primary" asp-action="Schedule" asp-route-id="@application.Id" asp-route-interviewId="@round!.Id"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Gửi khung giờ mới</a>
+                break;
+            case RecruitmentStage.WaitingSlot:
+            case RecruitmentStage.WaitingInterview:
+                <a class="btn btn-outline-secondary" asp-action="Schedule" asp-route-id="@application.Id" asp-route-interviewId="@round!.Id">@(stage == RecruitmentStage.WaitingSlot ? "Đổi khung giờ" : "Đổi lịch")</a>
+                break;
+            case RecruitmentStage.WaitingResult:
+                <button class="btn btn-primary" type="submit" form="result-form">Lưu kết quả</button>
+                break;
+            case RecruitmentStage.InterviewPassed:
+                <button class="btn btn-primary" type="submit" form="advance-form"><i class="bi bi-send" aria-hidden="true"></i> Gửi đề nghị nhận việc</button>
+                <a class="btn btn-outline-secondary" asp-action="Schedule" asp-route-id="@application.Id">Thêm vòng phỏng vấn</a>
+                break;
+            case RecruitmentStage.WaitingAnswer:
+            case RecruitmentStage.Hired:
+                <a class="btn btn-outline-secondary" asp-controller="Messages" asp-action="Index" asp-route-applicationId="@application.Id"><i class="bi bi-chat-dots" aria-hidden="true"></i> Nhắn tin cho ứng viên</a>
+                break;
+            default:
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-jobId="@application.JobPostingId">Về danh sách ứng viên</a>
+                break;
+        }
+        @if (stage is RecruitmentStage.WaitingSlot or RecruitmentStage.SlotsExpired or RecruitmentStage.WaitingInterview)
+        {
+            <form method="post" asp-action="CancelInterview" asp-route-id="@application.Id" data-rf-form data-rf-confirm="Hủy vòng phỏng vấn này? Ứng viên sẽ thấy vòng đã bị hủy.">
+                <input type="hidden" name="interviewId" value="@round!.Id" />
+                <input type="hidden" name="version" value="@version" />
+                <button type="submit" class="btn btn-outline-secondary">Hủy vòng này</button>
+            </form>
+        }
+    </div>
+    @if (canReject)
+    {
+        <button type="button" class="rf-stop" data-rf-open="reject-dialog"><i class="bi bi-slash-circle" aria-hidden="true"></i> @rejectLabel</button>
+    }
+</div>
+
+@if (canReject)
+{
+    <dialog class="rf-dialog" id="reject-dialog" aria-labelledby="reject-title">
+        <form method="post" asp-action="Reject" asp-route-id="@application.Id" data-rf-form>
+            <input type="hidden" name="step" value="@step" />
+            <h2 class="rf-title" id="reject-title">@rejectLabel</h2>
+            <p class="rf-lead">Hồ sơ của @name dừng ở bước @RecruitmentFlow.StepName(step) và không mở lại được.@(showRound && round?.IsActive == true ? " Lịch phỏng vấn đang chờ sẽ bị hủy." : "")</p>
+            <label class="rf-field" for="reject-reason">Lý do gửi ứng viên</label>
+            <textarea class="form-control" id="reject-reason" name="reason" rows="4" maxlength="1000" required></textarea>
+            <div class="rf-dialog-actions">
+                <button type="button" class="btn btn-outline-secondary" data-rf-close>Để sau</button>
+                <button type="submit" class="btn btn-danger">@rejectLabel</button>
+            </div>
+        </form>
+    </dialog>
+}

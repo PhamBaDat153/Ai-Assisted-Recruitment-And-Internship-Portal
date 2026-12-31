@@ -213,6 +213,7 @@ namespace Source.Services
             return oldStoragePath;
         }
 
+        // Kiểm tra tiêu đề CV: bắt buộc, tối đa 150 ký tự. Trả về tiêu đề đã cắt khoảng trắng.
         private static string ValidateTitle(string? title)
         {
             if (string.IsNullOrWhiteSpace(title))
@@ -227,6 +228,7 @@ namespace Source.Services
             return trimmed;
         }
 
+        // Kiểm tra ngôn ngữ CV chỉ là vi hoặc en.
         private static string ValidateLanguage(string? languageCode)
         {
             string code = (languageCode ?? string.Empty).Trim().ToLowerInvariant();

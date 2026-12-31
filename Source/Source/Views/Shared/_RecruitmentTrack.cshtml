@@ -1,0 +1,38 @@
+@* Đường 5 bước của quy trình tuyển dụng, dùng chung cho nhà tuyển dụng và sinh viên.
+   Nội dung bước đang mở lấy từ partial _StepPanel của trang gọi. Trang gọi nạp css/recruitment-flow.css. *@
+@model RecruitmentTrackViewModel
+
+<section class="rf" id="flow" aria-label="Quy trình tuyển dụng">
+    <ol class="rf-track">
+        @foreach (var step in Model.Steps)
+        {
+            bool isOpen = step.Number == Model.Panel.Step;
+            (string css, string icon, string state) = step.State switch
+            {
+                TrackStepState.Done => ("is-done", "bi-check-lg", "đã xong"),
+                TrackStepState.Skipped => ("is-skipped", "bi-dash-lg", "đã bỏ qua"),
+                TrackStepState.Current => ("is-current", "", "đang mở"),
+                TrackStepState.Stopped => ("is-stopped", "bi-x-lg", "đã dừng"),
+                _ => ("is-locked", "bi-lock-fill", "đang khóa")
+            };
+            <li class="rf-step @css @(isOpen ? "is-open" : "")" style="--rf-col: @step.Number" aria-current="@(isOpen ? "step" : null)">
+                <div class="rf-head">
+                    <span class="rf-dot" aria-hidden="true">@if (icon.Length > 0)
+                    {<i class="bi @icon"></i>}
+                    else
+                    {@step.Number}</span>
+                    <div class="rf-label">
+                        <strong>@step.Name<span class="visually-hidden"> (@state)</span></strong>
+                        <span class="rf-hint">@step.Hint</span>
+                    </div>
+                </div>
+                @if (isOpen)
+                {
+                    <div class="rf-panel">
+                        <partial name="@Model.PanelView" model="Model.Panel" />
+                    </div>
+                }
+            </li>
+        }
+    </ol>
+</section>

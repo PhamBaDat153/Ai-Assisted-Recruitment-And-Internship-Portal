@@ -4,13 +4,28 @@
 @{
     ViewData["Title"] = "Đơn đã nộp";
     ViewData["WorkspaceSection"] = "applications";
+    var now = DateTime.UtcNow;
+    var items = Model
+        .Select(application => (Application: application, Stage: RecruitmentFlow.GetStage(application.CurrentStatusId, application.Interviews, now)))
+        .ToList();
+    int waitingForMe = items.Count(item => RecruitmentFlow.IsStudentTurn(item.Stage));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recruitment-flow.css" asp-append-version="true" />
 }
 
 <div class="ut-shell ws-shell">
     <partial name="_StudentWorkspaceRail" />
     <div class="ut-main">
         <div class="ut-page-head">
-            <h1 class="ut-page-title">Đơn đã nộp</h1>
+            <div>
+                <h1 class="ut-page-title">Đơn đã nộp</h1>
+                @if (Model.Count > 0)
+                {
+                    <p class="ut-page-sub">@(waitingForMe > 0 ? $"{waitingForMe} đơn đang chờ bạn" : "Không có đơn nào đang chờ bạn")</p>
+                }
+            </div>
             <a class="ut-btn ut-btn-outline" asp-controller="Jobs" asp-action="Index">Tìm việc làm</a>
         </div>
         @if (Model.Count == 0)
@@ -19,28 +34,33 @@
         }
         else
         {
-            <div class="ut-card table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr><th scope="col">Vị trí</th><th scope="col">Ngày nộp</th><th scope="col">Trạng thái</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td>
-                                    <a class="fw-semibold" asp-action="Details" asp-route-id="@item.Id">
-                                        @JobPostingLocalizationHelper.ResolveContent(item.JobPosting, LanguageCodes.Vietnamese).Title
-                                    </a>
-                                    <div class="small text-muted">@item.JobPosting.Company?.NameVi</div>
-                                </td>
-                                <td>@VietnamTime.FromUtc(item.SubmittedAt).ToString("dd/MM/yyyy")</td>
-                                <td><span class="badge text-bg-light border">@item.CurrentStatus.NameVi</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+            @* Đơn đang chờ sinh viên lên trước, còn lại giữ thứ tự mới nộp trước *@
+            <ul class="ut-card ws-apps">
+                @foreach (var (application, stage) in items.OrderByDescending(item => RecruitmentFlow.IsStudentTurn(item.Stage)))
+                {
+                    byte step = RecruitmentFlow.GetStep(application.CurrentStatusId, application.ApplicationStatusHistories);
+                    string title = JobPostingLocalizationHelper.ResolveContent(application.JobPosting, LanguageCodes.Vietnamese).Title;
+                    string? action = RecruitmentFlowDisplay.NextAction(stage, forStudent: true);
+                    <li>
+                        <div class="ws-app-job">
+                            <a asp-action="Details" asp-route-id="@application.Id">@title</a>
+                            <span>@application.JobPosting.Company?.NameVi</span>
+                            <span>Nộp @RecruitmentFlowDisplay.Day(application.SubmittedAt)</span>
+                        </div>
+                        <div class="ws-app-step">
+                            <partial name="_RecruitmentMini" model="RecruitmentMiniViewModel.Create(application)" />
+                            <strong>@(stage == RecruitmentStage.Stopped ? "Dừng ở " : "")@RecruitmentFlow.StepName(step)</strong>
+                            <span>@RecruitmentFlowDisplay.StageHint(application, stage, RecruitmentFlow.CurrentRound(application.Interviews), step, forStudent: true)</span>
+                        </div>
+                        <div class="ws-app-action">
+                            @if (action is not null)
+                            {
+                                <a class="ut-btn ut-btn-primary" asp-action="Details" asp-route-id="@application.Id" aria-label="@action: @title">@action</a>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
         }
     </div>
 </div>

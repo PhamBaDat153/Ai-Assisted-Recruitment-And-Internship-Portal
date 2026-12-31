@@ -11,6 +11,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/employer-applications.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/recruitment-flow.css" asp-append-version="true" />
 }
 
 <div class="page-heading">
@@ -19,13 +20,13 @@
         <div>
             <p class="eyebrow mb-1">Tuyển dụng</p>
             <h1 class="h3 mb-1">Ứng viên và đơn nộp</h1>
-            <p class="text-muted mb-0">Xếp hạng ứng viên theo điểm phù hợp đã đánh giá và xử lý hồ sơ ngay trên danh sách.</p>
+            <p class="text-muted mb-0">Mỗi hồ sơ đi lần lượt qua 5 bước. Danh sách cho biết hồ sơ nào đang đến lượt bạn.</p>
         </div>
     </div>
     <div class="heading-actions">
         @if (Model.SelectedPosting is not null && Model.Rows.Count > 0)
         {
-            <a class="btn btn-outline-secondary btn-sm" asp-action="ExportExcel" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-statusId="@Model.SelectedStatus" asp-route-sort="@Model.Sort"
+            <a class="btn btn-outline-secondary btn-sm" asp-action="ExportExcel" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-statusId="@Model.SelectedStatus" asp-route-stopped="@(Model.OnlyStopped ? "true" : null)" asp-route-mine="@(Model.OnlyMine ? "true" : null)" asp-route-sort="@Model.Sort"
                title="Xuất @Model.Rows.Count hồ sơ đang hiển thị và thống kê của tin"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Xuất Excel</a>
         }
         <a class="btn btn-outline-secondary btn-sm" asp-action="Interviews"><i class="bi bi-calendar2-week" aria-hidden="true"></i> Lịch phỏng vấn</a>
@@ -73,51 +74,58 @@ else
                         <option value="@EmployerApplicationsViewModel.SortOldest" selected="@(Model.Sort == EmployerApplicationsViewModel.SortOldest)">Nộp sớm nhất</option>
                     </select>
                 </div>
+                <label class="apl-mine">
+                    <input class="form-check-input" type="checkbox" name="mine" value="true" checked="@Model.OnlyMine" />
+                    Chỉ hồ sơ đến lượt bạn (@Model.MineTotal)
+                </label>
                 @if (Model.SelectedStatus.HasValue)
                 {
                     <input type="hidden" name="statusId" value="@Model.SelectedStatus" />
                 }
-                <noscript><button type="submit" class="btn btn-primary">Áp dụng</button></noscript>
+                @if (Model.OnlyStopped)
+                {
+                    <input type="hidden" name="stopped" value="true" />
+                }
+                <noscript><button class="btn btn-primary" type="submit">Xem</button></noscript>
             </form>
         </div>
     </section>
 
     @if (Model.SelectedPosting is not null)
     {
-        <section class="apl-metrics mb-3" aria-label="Tổng quan hồ sơ của tin">
-            <div class="apl-metric">
-                <div class="apl-metric-label">Tổng hồ sơ</div>
-                <div class="apl-metric-value">@Model.TotalCount</div>
-            </div>
-            <div class="apl-metric">
-                <div class="apl-metric-label">Chờ xử lý</div>
-                <div class="apl-metric-value">@Model.CountFor(ApplicationStatusIds.Submitted)</div>
-            </div>
-            <div class="apl-metric">
-                <div class="apl-metric-label">Đã có điểm phù hợp</div>
-                <div class="apl-metric-value">@Model.ScoredCount<small> / @Model.TotalCount</small></div>
-            </div>
-            <div class="apl-metric">
-                <div class="apl-metric-label">Điểm trung bình / cao nhất</div>
-                <div class="apl-metric-value">
-                    @(Model.AverageScore?.ToString("0.#") ?? "—")<small> / @(Model.TopScore?.ToString("0") ?? "—")</small>
-                </div>
-            </div>
-        </section>
-
-        <nav class="apl-tabs mb-3" aria-label="Lọc theo trạng thái">
-            <a class="apl-tab @(Model.SelectedStatus is null ? "active" : "")" aria-current="@(Model.SelectedStatus is null ? "page" : null)"
-               asp-action="Index" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-sort="@Model.Sort">
-                Tất cả <span class="apl-count">@Model.TotalCount</span>
+        string? mine = Model.OnlyMine ? "true" : null;
+        bool showAll = Model.SelectedStatus is null && !Model.OnlyStopped;
+        <nav class="apl-line mb-3" aria-label="Lọc theo bước">
+            <a class="apl-stop @(showAll ? "active" : "")" aria-current="@(showAll ? "page" : null)"
+               asp-action="Index" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-mine="@mine" asp-route-sort="@Model.Sort">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <b>@Model.TotalCount</b>
+                <span>Tất cả</span>
+                <small>@Model.ScoredCount hồ sơ có điểm</small>
             </a>
-            @foreach (var status in Model.Statuses)
-            {
-                bool active = Model.SelectedStatus == status.Id;
-                <a class="apl-tab @(active ? "active" : "")" aria-current="@(active ? "page" : null)"
-                   asp-action="Index" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-statusId="@status.Id" asp-route-sort="@Model.Sort">
-                    @status.NameVi <span class="apl-count">@Model.CountFor(status.Id)</span>
-                </a>
-            }
+            <ol>
+                @foreach (var (step, name) in RecruitmentFlow.Steps)
+                {
+                    bool active = Model.SelectedStatus == step;
+                    int count = Model.CountFor(step), waitingForMe = Model.MineFor(step);
+                    <li>
+                        <a class="@(active ? "active" : "")" aria-current="@(active ? "page" : null)"
+                           asp-action="Index" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-statusId="@step" asp-route-mine="@mine" asp-route-sort="@Model.Sort">
+                            <i class="apl-line-dot" aria-hidden="true"></i>
+                            <b>@count</b>
+                            <span>@name</span>
+                            <small>@(waitingForMe > 0 ? $"{waitingForMe} đến lượt bạn" : count == 0 ? "Chưa có" : step == RecruitmentFlow.LastStep ? "Hoàn tất" : "Chờ ứng viên")</small>
+                        </a>
+                    </li>
+                }
+            </ol>
+            <a class="apl-stop @(Model.OnlyStopped ? "active" : "")" aria-current="@(Model.OnlyStopped ? "page" : null)"
+               asp-action="Index" asp-route-jobId="@Model.SelectedPosting.Id" asp-route-stopped="true" asp-route-sort="@Model.Sort">
+                <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                <b>@Model.StoppedCount</b>
+                <span>Đã dừng</span>
+                <small>Từ chối @Model.CountFor(ApplicationStatusIds.Rejected), tự rút @Model.CountFor(ApplicationStatusIds.Withdrawn)</small>
+            </a>
         </nav>
 
         <section class="panel">
@@ -126,21 +134,20 @@ else
                 {
                     <div class="apl-empty">
                         <i class="bi bi-inbox" aria-hidden="true"></i>
-                        @(Model.TotalCount == 0 ? "Tin này chưa có hồ sơ ứng tuyển." : "Không có hồ sơ ở trạng thái này.")
+                        @(Model.TotalCount == 0 ? "Tin này chưa có hồ sơ ứng tuyển." : "Không có hồ sơ nào khớp bộ lọc đang chọn.")
                     </div>
                 }
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table apl-table">
+                        <table class="table apl-table apl-flow">
                             <thead>
                                 <tr>
                                     <th scope="col" class="ps-3 apl-shrink">Hạng</th>
                                     <th scope="col">Ứng viên</th>
-                                    <th scope="col">Điểm phù hợp</th>
-                                    <th scope="col" class="apl-shrink">Ngày nộp</th>
-                                    <th scope="col" class="apl-shrink">Trạng thái</th>
-                                    <th scope="col" class="text-end pe-3 apl-shrink">Thao tác</th>
+                                    <th scope="col" class="apl-shrink">Điểm</th>
+                                    <th scope="col">Bước hiện tại</th>
+                                    <th scope="col" class="apl-shrink pe-3">Việc tiếp theo</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -148,6 +155,10 @@ else
                                 {
                                     var application = row.Application;
                                     var student = application.StudentProfile;
+                                    bool stopped = row.Stage == RecruitmentStage.Stopped;
+                                    byte step = RecruitmentFlow.GetStep(application.CurrentStatusId, application.ApplicationStatusHistories);
+                                    var round = RecruitmentFlow.CurrentRound(application.Interviews);
+                                    string? action = RecruitmentFlowDisplay.NextAction(row.Stage, forStudent: false);
                                     <tr>
                                         <td class="ps-3 apl-shrink">
                                             @if (row.Rank is int rank)
@@ -171,89 +182,49 @@ else
                                                 }
                                                 <div style="min-width: 0">
                                                     <a class="apl-name" asp-action="Details" asp-route-id="@application.Id">@student.FullName</a>
-                                                    <div class="apl-sub text-truncate">
-                                                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i> @application.CV.Title
-                                                    </div>
-                                                    @if (!string.IsNullOrWhiteSpace(student.Headline))
-                                                    {
-                                                        <div class="apl-sub text-truncate">@student.Headline</div>
-                                                    }
+                                                    <div class="apl-sub text-truncate"><a asp-action="CvDetails" asp-route-id="@application.Id">@application.CV.Title</a></div>
+                                                    <div class="apl-sub">Nộp @RecruitmentFlowDisplay.Day(application.SubmittedAt)</div>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td class="apl-shrink">
                                             @if (row.Score is int score)
                                             {
                                                 var match = row.Match!;
-                                                <div class="apl-score @EmployerApplicantDisplay.ScoreCss(score)">
-                                                    <div class="apl-score-top">
-                                                        <span class="apl-score-value">@score%</span>
-                                                        <span class="apl-source" title="@match.ModelVersion">@(row.IsAiScore ? "AI" : "Hệ thống")</span>
-                                                    </div>
-                                                    <div class="apl-score-track" aria-hidden="true"><span style="width: @score%"></span></div>
-                                                    <div class="apl-sub">
-                                                        Kỹ năng @(match.SkillScore?.ToString("0") ?? "–")
-                                                        · Kinh nghiệm @(match.ExperienceScore?.ToString("0") ?? "–")
-                                                        · Học vấn @(match.EducationScore?.ToString("0") ?? "–")
-                                                    </div>
-                                                </div>
+                                                <strong title="Kỹ năng @(match.SkillScore?.ToString("0") ?? "–"), kinh nghiệm @(match.ExperienceScore?.ToString("0") ?? "–"), học vấn @(match.EducationScore?.ToString("0") ?? "–")">@score%</strong>
+                                                <div class="apl-sub">@(row.IsAiScore ? "AI" : "Hệ thống")</div>
                                             }
                                             else
                                             {
-                                                <span class="apl-sub"><i class="bi bi-dash-circle" aria-hidden="true"></i> Chưa đánh giá</span>
+                                                <span class="apl-sub">Chưa có</span>
                                             }
                                         </td>
-                                        <td class="apl-shrink">
-                                            @VietnamTime.FromUtc(application.SubmittedAt).ToString("dd/MM/yyyy")
-                                            <div class="apl-sub">@VietnamTime.FromUtc(application.SubmittedAt).ToString("HH:mm")</div>
-                                        </td>
-                                        <td class="apl-shrink"><span class="apl-status @EmployerApplicantDisplay.StatusCss(application.CurrentStatusId)">@application.CurrentStatus.NameVi</span></td>
-                                        <td class="pe-3 apl-shrink">
-                                            <div class="apl-actions">
-                                                @if (row.NextStatuses.Count > 0)
-                                                {
-                                                    <div class="dropdown">
-                                                        <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
-                                                                data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' data-bs-auto-close="outside" aria-expanded="false">
-                                                            Đổi trạng thái
-                                                        </button>
-                                                        <div class="dropdown-menu dropdown-menu-end apl-status-menu">
-                                                            <form method="post" asp-action="UpdateStatus" asp-route-id="@application.Id" data-apl-status-form>
-                                                                <input type="hidden" name="expectedStatus" value="@application.CurrentStatusId" />
-                                                                <input type="hidden" name="returnUrl" value="@currentUrl" />
-                                                                <label class="form-label" for="status-@application.Id">Trạng thái mới cho @student.FullName</label>
-                                                                <select class="form-select form-select-sm mb-2" id="status-@application.Id" name="statusId" required>
-                                                                    <option value="">Chọn trạng thái</option>
-                                                                    @foreach (var next in row.NextStatuses)
-                                                                    {
-                                                                        <option value="@next.Id">@next.NameVi</option>
-                                                                    }
-                                                                </select>
-                                                                <label class="form-label" for="note-@application.Id">Ghi chú cho sinh viên (không bắt buộc)</label>
-                                                                <textarea class="form-control form-control-sm mb-2" id="note-@application.Id" name="note" rows="2" maxlength="1000"></textarea>
-                                                                <button class="btn btn-primary btn-sm w-100" type="submit">Cập nhật</button>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                }
-                                                <div class="dropdown">
-                                                    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Thao tác khác với hồ sơ của @student.FullName">
-                                                        <i class="bi bi-three-dots" aria-hidden="true"></i>
-                                                    </button>
-                                                    <ul class="dropdown-menu dropdown-menu-end">
-                                                        <li><a class="dropdown-item" asp-action="Details" asp-route-id="@application.Id"><i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>Xem hồ sơ</a></li>
-                                                        <li><a class="dropdown-item" asp-action="CvDetails" asp-route-id="@application.Id"><i class="bi bi-file-earmark-person me-2" aria-hidden="true"></i>Xem CV</a></li>
-                                                        @if (application.Interviews.Count > 0)
-                                                        {
-                                                            <li><a class="dropdown-item" asp-action="Details" asp-route-id="@application.Id" asp-fragment="interviews"><i class="bi bi-calendar2-check me-2" aria-hidden="true"></i>Quản lý lịch phỏng vấn</a></li>
-                                                        }
-                                                        else if (application.CanProposeInterview)
-                                                        {
-                                                            <li><a class="dropdown-item" asp-action="Schedule" asp-route-id="@application.Id"><i class="bi bi-calendar-plus me-2" aria-hidden="true"></i>Thêm giờ phỏng vấn</a></li>
-                                                        }
-                                                    </ul>
+                                        <td>
+                                            <div class="apl-step">
+                                                <partial name="_RecruitmentMini" model="RecruitmentMiniViewModel.Create(application)" />
+                                                <div>
+                                                    <strong>@(stopped ? "Dừng ở " : "")@RecruitmentFlow.StepName(step)</strong>
+                                                    <div class="apl-sub">@RecruitmentFlowDisplay.StageHint(application, row.Stage, round, step, forStudent: false)</div>
                                                 </div>
                                             </div>
+                                        </td>
+                                        <td class="apl-shrink pe-3">
+                                            @if (row.Stage == RecruitmentStage.WaitingReceive)
+                                            {
+                                                <form method="post" asp-action="Advance" asp-route-id="@application.Id" class="m-0" data-rf-form>
+                                                    <input type="hidden" name="step" value="@step" />
+                                                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                                    <button class="btn btn-primary btn-sm" type="submit" aria-label="@action của @student.FullName">@action</button>
+                                                </form>
+                                            }
+                                            else if (action is not null)
+                                            {
+                                                <a class="btn btn-primary btn-sm" asp-action="Details" asp-route-id="@application.Id" aria-label="@action: @student.FullName">@action</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="apl-sub">@(RecruitmentFlow.IsOpen(application.CurrentStatusId) ? row.Stage == RecruitmentStage.WaitingInterview ? "Chờ tới giờ hẹn" : "Đang chờ ứng viên" : "Đã kết thúc")</span>
+                                            }
                                         </td>
                                     </tr>
                                 }
@@ -270,26 +241,12 @@ else
 }
 
 @section Scripts {
+    <script src="~/js/recruitment-flow.js" asp-append-version="true"></script>
     <script>
+        // Đổi tin, cách sắp xếp hoặc bộ lọc thì tải lại danh sách ngay.
         (() => {
-            // Đổi tin hoặc cách sắp xếp thì tải lại danh sách ngay.
             const filter = document.querySelector("[data-apl-filter]");
-            filter?.querySelectorAll("select").forEach(select =>
-                select.addEventListener("change", () => filter.requestSubmit()));
-
-            // Xác nhận trước khi từ chối hoặc chốt tuyển, chặn gửi hai lần.
-            document.querySelectorAll("[data-apl-status-form]").forEach(form => {
-                form.addEventListener("submit", event => {
-                    const select = form.querySelector("select[name=statusId]");
-                    const label = select?.selectedOptions[0]?.textContent?.trim() ?? "";
-                    const finalStatus = ["@ApplicationStatusIds.Rejected", "@ApplicationStatusIds.Hired"].includes(select?.value);
-                    if (finalStatus && !confirm(`Chuyển hồ sơ sang "${label}"? Đây là trạng thái cuối, không đổi lại được.`)) {
-                        event.preventDefault();
-                        return;
-                    }
-                    form.querySelector("button[type=submit]").disabled = true;
-                });
-            });
+            filter?.addEventListener("change", () => filter.requestSubmit());
         })();
     </script>
 }

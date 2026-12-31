@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Source.Constants;
 using Source.Data;
 using Source.Models.Entities;
 using Source.Repositories.Interfaces;
@@ -41,6 +40,10 @@ namespace Source.Repositories
                 .Include(nameof(Application.CurrentStatus))
                 .Include(nameof(Application.JobPosting) + "." + nameof(JobPosting.Company))
                 .Include(nameof(Application.JobPosting) + "." + nameof(JobPosting.JobPostingTranslations))
+                .Include(application => application.Interviews).ThenInclude(round => round.InterviewSlots)
+                .Include(application => application.Interviews).ThenInclude(round => round.SelectedSlot)
+                .Include(application => application.ApplicationStatusHistories.Where(item => item.ToStatusId == item.Application.CurrentStatusId))
+                .AsSplitQuery()
                 .AsNoTracking()
                 .ToListAsync();
             return result;
@@ -68,8 +71,11 @@ namespace Source.Repositories
                 .Include(nameof(Application.StudentProfile))
                 .Include(nameof(Application.CurrentStatus))
                 .Include(nameof(Application.CV))
-                .Include(application => application.Interviews.Where(round =>
-                    round.Status == InterviewStatuses.SlotsOffered || round.Status == InterviewStatuses.Scheduled))
+                // Các vòng phỏng vấn và dòng lịch sử mới nhất: đủ để biết hồ sơ đang ở bước nào, chờ việc gì.
+                .Include(application => application.Interviews).ThenInclude(round => round.InterviewSlots)
+                .Include(application => application.Interviews).ThenInclude(round => round.SelectedSlot)
+                .Include(application => application.ApplicationStatusHistories.Where(item => item.ToStatusId == item.Application.CurrentStatusId))
+                .AsSplitQuery()
                 .AsNoTracking()
                 .ToListAsync();
             return result;

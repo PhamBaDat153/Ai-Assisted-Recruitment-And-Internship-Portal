@@ -77,6 +77,7 @@ namespace Source.Services
 
 
         // Tìm tin đang đăng có phân trang đầy đủ (kèm tổng số tin để dựng thanh phân trang).
+        // Cách chạy: đưa số trang và cỡ trang về giá trị hợp lệ, cắt khoảng trắng từ khóa rồi giao cho repository tìm trong DB.
         public async Task<(List<JobPosting> Items, int TotalCount)> SearchPagedAsync(
             string? keyword,
             Guid? industryId,
@@ -490,6 +491,7 @@ namespace Source.Services
         }
 
         // Kiểm tra thông tin chung của tin theo các ràng buộc CHECK trong DB.
+        // Kiểm tra lần lượt từng trường, sai thì ném ArgumentException để form hiện lỗi.
         private static void ValidatePostingData(JobPosting data)
         {
             if (data.JobType < 1 || data.JobType > 3)

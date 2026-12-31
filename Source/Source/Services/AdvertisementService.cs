@@ -61,6 +61,7 @@ namespace Source.Services
             db.Advertisements.Where(HasStatus(AdStatus.Running)).Where(ad => advertisementIds.Contains(ad.Id))
                 .ExecuteUpdateAsync(update => update.SetProperty(ad => ad.ViewCount, ad => ad.ViewCount + 1));
 
+        // Lấy địa chỉ đích của quảng cáo đang chạy và cộng một lượt bấm ngay trong SQL (không sợ hai người bấm cùng lúc).
         public async Task<string?> OpenAsync(Guid advertisementId, bool countClick)
         {
             IQueryable<Advertisement> running = db.Advertisements.Where(HasStatus(AdStatus.Running)).Where(ad => ad.Id == advertisementId);
@@ -74,6 +75,8 @@ namespace Source.Services
 
         // ===== Trang quản trị =====
 
+        // Cách chạy: lọc theo từ khóa và khu vực -> đếm từng trạng thái -> lọc trạng thái đang chọn -> phân trang.
+        // Quảng cáo đã kết thúc xếp cuối.
         public async Task<AdminAdListViewModel> SearchAsync(AdminAdFilters filters)
         {
             DateOnly today = Today;
@@ -112,6 +115,7 @@ namespace Source.Services
                 today);
         }
 
+        // Lưu số quảng cáo hiện cùng lúc ở từng vị trí; vượt sức chứa của vị trí thì báo lỗi và không lưu gì.
         public async Task SetSlotLimitsAsync(IReadOnlyDictionary<byte, byte> limits)
         {
             List<AdSlot> slots = await db.AdSlots.ToListAsync();
@@ -129,6 +133,7 @@ namespace Source.Services
             await db.SaveChangesAsync();
         }
 
+        // Chuẩn bị form thêm / sửa. input khác null là dữ liệu vừa nhập bị lỗi, được giữ lại. Id không tồn tại trả null.
         public async Task<AdminAdEditViewModel?> CreateFormAsync(Guid? id, AdvertisementInput? input = null)
         {
             Advertisement? ad = null;
@@ -169,6 +174,10 @@ namespace Source.Services
             };
         }
 
+        // Lưu quảng cáo. Cách chạy:
+        // 1. Lấy bản ghi cũ hoặc tạo mới, kiểm tra đủ ảnh theo dạng quảng cáo.
+        // 2. Chép nội dung và cập nhật các vị trí hiển thị.
+        // 3. Tải ảnh mới lên, lưu DB, rồi mới xóa ảnh cũ. Lưu lỗi thì xóa ảnh vừa tải.
         public async Task SaveAsync(Guid? id, AdvertisementInput input)
         {
             Advertisement ad;
@@ -258,6 +267,7 @@ namespace Source.Services
             }
         }
 
+        // Tạm dừng hoặc cho quảng cáo chạy tiếp.
         public async Task SetEnabledAsync(Guid id, bool isEnabled)
         {
             Advertisement ad = await db.Advertisements.FirstOrDefaultAsync(item => item.Id == id)
@@ -267,6 +277,7 @@ namespace Source.Services
             await db.SaveChangesAsync();
         }
 
+        // Xóa quảng cáo cùng các vị trí của nó trong DB, sau đó xóa ảnh trên Cloudinary.
         public async Task DeleteAsync(Guid id)
         {
             Advertisement ad = await db.Advertisements.Include(item => item.Placements).FirstOrDefaultAsync(item => item.Id == id)
@@ -291,6 +302,7 @@ namespace Source.Services
             };
         }
 
+        // Suy ra trạng thái từ ngày và cờ bật: đã hết hạn -> tạm dừng -> chưa tới ngày -> đang chạy.
         private static AdStatus StatusOf(Advertisement ad, DateOnly today) =>
             ad.EndDate < today ? AdStatus.Ended
             : !ad.IsEnabled ? AdStatus.Paused
@@ -317,6 +329,7 @@ namespace Source.Services
                 running.Where(ad => ad.Placements.Any(placement => placement.SlotCode == code)).ToList()));
         }
 
+        // Ghi chú cạnh mỗi vị trí trong form: vị trí đang tắt hoặc phải thay phiên với quảng cáo khác.
         private async Task<Dictionary<byte, string>> BuildSlotNotesAsync(Guid? currentId)
         {
             Dictionary<byte, string> notes = new();

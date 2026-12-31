@@ -21,6 +21,7 @@ namespace Source.Services
         ICvAiAnalysisService cvAiAnalysisService,
         ILocationService locationService) : ICvMatchProfileService
     {
+        // Dựng tiêu chí lọc việc từ CV mặc định: kỹ năng, tag, khu vực và mức kinh nghiệm. Chưa có CV mặc định thì trả null.
         public async Task<CvMatchProfile?> BuildAsync(StudentProfile profile)
         {
             CV? defaultCv = await cvService.GetDefaultAsync(profile.Id);

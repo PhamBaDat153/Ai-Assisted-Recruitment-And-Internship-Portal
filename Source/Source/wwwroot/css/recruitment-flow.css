@@ -1,0 +1,174 @@
+/* Quy trình tuyển dụng: một đường thẳng 5 bước (rf-*), dùng chung cho nhà tuyển dụng và sinh viên.
+   Màu lấy từ biến của từng giao diện: --admin-* / --hs-* (nhà tuyển dụng), --ut-* (sinh viên). */
+.rf,
+.rf-mini {
+    --rf-card: var(--ut-surface, var(--admin-surface));
+    --rf-soft: var(--ut-surface-muted, var(--admin-surface-soft));
+    --rf-tint: var(--ut-blue-soft, #e3ebf0);
+    --rf-border: var(--ut-border, var(--admin-border));
+    --rf-ink: var(--ut-ink, var(--hs-ink));
+    --rf-text: var(--ut-text, var(--admin-text));
+    --rf-muted: var(--ut-muted, var(--admin-muted));
+    --rf-main: var(--ut-blue, var(--admin-primary));
+    --rf-done: var(--ut-blue, var(--hs-spine));
+    --rf-now: #548ca8;
+    --rf-lock: #c3ccd5;
+    --rf-stop: #bd1626;
+}
+.ut-main .rf, .ut-main .rf-mini { --rf-now: #3f92cf; }
+html[data-theme="dark"] .rf,
+html[data-theme="dark"] .rf-mini {
+    --rf-tint: #2b4a5e;
+    --rf-done: var(--admin-primary);
+    --rf-now: #c3d7e2;
+    --rf-lock: #52637b;
+    --rf-stop: #f25f6e;
+}
+
+.rf { container-type: inline-size; margin-bottom: 1rem; color: var(--rf-text); }
+.rf-track { margin: 0; padding: 0; list-style: none; }
+
+/* Màn hẹp: đường dựng dọc, bước đang mở bung ra tại chỗ */
+.rf-step { position: relative; padding-bottom: 1rem; }
+.rf-step:last-child { padding-bottom: 0; }
+.rf-step:not(:last-child)::before {
+    content: "";
+    position: absolute; top: 28px; bottom: 0; left: 12px;
+    border-left: 4px dotted var(--rf-lock);
+}
+.rf-step.is-done:not(:last-child)::before { border-left: 4px solid var(--rf-done); }
+.rf-head { position: relative; display: flex; gap: 0.75rem; }
+.rf-dot {
+    position: relative; z-index: 2;
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    box-sizing: border-box; width: 28px; height: 28px;
+    border: 2px solid var(--rf-lock); border-radius: 50%;
+    background: var(--rf-card); color: var(--rf-muted);
+    font-size: 0.8125rem; font-weight: 700; line-height: 1;
+}
+.is-done > .rf-head .rf-dot { border-color: var(--rf-done); background: var(--rf-done); color: var(--rf-card); }
+.is-current > .rf-head .rf-dot { border: 3px solid var(--rf-now); color: var(--rf-ink); }
+.is-stopped > .rf-head .rf-dot { border-color: var(--rf-stop); background: var(--rf-stop); color: var(--rf-card); }
+.rf-label { min-width: 0; padding-top: 2px; }
+.rf-label strong { display: block; color: var(--rf-ink); font-weight: 600; line-height: 1.4; }
+.is-open > .rf-head .rf-label strong { font-weight: 700; }
+.is-locked > .rf-head .rf-label strong { color: var(--rf-muted); }
+.rf-hint { display: block; margin-top: 1px; color: var(--rf-muted); font-size: 0.8125rem; line-height: 1.45; }
+.rf-panel {
+    margin: 0.75rem 0 0 40px;
+    padding: 1.1rem;
+    border: 1px solid var(--rf-border); border-radius: 12px;
+    background: var(--rf-card);
+}
+
+/* Đủ rộng: đường nằm ngang, bước đang mở là thẻ hồ sơ liền với ô nội dung bên dưới */
+@container (min-width: 740px) {
+    .rf-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .rf-step { display: contents; }
+    .rf-step::before { display: none; }
+    .rf-head { grid-row: 1; grid-column: var(--rf-col); display: block; padding: 16px 16px 18px; }
+    .rf-label { margin-top: 10px; padding-top: 0; }
+    .rf-step:not(:last-child) > .rf-head::after {
+        content: "";
+        position: absolute; z-index: 1; top: 28px; left: 44px; right: -16px;
+        border-top: 4px dotted var(--rf-lock);
+    }
+    .rf-step.is-done:not(:last-child) > .rf-head::after { border-top: 4px solid var(--rf-done); }
+    .is-open > .rf-head {
+        z-index: 1;
+        margin-bottom: -1px; padding: 15px 15px 19px;
+        border: 1px solid var(--rf-border); border-bottom: 0; border-radius: 12px 12px 0 0;
+        background: var(--rf-card);
+    }
+    .rf-step.is-open:not(:last-child) > .rf-head::after { top: 27px; left: 43px; }
+    .rf-panel { grid-row: 2; grid-column: 1 / -1; margin: 0; padding: 1.75rem 1.75rem 1.5rem; }
+    .rf-step:first-child > .rf-panel { border-top-left-radius: 0; }
+    .rf-step:last-child > .rf-panel { border-top-right-radius: 0; }
+}
+
+/* ===== Nội dung bước đang mở ===== */
+.rf-title { margin: 0; color: var(--rf-ink); font-size: 1.4375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
+.rf-lead { max-width: 68ch; margin: 0.35rem 0 0; color: var(--rf-muted); line-height: 1.6; }
+.rf-field { display: block; float: none; width: auto; margin: 0 0 0.35rem; color: var(--rf-ink); font-size: 0.875rem; font-weight: 600; }
+.rf-help { max-width: 68ch; margin: 0.4rem 0 0; color: var(--rf-muted); font-size: 0.8125rem; }
+.rf-form { margin-top: 1.25rem; }
+.rf-quote {
+    max-width: 72ch; margin: 1.1rem 0 0; padding: 1rem 1.1rem;
+    border: 1px solid var(--rf-border); border-radius: 10px;
+    background: var(--rf-soft); font-size: inherit;
+    white-space: pre-line; overflow-wrap: anywhere;
+}
+.rf-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem; padding-top: 1.25rem;
+    border-top: 1px solid var(--rf-border);
+}
+.rf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.rf-actions form { margin: 0; }
+.rf-actions .btn, .rf-dialog .btn, .rf-when .btn { min-height: 44px; font-size: 0.9375rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+.rf-actions .ut-btn, .rf-dialog .ut-btn, .rf-when .ut-btn { height: 44px; }
+.rf-stop {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 44px; padding: 0 0.75rem;
+    border: 0; border-radius: 8px; background: transparent;
+    color: var(--rf-stop); font-weight: 600;
+}
+.rf-stop:hover { background: color-mix(in srgb, var(--rf-stop) 8%, transparent); }
+.rf-stop:focus-visible { outline: 2px solid var(--rf-stop); outline-offset: 2px; }
+
+/* Một vòng phỏng vấn: bốn việc nhỏ cũng đi lần lượt */
+.rf-round { margin-top: 1.25rem; border: 1px solid var(--rf-border); border-radius: 10px; background: var(--rf-soft); }
+.rf-round-top { padding: 0.9rem 1.1rem 1rem; }
+.rf-round-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+.rf-round-head strong { color: var(--rf-ink); overflow-wrap: anywhere; }
+.rf-round-head span { color: var(--rf-muted); font-size: 0.875rem; }
+.rf-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem 1rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.rf-tasks li {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding-top: 0.6rem; border-top: 3px dotted var(--rf-lock);
+    color: var(--rf-muted); font-size: 0.875rem; font-weight: 500;
+}
+.rf-tasks li.is-done { border-top: 3px solid var(--rf-done); color: var(--rf-ink); }
+.rf-tasks li.is-current { border-top: 3px solid var(--rf-now); color: var(--rf-ink); font-weight: 700; }
+.rf-round-body { padding: 1.1rem; border-top: 1px solid var(--rf-border); border-radius: 0 0 10px 10px; background: var(--rf-card); }
+.rf-slots { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; list-style: none; }
+.rf-slots li { padding: 0.35rem 0.75rem; border: 1px solid var(--rf-border); border-radius: 6px; font-size: 0.875rem; }
+.rf-slots li.is-past { color: var(--rf-muted); text-decoration: line-through; }
+.rf-when { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; }
+.rf-when > div { flex: 1 1 200px; }
+.rf-when strong { display: block; color: var(--rf-ink); }
+.rf-when div > span { color: var(--rf-muted); }
+.rf-date { display: grid; place-items: center; align-content: center; width: 56px; height: 56px; border-radius: 8px; background: var(--rf-done); color: var(--rf-card); line-height: 1.1; }
+.rf-date b { font-size: 1.25rem; }
+.rf-date small { font-size: 0.75rem; }
+.rf-result { display: grid; gap: 1.1rem; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--rf-border); }
+.rf-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+.rf-option {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    margin: 0; padding: 0.85rem 1rem;
+    border: 1px solid var(--rf-border); border-radius: 8px;
+    background: var(--rf-card); cursor: pointer;
+}
+.rf-option:hover { border-color: var(--rf-main); }
+.rf-option:has(input:checked) { border-color: var(--rf-main); background: var(--rf-tint); box-shadow: inset 0 0 0 1px var(--rf-main); }
+.rf-option:has(input:focus-visible) { outline: 2px solid var(--rf-main); outline-offset: 2px; }
+.rf-option input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0.2rem 0 0; accent-color: var(--rf-main); }
+.rf-option strong { display: block; color: var(--rf-ink); }
+.rf-option small { display: block; color: var(--rf-muted); font-size: 0.875rem; line-height: 1.45; }
+
+.rf-dialog {
+    width: min(520px, calc(100vw - 2rem)); padding: 1.5rem;
+    border: 1px solid var(--rf-border); border-radius: 12px;
+    background: var(--rf-card); color: var(--rf-text);
+}
+.rf-dialog::backdrop { background: rgba(12, 28, 42, 0.5); }
+.rf-dialog .rf-field { margin-top: 1.1rem; }
+.rf-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+
+/* ===== Đường thu nhỏ trong danh sách ===== */
+.rf-mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; flex: 0 0 auto; width: 110px; }
+.rf-mini span { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--rf-lock) 55%, transparent); }
+.rf-mini .is-done { background: var(--rf-done); }
+.rf-mini .is-current { background: var(--rf-now); }
+.rf-mini .is-stopped { background: var(--rf-stop); }

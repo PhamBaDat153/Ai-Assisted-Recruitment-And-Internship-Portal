@@ -14,6 +14,17 @@ using Source.Services;
 using Source.Services.Interfaces;
 using Source.Hubs;
 
+// =====================================================================
+// Program.cs: điểm bắt đầu của ứng dụng. Chạy từ trên xuống, gồm 4 phần:
+//   1. builder.Services.Add...  : đăng ký dịch vụ (MVC, DB, đăng nhập, repository, service).
+//   2. builder.Build()          : khóa danh sách dịch vụ và tạo ứng dụng.
+//   3. app.Use...               : xếp các middleware; mỗi request đi lần lượt qua chúng theo đúng thứ tự viết ở đây.
+//   4. app.Map... và app.Run()  : khai báo đường dẫn rồi bắt đầu nhận request.
+// Một request đi theo đường: middleware -> controller -> service -> repository -> AppDbContext -> SQL Server.
+// =====================================================================
+
+// Đọc cấu hình theo thứ tự: appsettings.json -> appsettings.{môi trường}.json -> User Secrets (khi Development)
+// -> biến môi trường -> tham số dòng lệnh. Nguồn đọc sau ghi đè nguồn đọc trước.
 var builder = WebApplication.CreateBuilder(args);
 
 // Giấy phép và phông chữ cho báo cáo PDF
@@ -43,7 +54,10 @@ builder.Services.AddControllersWithViews(options =>
     messages.SetNonPropertyValueMustBeANumberAccessor(() => "Giá trị phải là số.");
 });
 
-// EF Core + SQL Server (connection string lưu trong User Secrets)
+// ===== EF Core + SQL Server (connection string lưu trong User Secrets) =====
+// IHttpContextAccessor: cho service đọc request / người dùng hiện tại dù không phải controller.
+// AuditLogSaveChangesInterceptor: chen vào mỗi lần SaveChanges để tự ghi nhật ký thay đổi vào bảng AuditLogs.
+// AppDbContext là Scoped: mỗi request một đối tượng riêng, mọi repository trong request dùng chung nên lưu trong cùng transaction.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AuditLogSaveChangesInterceptor>();
 builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
@@ -178,6 +192,8 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddHostedService<EmailOutboxSender>();
 
 // ===== Dependency Injection: Repository & Service (phải đăng ký TRƯỚC builder.Build()) =====
+// AddScoped<IGiaoDien, LopCaiDat>(): khi constructor nào cần IGiaoDien thì ASP.NET Core tự tạo LopCaiDat và truyền vào.
+// Scoped = mỗi request tạo một đối tượng, hết request thì giải phóng.
 
 // Repository chung: mọi IRepository<T> đều dùng được ngay
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -254,7 +270,7 @@ builder.Services.AddScoped<ICvTextExtractor, CvTextExtractor>(); // đọc chữ
 builder.Services.AddScoped<ICvSkillExtractor, CvSkillExtractor>(); // dò kỹ năng trong CV bằng từ điển Skills
 // Phân tích CV bằng Gemini. API key đặt trong User Secrets: dotnet user-secrets set "Gemini:ApiKey" "<key>"
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection("Gemini"));
-builder.Services.AddHttpClient<GeminiJsonClient>();
+builder.Services.AddHttpClient<GeminiJsonClient>();   // HttpClient do hệ thống quản lý, tránh cạn kết nối khi gọi API nhiều lần
 builder.Services.AddScoped<ICvAiAnalyzer, GeminiCvAnalyzer>();
 builder.Services.AddScoped<ICvJobMatcher, GeminiCvJobMatcher>();   // AI so sánh CV với tin tuyển dụng
 builder.Services.AddScoped<ICvJobMatchService, CvJobMatchService>();
@@ -265,12 +281,12 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ILandingPageService, LandingPageService>(); // dữ liệu trang chủ công khai
 builder.Services.AddScoped<IAdvertisementService, AdvertisementService>(); // quảng cáo trên các trang công khai
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>(); // số liệu trang Tổng quan hệ thống
-builder.Services.AddScoped<AdminUserService>();
-builder.Services.AddScoped<AdminReferenceService>();
+builder.Services.AddScoped<AdminUserService>();        // quản lý tài khoản người dùng (Admin)
+builder.Services.AddScoped<AdminReferenceService>();   // quản lý dữ liệu tham chiếu (Admin)
+
 // ===== Real-time: SignalR cho thông báo & nhắn tin =====
+// Giữ kết nối hai chiều với trình duyệt để máy chủ chủ động đẩy tin nhắn, thông báo mà không cần tải lại trang.
 builder.Services.AddSignalR();
-
-
 
 var app = builder.Build();   // sau dòng này không được đăng ký thêm service
 
@@ -292,11 +308,13 @@ using (var scope = app.Services.CreateScope())
     }
 }   // hết khối using -> scope (và DbContext bên trong) được giải phóng
 
-// Configure the HTTP request pipeline.
+// ===== Middleware: mỗi request đi lần lượt qua các bước dưới đây =====
+// Development: lỗi chưa bắt hiện trang chi tiết cho lập trình viên.
+// Môi trường khác: hiện trang lỗi 500 chung, không lộ chi tiết hệ thống.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/loi/500");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // HSTS: yêu cầu trình duyệt chỉ dùng HTTPS với trang này (mặc định nhớ 30 ngày).
     app.UseHsts();
 }
 
@@ -312,17 +330,21 @@ app.UseRouting();            // xác định request thuộc controller/action n
 app.UseAuthentication();
 app.UseAuthorization();
 
+// ===== Đường dẫn =====
+// Tệp tĩnh trong wwwroot (css, js, ảnh), đã nén và gắn mã phiên bản lúc build.
 app.MapStaticAssets();
 
+// Đường dẫn mặc định: /TênController/TênAction/id. Bỏ trống thì mở LandingPage/Index (trang chủ).
+// Action có [HttpGet("/...")] hoặc [Route] thì dùng đường dẫn riêng đã khai báo.
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=LandingPage}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
+// Địa chỉ JavaScript kết nối SignalR để nhận tin nhắn và thông báo tức thời.
 app.MapHub<RealtimeHub>("/hubs/realtime");
 
-
+// Kiểm tra nhanh kết nối DB khi phát triển: mở /dbtest thấy số dòng của ba bảng là kết nối được.
 app.MapGet("/dbtest", async (AppDbContext db) => new
 {
     users = await db.Users.CountAsync(),
@@ -330,4 +352,5 @@ app.MapGet("/dbtest", async (AppDbContext db) => new
     industries = await db.Industries.CountAsync()
 });
 
+// Bắt đầu nhận request; dòng này chạy tới khi tắt ứng dụng.
 app.Run();

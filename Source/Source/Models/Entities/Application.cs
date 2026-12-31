@@ -19,10 +19,8 @@ public partial class Application
 
     public byte CurrentStatusId { get; set; }
 
-    public bool CanProposeInterview => CurrentStatusId is
-        ApplicationStatusIds.Submitted or ApplicationStatusIds.Reviewing or ApplicationStatusIds.Interviewing;
-
-    public bool CanUseExistingInterview => CanProposeInterview || CurrentStatusId == ApplicationStatusIds.Offered;
+    // Chỉ ở bước Phỏng vấn mới được tạo, chọn giờ, đổi, hủy lịch và ghi kết quả.
+    public bool IsInterviewing => CurrentStatusId == ApplicationStatusIds.Interviewing;
 
     public DateTime SubmittedAt { get; set; }
 

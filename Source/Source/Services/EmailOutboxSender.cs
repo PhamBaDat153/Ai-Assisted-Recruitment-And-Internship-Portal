@@ -23,6 +23,8 @@ namespace Source.Services
         private const int BatchSize = 20;                                       // số email mỗi lần quét
         private const int SmtpTimeoutMs = 15_000;                               // tránh 1 email treo làm kẹt cả lô
 
+        // Vòng lặp chạy nền suốt thời gian web hoạt động. Mỗi chu kỳ: đọc cấu hình SMTP -> gửi một lô email -> chờ lượt sau.
+        // Lỗi của một lượt chỉ ghi log, không làm dừng vòng lặp.
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             var warnedMissingConfig = false;
@@ -65,6 +67,8 @@ namespace Source.Services
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
         }
 
+        // Gửi một lô email đang chờ. Mỗi email gửi xong được đánh dấu Sent, lỗi thì đánh dấu để thử lại.
+        // Lỗi kết nối SMTP thì dừng cả lô, lỗi riêng một địa chỉ thì bỏ qua và gửi tiếp.
         private async Task SendBatchAsync(string host, string user, string password, CancellationToken ct)
         {
             using var scope = scopeFactory.CreateScope();

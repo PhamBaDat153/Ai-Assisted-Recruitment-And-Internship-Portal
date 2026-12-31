@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Source.Constants;
 using Source.Models.Entities;
+using Source.Utilities;
 
 namespace Source.Models.ViewModels;
 
@@ -20,7 +21,9 @@ public sealed class EmployerApplicationsViewModel
 
     public required IReadOnlyList<JobPosting> Postings { get; init; }
     public JobPosting? SelectedPosting { get; init; }
-    public byte? SelectedStatus { get; init; }
+    public byte? SelectedStatus { get; init; }   // bước 1..5 đang lọc
+    public bool OnlyStopped { get; init; }       // lọc hồ sơ đã dừng (từ chối hoặc tự rút)
+    public bool OnlyMine { get; init; }          // lọc hồ sơ đang chờ nhà tuyển dụng xử lý
     public string Sort { get; init; } = SortScore;
     public required IReadOnlyList<ApplicationStatus> Statuses { get; init; }
     public IReadOnlyList<EmployerApplicantRow> Rows { get; init; } = [];
@@ -32,19 +35,26 @@ public sealed class EmployerApplicationsViewModel
     public decimal? AverageScore { get; init; }
     public decimal? TopScore { get; init; }
 
+    // Số hồ sơ đang chờ nhà tuyển dụng ở từng bước.
+    public IReadOnlyDictionary<byte, int> MineCounts { get; init; } = new Dictionary<byte, int>();
+    public int MineTotal => MineCounts.Values.Sum();
+    public int StoppedCount => CountFor(ApplicationStatusIds.Rejected) + CountFor(ApplicationStatusIds.Withdrawn);
+
+    public int MineFor(byte step) => MineCounts.TryGetValue(step, out int count) ? count : 0;
+
     public int CountFor(byte statusId) => StatusCounts.TryGetValue(statusId, out int count) ? count : 0;
 }
 
 /// <summary>
 /// Một dòng trong danh sách ứng viên: hồ sơ, điểm matching mới nhất (nếu có), hạng theo điểm
-/// và các trạng thái nhà tuyển dụng được chuyển tiếp.
+/// và việc đang chờ trong bước hiện tại.
 /// </summary>
 public sealed class EmployerApplicantRow
 {
     public required Application Application { get; init; }
     public MatchingResult? Match { get; init; }
     public int? Rank { get; init; }
-    public IReadOnlyList<ApplicationStatus> NextStatuses { get; init; } = [];
+    public required RecruitmentStage Stage { get; init; }
 
     public int? Score => Match is null ? null : EmployerApplicantDisplay.RoundScore(Match.Score);
     public bool IsAiScore => Match is not null && EmployerApplicantDisplay.IsAiScore(Match);
@@ -55,8 +65,15 @@ public sealed class ApplicationDetailViewModel
     public required Application Application { get; init; }
     public required IReadOnlyList<ApplicationStatusHistory> History { get; init; }
     public required IReadOnlyList<Interview> Interviews { get; init; }
-    public IReadOnlyList<ApplicationStatus> NextStatuses { get; init; } = [];
-    public bool CanCreateInterview { get; init; }
+    public required RecruitmentStage Stage { get; init; }
+
+    // Bước đang mở (hoặc bước hồ sơ dừng lại) và vòng phỏng vấn đang xét của bước 3.
+    public byte Step => RecruitmentFlow.GetStep(Application.CurrentStatusId, History);
+    public Interview? Round => RecruitmentFlow.CurrentRound(Interviews);
+
+    // Ghi chú kèm lần đổi trạng thái gần nhất: lời đề nghị (bước 4), lý do dừng (hồ sơ đã dừng).
+    public string? LatestNote => History.OrderByDescending(item => item.ChangedAt)
+        .FirstOrDefault(item => item.ToStatusId == Application.CurrentStatusId)?.Note;
 
     // Điểm matching mới nhất giữa CV đã nộp và tin (kèm kỹ năng khớp / thiếu); null nếu chưa đánh giá.
     public MatchingResult? Match { get; init; }
@@ -146,17 +163,6 @@ public static class InterviewDisplay
 /// </summary>
 public static class EmployerApplicantDisplay
 {
-    public static string StatusCss(byte statusId) => statusId switch
-    {
-        ApplicationStatusIds.Submitted => "is-new",
-        ApplicationStatusIds.Reviewing => "is-review",
-        ApplicationStatusIds.Interviewing => "is-interview",
-        ApplicationStatusIds.Offered => "is-offer",
-        ApplicationStatusIds.Hired => "is-hired",
-        ApplicationStatusIds.Rejected => "is-rejected",
-        _ => "is-muted"
-    };
-
     public static string ScoreCss(int score) => score switch
     {
         >= 80 => "is-high",

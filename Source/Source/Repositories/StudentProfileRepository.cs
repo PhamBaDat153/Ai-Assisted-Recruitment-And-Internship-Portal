@@ -71,6 +71,7 @@ namespace Source.Repositories
             return result;
         }
 
+        // Lấy email của nhiều tài khoản một lần, chỉ đọc cột Email.
         public async Task<Dictionary<Guid, string?>> GetEmailsByUserIdsAsync(IEnumerable<Guid> userIds)
         {
             Guid[] ids = userIds.Distinct().ToArray();

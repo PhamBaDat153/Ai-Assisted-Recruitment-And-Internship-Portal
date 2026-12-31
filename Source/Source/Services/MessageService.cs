@@ -56,6 +56,8 @@ namespace Source.Services
         }
 
         // Lấy danh sách hội thoại cho cột trái /Messages.
+        // Cách chạy: xác định người xem là sinh viên hay nhà tuyển dụng -> lấy các hồ sơ liên quan
+        // -> ghép tin nhắn cuối và số chưa đọc -> lọc theo từ khóa -> hoạt động mới nhất xếp trước.
         public async Task<List<MessageThreadViewModel>> GetThreadsAsync(
             Guid viewerUserId,
             string? keyword = null,
@@ -145,6 +147,7 @@ namespace Source.Services
         }
 
         // Lấy một trang tin nhắn theo mốc (có kiểm tra quyền, khóa gửi tin & tên người gửi).
+        // Cách chạy: kiểm tra quyền -> lấy dư một tin để biết còn tin cũ hơn không -> ghép tên người gửi -> trả về trang hội thoại.
         public async Task<MessageConversationPageViewModel> GetConversationPageAsync(
             Guid applicationId,
             Guid viewerUserId,
@@ -208,6 +211,7 @@ namespace Source.Services
         }
 
         // Gửi tin nhắn.
+        // Cách chạy: kiểm tra nội dung, quyền và hồ sơ còn mở -> lưu tin nhắn -> đẩy real-time -> tạo thông báo cho người nhận.
         public async Task<Message> SendAsync(Guid applicationId, Guid senderUserId, string body, string? attachmentUrl)
         {
             string trimmedBody = ValidateMessageBody(body);
@@ -238,6 +242,7 @@ namespace Source.Services
         }
 
         // Đánh dấu đã đọc (vẫn cho phép trên hồ sơ đã khóa để xóa badge chưa đọc).
+        // Cách chạy: đánh dấu các tin của bên kia là đã đọc -> báo real-time để bên gửi thấy "đã xem".
         public async Task MarkAsReadAsync(Guid applicationId, Guid readerUserId)
         {
             Application application = await EnsureParticipantAsync(applicationId, readerUserId);
@@ -299,6 +304,7 @@ namespace Source.Services
         }
 
         // Sửa tin nhắn của chính mình (khóa nếu hồ sơ đã Rejected / Withdrawn).
+        // Cách chạy: tin phải của mình, chưa xóa và hồ sơ còn mở -> lưu nội dung mới -> cập nhật real-time cho hai bên.
         public async Task EditAsync(Guid messageId, Guid senderUserId, string newBody)
         {
             string trimmedBody = ValidateMessageBody(newBody);
@@ -333,6 +339,7 @@ namespace Source.Services
         }
 
         // Xóa mềm tin nhắn của chính mình (khóa nếu hồ sơ đã Rejected / Withdrawn).
+        // Cách chạy: đánh dấu DeletedAt rồi báo real-time để hai bên ẩn tin nhắn.
         public async Task DeleteAsync(Guid messageId, Guid senderUserId)
         {
             Message message = await GetOwnMessageAsync(messageId, senderUserId);
@@ -371,6 +378,7 @@ namespace Source.Services
             _ => null
         };
 
+        // Hồ sơ đã dừng thì chỉ được xem, không gửi / sửa / xóa.
         private static void EnsureConversationOpen(Application application)
         {
             string? lockReason = GetLockReason(application.CurrentStatusId);
@@ -380,6 +388,7 @@ namespace Source.Services
             }
         }
 
+        // Xác định người xem: sinh viên, nhà tuyển dụng của công ty nào, hay nhà tuyển dụng chưa đủ quyền.
         private async Task<ViewerScope> ResolveViewerScopeAsync(Guid userId)
         {
             EmployerProfile? employerProfile = await _employerProfileRepository.GetByUserIdAsync(userId);
@@ -398,12 +407,14 @@ namespace Source.Services
             return new ViewerScope(false, null, false);
         }
 
+        // Kiểm tra người dùng thuộc cuộc trò chuyện và trả về hồ sơ.
         private async Task<Application> EnsureParticipantAsync(Guid applicationId, Guid userId)
         {
             (Application application, _) = await EnsureParticipantWithRoleAsync(applicationId, userId);
             return application;
         }
 
+        // Cho vào nếu là sinh viên của hồ sơ hoặc thành viên đang hoạt động của công ty đã xác minh; còn lại báo không có quyền.
         private async Task<(Application Application, bool IsEmployerViewer)> EnsureParticipantWithRoleAsync(
             Guid applicationId,
             Guid userId)
@@ -438,6 +449,7 @@ namespace Source.Services
             throw new UnauthorizedAccessException("Bạn không có quyền truy cập cuộc trò chuyện này.");
         }
 
+        // Lấy tin nhắn do chính người dùng gửi; tin của người khác coi như không tồn tại.
         private async Task<Message> GetOwnMessageAsync(Guid messageId, Guid senderUserId)
         {
             Message? message = await _messageRepository.GetByIdAsync(messageId);
@@ -466,6 +478,7 @@ namespace Source.Services
             return trimmed;
         }
 
+        // Chỉ nhận đường dẫn nội bộ hoặc http / https, chặn các dạng link nguy hiểm.
         private static string? ValidateAttachmentUrl(string? attachmentUrl)
         {
             string? trimmed = TextHelper.TrimOrNull(attachmentUrl);
@@ -489,6 +502,7 @@ namespace Source.Services
             return trimmed;
         }
 
+        // Danh sách tài khoản nhận sự kiện: sinh viên và mọi nhà tuyển dụng đang hoạt động của công ty.
         private async Task<List<Guid>> GetParticipantUserIdsAsync(Application application)
         {
             HashSet<Guid> userIds = new HashSet<Guid>();
@@ -515,6 +529,7 @@ namespace Source.Services
             return userIds.ToList();
         }
 
+        // Tra tên người gửi một lần cho cả trang tin nhắn để không truy vấn lặp lại.
         private async Task<Dictionary<Guid, string>> BuildSenderNameCacheAsync(
             Application application,
             List<Message> messages)
@@ -545,6 +560,7 @@ namespace Source.Services
             return cache;
         }
 
+        // Tên hiển thị của người gửi một tin nhắn.
         private async Task<string> ResolveSenderNameAsync(Application application, Guid senderUserId)
         {
             if (application.StudentProfile != null && application.StudentProfile.UserId == senderUserId)
@@ -560,6 +576,7 @@ namespace Source.Services
                 : employerProfile.FullName.Trim();
         }
 
+        // Tên và ảnh của bên kia: nhà tuyển dụng thấy sinh viên, sinh viên thấy công ty.
         private static (string Name, string? AvatarUrl) ResolveCounterpart(Application application, bool isEmployerViewer)
         {
             if (isEmployerViewer)
@@ -577,6 +594,7 @@ namespace Source.Services
             return (companyName, company?.LogoUrl);
         }
 
+        // Tiêu đề tiếng Việt của tin, cắt còn 120 ký tự.
         private static string ResolveJobTitle(JobPosting? posting)
         {
             if (posting == null || posting.JobPostingTranslations.Count == 0)
@@ -588,6 +606,7 @@ namespace Source.Services
             return string.IsNullOrWhiteSpace(rawTitle) ? "Tin tuyển dụng" : TruncateText(rawTitle, 120);
         }
 
+        // Đoạn xem trước của tin nhắn cuối trong danh sách.
         private static string BuildMessagePreview(Message message)
         {
             if (!string.IsNullOrWhiteSpace(message.Body))
@@ -598,6 +617,7 @@ namespace Source.Services
             return string.IsNullOrWhiteSpace(message.AttachmentUrl) ? string.Empty : "[Tệp đính kèm]";
         }
 
+        // Hai chữ cái đầu để hiện khi không có ảnh đại diện.
         private static string BuildInitials(string? name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -616,6 +636,7 @@ namespace Source.Services
             return string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[^1][0]));
         }
 
+        // Gắn nhãn UTC cho thời gian lấy từ DB để trình duyệt đổi đúng giờ địa phương.
         private static DateTime ToUtc(DateTime value)
         {
             DateTime safe = value == default ? DateTime.UtcNow : value;
@@ -624,9 +645,11 @@ namespace Source.Services
                 : DateTime.SpecifyKind(safe, DateTimeKind.Utc);
         }
 
+        // Như ToUtc nhưng cho phép giá trị trống.
         private static DateTime? ToUtcNullable(DateTime? value) =>
             value.HasValue ? ToUtc(value.Value) : null;
 
+        // Đẩy tin nhắn mới tới màn hình của mọi người trong cuộc trò chuyện.
         private async Task PushMessageCreatedSafeAsync(
             Message message,
             string senderName,
@@ -653,6 +676,7 @@ namespace Source.Services
                 message.ApplicationId);
         }
 
+        // Gửi một sự kiện SignalR; lỗi chỉ ghi log vì dữ liệu đã lưu trong DB.
         private async Task PushEventSafeAsync(
             List<Guid> recipientUserIds,
             string eventName,
@@ -680,6 +704,7 @@ namespace Source.Services
             }
         }
 
+        // Tạo thông báo cho người nhận (trừ người gửi); đang có thông báo chưa đọc của cuộc này thì không tạo thêm.
         private async Task NotifyRecipientsSafeAsync(
             Application application,
             Message message,
@@ -731,6 +756,7 @@ namespace Source.Services
             }
         }
 
+        // Cắt chữ quá dài và thêm dấu ba chấm.
         private static string TruncateText(string value, int maxLength)
         {
             string trimmed = value.Trim();
@@ -739,6 +765,7 @@ namespace Source.Services
                 : string.Concat(trimmed.AsSpan(0, maxLength - 1), "…");
         }
 
+        // Tên tiếng Việt của trạng thái hồ sơ.
         private static string GetStatusLabel(byte statusId) => statusId switch
         {
             ApplicationStatusIds.Submitted => "Đã nộp",

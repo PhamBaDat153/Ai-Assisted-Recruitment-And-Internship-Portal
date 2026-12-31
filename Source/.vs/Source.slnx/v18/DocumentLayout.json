@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|d:\\projects\\school\\advanced web application development\\do an web\\ai-assisted-recruitment-and-internship-portal\\source\\source\\controllers\\adscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|solutionrelative:source\\controllers\\adscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|d:\\projects\\school\\advanced web application development\\do an web\\ai-assisted-recruitment-and-internship-portal\\source\\source\\hubs\\realtimehub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C3BC46DE-B4B1-B9F7-4613-A29D6D01B8F9}|Source\\Source.csproj|solutionrelative:source\\hubs\\realtimehub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\phamb\\AppData\\Roaming\\Microsoft\\UserSecrets\\83db985c-5a55-4749-8ce1-db0fb3231d19\\secrets.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     }
   ],
@@ -70,10 +78,38 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "AdsController.cs",
+              "DocumentMoniker": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Controllers\\AdsController.cs",
+              "RelativeDocumentMoniker": "Source\\Controllers\\AdsController.cs",
+              "ToolTip": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Controllers\\AdsController.cs",
+              "RelativeToolTip": "Source\\Controllers\\AdsController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-31T16:14:04.149Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RealtimeHub.cs",
+              "DocumentMoniker": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Hubs\\RealtimeHub.cs",
+              "RelativeDocumentMoniker": "Source\\Hubs\\RealtimeHub.cs",
+              "ToolTip": "D:\\Projects\\School\\Advanced Web Application Development\\Do An Web\\Ai-Assisted-Recruitment-And-Internship-Portal\\Source\\Source\\Hubs\\RealtimeHub.cs",
+              "RelativeToolTip": "Source\\Hubs\\RealtimeHub.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-31T16:13:59.268Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "secrets.json",
               "DocumentMoniker": "C:\\Users\\phamb\\AppData\\Roaming\\Microsoft\\UserSecrets\\83db985c-5a55-4749-8ce1-db0fb3231d19\\secrets.json",
               "ToolTip": "C:\\Users\\phamb\\AppData\\Roaming\\Microsoft\\UserSecrets\\83db985c-5a55-4749-8ce1-db0fb3231d19\\secrets.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAdAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-12-27T15:47:54.053Z",
               "EditorCaption": "",

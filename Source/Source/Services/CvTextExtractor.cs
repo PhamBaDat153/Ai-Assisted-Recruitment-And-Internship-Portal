@@ -27,6 +27,7 @@ namespace Source.Services
         // PDF dưới ngưỡng này coi như không có lớp chữ (thường là ảnh scan)
         private const int MinUsefulCharacters = 20;
 
+        // Đọc chữ từ tệp PDF / DOCX. Trả null nếu là ảnh scan hoặc đọc lỗi, để việc tải CV vẫn thành công.
         public async Task<string?> ExtractAsync(IFormFile file, string contentType, CancellationToken cancellationToken = default)
         {
             try
@@ -67,6 +68,7 @@ namespace Source.Services
             }
         }
 
+        // Đọc chữ lần lượt từng trang PDF.
         private static string ExtractPdf(Stream stream, CancellationToken cancellationToken)
         {
             var text = new StringBuilder();
@@ -81,6 +83,7 @@ namespace Source.Services
             return text.ToString();
         }
 
+        // Đọc chữ lần lượt từng đoạn văn của tệp Word.
         private static string ExtractDocx(Stream stream)
         {
             var settings = new OpenSettings { MaxCharactersInPart = MaxDocxPartCharacters };
@@ -139,12 +142,15 @@ namespace Source.Services
             return text.Trim();
         }
 
+        // Biểu thức tìm ký tự điều khiển không hiển thị.
         [GeneratedRegex(@"[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]")]
         private static partial Regex ControlChars();
 
+        // Biểu thức tìm nhiều khoảng trắng liền nhau trên một dòng.
         [GeneratedRegex(@"[ \t ]+")]
         private static partial Regex InlineSpaces();
 
+        // Biểu thức tìm từ ba lần xuống dòng liên tiếp.
         [GeneratedRegex(@"\n{3,}")]
         private static partial Regex BlankLines();
     }

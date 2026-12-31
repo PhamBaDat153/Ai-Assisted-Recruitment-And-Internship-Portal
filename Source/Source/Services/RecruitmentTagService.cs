@@ -17,8 +17,10 @@ namespace Source.Services
             _tagRepository = tagRepository;
         }
 
+        // Các tag đang được sử dụng.
         public Task<List<RecruitmentTag>> GetActiveAsync() => _tagRepository.GetActiveAsync();
 
+        // Thêm hoặc sửa tag. Mã chỉ đặt khi tạo mới, viết hoa và không được trùng.
         public async Task SaveForAdminAsync(Guid? id, string? code, string nameVi, string nameEn, short sortOrder)
         {
             RecruitmentTag tag;
@@ -46,6 +48,7 @@ namespace Source.Services
             await _tagRepository.SaveChangesAsync();
         }
 
+        // Bật / tắt một tag.
         public async Task SetActiveAsync(Guid id, bool isActive)
         {
             RecruitmentTag tag = await _tagRepository.GetByIdAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy tag.");
@@ -53,12 +56,16 @@ namespace Source.Services
             await _tagRepository.SaveChangesAsync();
         }
 
+        // Tag của một CV.
         public Task<List<RecruitmentTag>> GetByCVAsync(Guid cvId) => _tagRepository.GetByCVAsync(cvId);
 
+        // Tag của một tin.
         public Task<List<RecruitmentTag>> GetByJobPostingAsync(Guid jobPostingId) => _tagRepository.GetByJobPostingAsync(jobPostingId);
 
+        // Tag của nhiều CV, lấy trong một truy vấn.
         public Task<Dictionary<Guid, List<RecruitmentTag>>> GetByCVsAsync(IReadOnlyCollection<Guid> cvIds) => _tagRepository.GetByCVsAsync(cvIds);
 
+        // Kiểm tra các tag người dùng chọn và trả về danh sách đã làm sạch.
         public async Task<List<Guid>> ValidateSelectionAsync(IEnumerable<Guid>? tagIds)
         {
             // Bước 1: bỏ Id rỗng và Id trùng.
@@ -78,6 +85,7 @@ namespace Source.Services
             return ids;
         }
 
+        // CV có tag phù hợp để nộp vào tin hay không.
         public Task<bool> CanApplyAsync(Guid cvId, Guid jobPostingId) => _tagRepository.CVMatchesJobPostingAsync(cvId, jobPostingId);
     }
 }

@@ -4,7 +4,7 @@ namespace Source.Services.Interfaces
 {
     /// <summary>
     /// Nghiệp vụ hồ sơ ứng tuyển: sinh viên nộp hồ sơ / rút hồ sơ,
-    /// nhà tuyển dụng chuyển hồ sơ qua các bước của phễu tuyển dụng, lưu lịch sử mỗi lần đổi trạng thái.
+    /// hồ sơ đi lần lượt qua 5 bước tuyển dụng (luật ở RecruitmentFlow), lưu lịch sử mỗi lần đổi bước.
     /// </summary>
     public interface IApplicationService
     {
@@ -29,10 +29,17 @@ namespace Source.Services.Interfaces
         // studentUserId là tài khoản của sinh viên, dùng để ghi "ai đổi trạng thái" trong lịch sử.
         Task<Application> ApplyAsync(Guid studentProfileId, Guid studentUserId, Guid jobPostingId, Guid cvId, string? coverLetter);
 
-        // Nhà tuyển dụng đổi trạng thái hồ sơ (ví dụ: Đang xem xét -> Phỏng vấn).
-        Task ChangeStatusAsync(Guid applicationId, byte newStatusId, Guid changedByUserId, string? note);
+        // Nhà tuyển dụng hoàn thành bước đang mở và mở bước kế tiếp (nhận hồ sơ, kết luận Đạt, gửi đề nghị).
+        // expectedStep là bước người dùng đang thấy: hồ sơ đã sang bước khác thì báo lỗi, không đi tiếp hai bước.
+        Task AdvanceAsync(Guid applicationId, byte expectedStep, Guid employerUserId, string? note);
 
-        // Sinh viên rút hồ sơ.
-        Task WithdrawAsync(Guid applicationId, Guid studentProfileId, Guid studentUserId);
+        // Nhà tuyển dụng dừng hồ sơ ở bước đang mở; bắt buộc có lý do gửi ứng viên.
+        Task RejectAsync(Guid applicationId, byte expectedStep, Guid employerUserId, string? reason);
+
+        // Sinh viên nhận lời đề nghị: cách duy nhất để hồ sơ sang "Đã tuyển".
+        Task AcceptOfferAsync(Guid applicationId, Guid studentProfileId, Guid studentUserId);
+
+        // Sinh viên rút hồ sơ ở bước đang mở (ở bước 4 là từ chối lời mời nhận việc).
+        Task WithdrawAsync(Guid applicationId, byte expectedStep, Guid studentProfileId, Guid studentUserId, string? reason);
     }
 }

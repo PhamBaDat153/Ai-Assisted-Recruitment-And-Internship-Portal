@@ -16,6 +16,7 @@ public sealed class AdminReferenceService(
     ISkillService skills,
     IRecruitmentTagService tags)
 {
+    // Tìm trong một danh mục theo từ khóa, trạng thái dùng, trạng thái duyệt (chỉ kỹ năng); mỗi trang 30 dòng.
     public Task<PagedResult<AdminReferenceRow>> SearchAsync(
         ReferenceCatalog catalog, string? keyword, bool? active, bool? approved, int page)
     {
@@ -31,9 +32,11 @@ public sealed class AdminReferenceService(
             rows.OrderBy(row => row.SortOrder).ThenBy(row => row.Name).ThenBy(row => row.Code).ThenBy(row => row.Id), page, 30);
     }
 
+    // Lấy một mục theo Id trong danh mục đã chọn.
     public Task<AdminReferenceRow?> FindAsync(ReferenceCatalog catalog, Guid id) =>
         Query(catalog).FirstOrDefaultAsync(row => row.Id == id);
 
+    // Chuẩn bị form sửa; chỉ danh mục trường đại học cần thêm danh sách tỉnh.
     public async Task<AdminReferenceEditViewModel> CreateFormAsync(ReferenceCatalog catalog, Guid? id, AdminReferenceInput input)
     {
         List<Province> provinces = catalog.Key == "universities"
@@ -44,6 +47,8 @@ public sealed class AdminReferenceService(
         return new(catalog, id, input, provinces);
     }
 
+    // Lưu một mục. Cách chạy: kiểm tra tên, tên tiếng Anh, mã theo giới hạn của danh mục
+    // -> giao cho service của đúng danh mục thêm mới hoặc cập nhật.
     public async Task SaveAsync(ReferenceCatalog catalog, Guid? id, AdminReferenceInput input)
     {
         string name = input.Name?.Trim() ?? "";
@@ -86,6 +91,7 @@ public sealed class AdminReferenceService(
         }
     }
 
+    // Bật / tắt một mục bằng service của đúng danh mục.
     public Task SetActiveAsync(ReferenceCatalog catalog, Guid id, bool isActive) => catalog.Key switch
     {
         "industries" => industries.SetActiveAsync(id, isActive),
@@ -96,6 +102,7 @@ public sealed class AdminReferenceService(
         _ => throw new ArgumentException("Danh mục này chỉ dùng để tra cứu.")
     };
 
+    // Duyệt kỹ năng; kỹ năng đã ngừng dùng phải kích hoạt lại trước.
     public async Task ApproveSkillAsync(Guid id)
     {
         Skill skill = await skills.GetByIdAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy kỹ năng.");
@@ -103,6 +110,7 @@ public sealed class AdminReferenceService(
         await skills.ApproveAsync(id);
     }
 
+    // Đưa bảy bảng danh mục về cùng một dạng dòng để dùng chung màn hình tìm kiếm. Chưa chạy SQL, nơi gọi lọc tiếp.
     private IQueryable<AdminReferenceRow> Query(ReferenceCatalog catalog) => catalog.Key switch
     {
         "industries" => db.Industries.AsNoTracking().Select(item => new AdminReferenceRow

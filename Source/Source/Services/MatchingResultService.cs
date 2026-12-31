@@ -33,6 +33,7 @@ namespace Source.Services
             return result;
         }
 
+        // Điểm mới nhất của nhiều CV với một tin, lấy một lần để không truy vấn từng CV.
         public Task<Dictionary<Guid, MatchingResult>> GetLatestForCVsAsync(Guid jobPostingId, IReadOnlyCollection<Guid> cvIds)
         {
             return _resultRepository.GetLatestForCVsAsync(jobPostingId, cvIds);

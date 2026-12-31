@@ -28,6 +28,7 @@ namespace Source.Services
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
 
+        // Tính điều kiện nộp theo điểm AI cho từng CV của sinh viên với một tin.
         public async Task<Dictionary<Guid, CvApplyGate>> GetApplyGatesAsync(JobPosting posting, IEnumerable<CV> cvs)
         {
             Dictionary<Guid, CvApplyGate> gates = new Dictionary<Guid, CvApplyGate>();
@@ -41,6 +42,7 @@ namespace Source.Services
             return gates;
         }
 
+        // Lấy điểm gần nhất của cặp CV - tin kèm nhận xét của AI; không đọc được nhận xét thì chỉ dựng phần điểm.
         public async Task<CvJobMatchSnapshot?> GetLatestAsync(Guid cvId, Guid jobPostingId)
         {
             MatchingResult? result = await matchingResultService.GetLatestAsync(cvId, jobPostingId);
@@ -75,6 +77,7 @@ namespace Source.Services
             return new CvJobMatchSnapshot(result, detail);
         }
 
+        // Nhờ AI so sánh CV với tin: kiểm tra quyền -> chuẩn bị dữ liệu -> gọi AI -> khớp kỹ năng -> lưu điểm và nhận xét.
         public async Task<CvJobMatchSnapshot> AnalyzeAsync(StudentProfile profile, Guid cvId, Guid jobPostingId, CancellationToken cancellationToken = default)
         {
             // Bước 1: kiểm tra TRƯỚC khi gửi dữ liệu ra ngoài: sinh viên phải cho phép AI xử lý hồ sơ.
@@ -213,12 +216,15 @@ namespace Source.Services
             return ExtraBlankLinesPattern().Replace(text, "\n\n").Trim();
         }
 
+        // Biểu thức tìm các thẻ HTML xuống dòng (br, đóng p, li, tiêu đề).
         [GeneratedRegex(@"<\s*(br|/p|/li|/h[1-6]|/blockquote)\s*/?\s*>", RegexOptions.IgnoreCase)]
         private static partial Regex BlockTagPattern();
 
+        // Biểu thức tìm mọi thẻ HTML để bỏ đi.
         [GeneratedRegex("<[^>]+>")]
         private static partial Regex AnyTagPattern();
 
+        // Biểu thức tìm nhiều dòng trống liền nhau để gộp lại.
         [GeneratedRegex(@"\n\s*\n\s*\n+")]
         private static partial Regex ExtraBlankLinesPattern();
     }

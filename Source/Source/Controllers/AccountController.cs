@@ -24,6 +24,7 @@ public class AccountController(
     // =====================================================================
     // ĐĂNG NHẬP
     // =====================================================================
+    // Mở trang đăng nhập: đã đăng nhập thì chuyển về trang theo vai trò, chưa thì hiện form kèm returnUrl để quay lại trang cũ.
     [HttpGet]   // GET /Account/Login?returnUrl=...
     public async Task<IActionResult> Login(string? returnUrl = null)
     {
@@ -45,6 +46,8 @@ public class AccountController(
         }
     }
 
+    // Nhận form đăng nhập: kiểm tra dữ liệu -> AccountService kiểm tra mật khẩu và ghi cookie -> chuyển tới trang đích.
+    // Sai thì hiện lại form kèm lỗi.
     [HttpPost]  // antiforgery được kiểm tra tự động (AutoValidateAntiforgeryToken trong Program.cs)
     public async Task<IActionResult> Login(LoginViewModel model)
     {
@@ -73,6 +76,7 @@ public class AccountController(
     // =====================================================================
     // ĐĂNG KÝ
     // =====================================================================
+    // Mở form đăng ký; type trên URL dùng để chọn sẵn loại tài khoản.
     [HttpGet]   // /Account/Register?type=Employer -> chọn sẵn "Doanh nghiệp"
     public IActionResult Register(string? type = null)
     {
@@ -87,6 +91,7 @@ public class AccountController(
         }
     }
 
+    // Nhận form đăng ký: kiểm tra dữ liệu -> AccountService tạo tài khoản và xếp email xác nhận -> chuyển tới trang nhắc kiểm tra hộp thư.
     [HttpPost]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
@@ -114,6 +119,7 @@ public class AccountController(
         }
     }
 
+    // Chỉ hiện thông báo đã gửi email xác nhận tới địa chỉ vừa đăng ký.
     [HttpGet]   // Trang "Chúng tôi đã gửi email tới ..."
     public IActionResult RegisterConfirmation(string email)
     {
@@ -131,6 +137,7 @@ public class AccountController(
     // =====================================================================
     // XÁC NHẬN EMAIL
     // =====================================================================
+    // Lấy userId và code từ link trong email, nhờ AccountService xác nhận rồi hiện kết quả thành công / thất bại.
     [HttpGet]   // Người dùng bấm link trong email -> vào đây
     public async Task<IActionResult> ConfirmEmail(Guid userId, string code)
     {
@@ -150,6 +157,7 @@ public class AccountController(
     // =====================================================================
     // QUÊN / ĐẶT LẠI MẬT KHẨU
     // =====================================================================
+    // Mở form nhập email để xin link đặt lại mật khẩu.
     [HttpGet]
     public IActionResult ForgotPassword()
     {
@@ -164,6 +172,7 @@ public class AccountController(
         }
     }
 
+    // Nhận email -> xếp email chứa link đặt lại mật khẩu (nếu tài khoản tồn tại) -> về trang đăng nhập với cùng một thông báo.
     [HttpPost]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
     {
@@ -186,6 +195,7 @@ public class AccountController(
         }
     }
 
+    // Mở form mật khẩu mới từ link trong email; thiếu email hoặc code thì đưa về trang quên mật khẩu.
     [HttpGet]   // Mở từ link trong email: đưa email + code vào ô ẩn của form
     public IActionResult ResetPassword(string? email = null, string? code = null)
     {
@@ -206,6 +216,7 @@ public class AccountController(
         }
     }
 
+    // Nhận mật khẩu mới -> AccountService kiểm tra token rồi đổi mật khẩu -> về trang đăng nhập.
     [HttpPost]
     public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
     {
@@ -238,6 +249,7 @@ public class AccountController(
     // Nút "Đăng nhập bằng Google" (trang Đăng nhập) và "Đăng ký bằng Google" (trang Đăng ký) gửi POST tới đây.
     // Dùng POST + antiforgery thay vì link GET để trang lạ không tự kích hoạt đăng nhập thay bạn.
     // accountType: chỉ có khi bấm từ trang Đăng ký (lấy từ ô chọn Sinh viên / Doanh nghiệp của form).
+    // Cách chạy: chuẩn bị thông tin phiên -> Challenge chuyển trình duyệt sang trang đăng nhập Google.
     [HttpPost]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null, string? accountType = null)
     {
@@ -259,6 +271,7 @@ public class AccountController(
     }
 
     // Google trả về /signin-google -> middleware ghi cookie tạm rồi chuyển tới đây.
+    // Cách chạy: đọc cookie tạm -> tài khoản cũ thì đăng nhập, tài khoản mới thì chuyển sang trang chọn vai trò.
     [HttpGet]
     public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null, string? accountType = null)
     {
@@ -288,6 +301,7 @@ public class AccountController(
     // =====================================================================
     // CHỌN VAI TRÒ (tài khoản Google mới)
     // =====================================================================
+    // Mở form chọn vai trò, điền sẵn họ tên lấy từ Google.
     [HttpGet]
     public async Task<IActionResult> ChooseRole()
     {
@@ -310,6 +324,7 @@ public class AccountController(
         }
     }
 
+    // Lưu vai trò và hồ sơ của tài khoản Google mới, làm mới cookie rồi chuyển về trang theo vai trò.
     [HttpPost]
     public async Task<IActionResult> ChooseRole(ChooseRoleViewModel model)
     {
@@ -341,6 +356,7 @@ public class AccountController(
     // ĐĂNG XUẤT
     // =====================================================================
     // Bắt buộc POST + antiforgery: một <a href="/Account/Logout"> trên trang lạ không thể đăng xuất bạn.
+    // Cách chạy: xóa cookie đăng nhập rồi về trang chủ.
     [HttpPost]
     public async Task<IActionResult> Logout()
     {
@@ -359,6 +375,7 @@ public class AccountController(
     // =====================================================================
     // KHÔNG CÓ QUYỀN
     // =====================================================================
+    // Cách chạy: hỏi AccountService lý do bị chặn (nếu biết) rồi hiện trang "Không có quyền".
     [HttpGet]   // AccessDeniedPath trong Program.cs trỏ tới đây; returnUrl = trang vừa bị từ chối
     public IActionResult AccessDenied(string? returnUrl = null)
     {

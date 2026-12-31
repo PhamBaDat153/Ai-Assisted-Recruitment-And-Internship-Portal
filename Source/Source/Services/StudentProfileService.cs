@@ -403,6 +403,7 @@ namespace Source.Services
         }
 
         // Kiểm tra học vấn theo các ràng buộc CHECK trong DB.
+        // Sai điều kiện nào thì ném ArgumentException với câu báo lỗi tương ứng.
         private static void ValidateEducation(StudentEducation data)
         {
             int currentYear = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow)).Year;
@@ -459,6 +460,7 @@ namespace Source.Services
         }
 
         // Kiểm tra kinh nghiệm theo các ràng buộc CHECK trong DB.
+        // Kiểm tra loại, tiêu đề, độ dài rồi tới các mốc ngày (tính theo ngày Việt Nam).
         private static void ValidateExperience(StudentExperience data)
         {
             if (data.ExperienceType < 1 || data.ExperienceType > 4)
@@ -507,6 +509,7 @@ namespace Source.Services
             target.Description = TextHelper.TrimOrNull(source.Description);
         }
 
+        // Báo lỗi nếu chữ dài hơn giới hạn của cột trong DB.
         private static void ValidateMaxLength(string? value, int maxLength, string fieldName)
         {
             if (value?.Length > maxLength)

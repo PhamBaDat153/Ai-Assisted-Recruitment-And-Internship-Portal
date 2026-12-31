@@ -72,6 +72,7 @@ namespace Source.Services
             return logs;
         }
 
+        // Tìm nhật ký theo bộ lọc, mỗi trang 30 dòng.
         public Task<PagedResult<AuditLog>> SearchPageAsync(AuditLogQuery filter, int page) =>
             _auditLogRepository.SearchPageAsync(filter, page, 30);
     }

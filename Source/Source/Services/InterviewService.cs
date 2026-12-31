@@ -51,6 +51,7 @@ namespace Source.Services
             return interviews;
         }
 
+        // Lấy mọi vòng phỏng vấn của công ty cho trang Lịch phỏng vấn.
         public Task<List<Interview>> GetByCompanyAsync(Guid companyId) => _interviewRepository.GetByCompanyAsync(companyId);
 
         // Lấy một vòng phỏng vấn.
@@ -61,7 +62,7 @@ namespace Source.Services
         }
 
         // Tạo vòng phỏng vấn.
-        public async Task<Interview> CreateAsync(Guid applicationId, Interview interviewData, List<InterviewSlot> slots, Guid employerProfileId, Guid employerUserId)
+        public async Task<Interview> CreateAsync(Guid applicationId, Interview interviewData, List<InterviewSlot> slots, Guid employerProfileId)
         {
             // Bước 1: hồ sơ phải tồn tại.
             Application? application = await _applicationRepository.GetByIdAsync(applicationId);
@@ -69,10 +70,7 @@ namespace Source.Services
             {
                 throw new KeyNotFoundException("Không tìm thấy hồ sơ ứng tuyển.");
             }
-            if (!application.CanProposeInterview)
-            {
-                throw new InvalidOperationException("Trạng thái hồ sơ hiện tại không cho phép tạo lịch phỏng vấn.");
-            }
+            EnsureInterviewStep(application);
 
             // Bước 2: kiểm tra thông tin phỏng vấn và các khung giờ.
             ValidateInterview(interviewData);
@@ -80,7 +78,8 @@ namespace Source.Services
 
             // Bước 3: số vòng = vòng lớn nhất hiện có + 1.
             byte maxRound = await _interviewRepository.GetMaxRoundNumberAsync(applicationId);
-            if ((await _interviewRepository.GetByApplicationAsync(applicationId)).Any(round => round.IsActive))
+            List<Interview> rounds = await _interviewRepository.GetByApplicationAsync(applicationId);
+            if (!RecruitmentFlow.CanInvite(RecruitmentFlow.GetStage(application.CurrentStatusId, rounds, DateTime.UtcNow)))
             {
                 throw new InvalidOperationException("Hồ sơ đang có một vòng phỏng vấn. Hãy đổi lịch hoặc hủy vòng hiện tại.");
             }
@@ -115,15 +114,10 @@ namespace Source.Services
                 await _slotRepository.AddAsync(newSlot);
             }
 
-            // Các repository dùng cùng DbContext. Một lần lưu ghi cả vòng, khung giờ và lịch sử hồ sơ.
-            if (application.CurrentStatusId != ApplicationStatusIds.Interviewing)
-            {
-                await _applicationService.ChangeStatusAsync(applicationId, ApplicationStatusIds.Interviewing, employerUserId, "Đã mời phỏng vấn.");
-            }
-            else
-            {
-                await _interviewRepository.SaveChangesAsync();
-            }
+            // Ghi lại cả dòng hồ sơ để RowVersion của nó đổi: nếu hồ sơ vừa sang bước khác hoặc vừa dừng thì báo lỗi,
+            // không để lại vòng phỏng vấn trên hồ sơ đã kết thúc.
+            _applicationRepository.Update(application);
+            await _interviewRepository.SaveChangesAsync();
 
             // Bước 6: báo cho sinh viên có khung giờ phỏng vấn mới.
             await NotifyStudentSafeAsync(
@@ -150,7 +144,8 @@ namespace Source.Services
             ValidateVersion(interview, version);
 
             // Bước 3: chỉ chọn được khi đang ở trạng thái "Đã đề xuất giờ".
-            if (interview.Status != InterviewStatuses.SlotsOffered || !interview.Application.CanUseExistingInterview)
+            EnsureInterviewStep(interview.Application);
+            if (interview.Status != InterviewStatuses.SlotsOffered)
             {
                 throw new InvalidOperationException("Buổi phỏng vấn này không còn cho chọn giờ.");
             }
@@ -185,15 +180,14 @@ namespace Source.Services
             await NotifySlotSelectedSafeAsync(interview, selectedSlot);
         }
 
+        // Đổi lịch. Cách chạy: kiểm tra bước, phiên bản và chưa diễn ra -> bỏ giờ đã chọn -> thay khung giờ
+        // -> đưa vòng về "Chờ chọn giờ" -> báo sinh viên chọn lại.
         public async Task RescheduleAsync(Guid interviewId, Interview interviewData, List<InterviewSlot> slots, string? version)
         {
             Interview interview = await GetInterviewOrThrowAsync(interviewId);
             ValidateVersion(interview, version);
+            EnsureInterviewStep(interview.Application);
             EnsureUpcoming(interview);
-            if (!interview.Application.CanUseExistingInterview)
-            {
-                throw new InvalidOperationException("Trạng thái hồ sơ hiện tại không cho phép đổi lịch.");
-            }
 
             ValidateInterview(interviewData);
             ValidateSlots(slots);
@@ -245,6 +239,7 @@ namespace Source.Services
             // Bước 1: chỉ hủy được khi chưa diễn ra.
             Interview interview = await GetInterviewOrThrowAsync(interviewId);
             ValidateVersion(interview, version);
+            EnsureInterviewStep(interview.Application);
             EnsureUpcoming(interview);
 
             // Bước 2: trả lại khung giờ đã đặt (nếu có) và đổi trạng thái.
@@ -266,20 +261,22 @@ namespace Source.Services
         }
 
         // Ghi kết quả phỏng vấn.
-        public async Task CompleteAsync(Guid interviewId, byte outcome, string? feedback)
+        public async Task RecordResultAsync(Guid interviewId, byte outcome, string? feedback, string? reason, Guid employerUserId, string? version)
         {
-            // Bước 1: kết quả phải là Đạt (1), Không đạt (2) hoặc Chờ (3).
-            if (outcome < 1 || outcome > 3)
+            // Bước 1: kết quả phải là Đạt hoặc Không đạt; Không đạt cần lý do gửi ứng viên.
+            if (outcome is not (InterviewOutcomes.Pass or InterviewOutcomes.Fail))
             {
                 throw new ArgumentException("Kết quả phỏng vấn không hợp lệ.");
             }
-
-            // Bước 2: chỉ ghi kết quả cho buổi đã lên lịch.
-            Interview interview = await GetInterviewOrThrowAsync(interviewId);
-            if (interview.Status != InterviewStatuses.Scheduled)
+            if (outcome == InterviewOutcomes.Fail && string.IsNullOrWhiteSpace(reason))
             {
-                throw new InvalidOperationException("Chỉ ghi kết quả cho buổi phỏng vấn đã lên lịch.");
+                throw new ArgumentException("Hãy ghi lý do gửi ứng viên khi kết quả là Không đạt.");
             }
+
+            // Bước 2: chỉ ghi kết quả cho buổi đã lên lịch và đã tới giờ.
+            Interview interview = await GetInterviewOrThrowAsync(interviewId);
+            ValidateVersion(interview, version);
+            EnsureCanRecordResult(interview);
 
             // Bước 3: lưu kết quả.
             interview.Status = InterviewStatuses.Completed;
@@ -287,26 +284,33 @@ namespace Source.Services
             interview.Feedback = TextHelper.TrimOrNull(feedback);
             interview.UpdatedAt = DateTime.UtcNow;
 
+            // Không đạt: dừng hồ sơ ngay. Các repository dùng cùng DbContext nên kết quả và trạng thái hồ sơ
+            // được lưu trong một lần; sinh viên chỉ nhận một thông báo (kèm lý do).
+            if (outcome == InterviewOutcomes.Fail)
+            {
+                await _applicationService.RejectAsync(interview.ApplicationId, ApplicationStatusIds.Interviewing, employerUserId, reason);
+                return;
+            }
+
             await _interviewRepository.SaveChangesAsync();
 
             await NotifyStudentSafeAsync(
                 interview.Application,
                 interview.Id,
                 NotificationTypes.InterviewCompleted,
-                "Đã cập nhật kết quả phỏng vấn",
-                jobTitle => $"Nhà tuyển dụng đã cập nhật kết quả phỏng vấn vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\". Vui lòng mở chi tiết hồ sơ để xem.");
+                "Bạn đã đạt vòng phỏng vấn",
+                jobTitle => $"Bạn đã đạt vòng {interview.RoundNumber} cho vị trí \"{jobTitle}\". Nhà tuyển dụng sẽ gửi lời mời nhận việc hoặc mời thêm vòng tiếp theo.");
         }
 
         // Ghi nhận vắng mặt.
-        public async Task MarkNoShowAsync(Guid interviewId)
+        public async Task MarkNoShowAsync(Guid interviewId, string? feedback, string? version)
         {
             Interview interview = await GetInterviewOrThrowAsync(interviewId);
-            if (interview.Status != InterviewStatuses.Scheduled)
-            {
-                throw new InvalidOperationException("Chỉ ghi nhận vắng mặt cho buổi phỏng vấn đã lên lịch.");
-            }
+            ValidateVersion(interview, version);
+            EnsureCanRecordResult(interview);
 
             interview.Status = InterviewStatuses.NoShow;
+            interview.Feedback = TextHelper.TrimOrNull(feedback);
             interview.UpdatedAt = DateTime.UtcNow;
             await _interviewRepository.SaveChangesAsync();
 
@@ -320,6 +324,7 @@ namespace Source.Services
 
         // ===== Các hàm gửi thông báo an toàn (không làm hỏng nghiệp vụ chính) =====
 
+        // Tạo thông báo cho sinh viên; lỗi chỉ ghi log để không làm hỏng thao tác phỏng vấn.
         private async Task NotifyStudentSafeAsync(
             Application application,
             Guid interviewId,
@@ -357,6 +362,7 @@ namespace Source.Services
             }
         }
 
+        // Báo cho mọi nhà tuyển dụng đang hoạt động của công ty rằng ứng viên đã chọn giờ; lỗi chỉ ghi log.
         private async Task NotifySlotSelectedSafeAsync(Interview interview, InterviewSlot selectedSlot)
         {
             try
@@ -401,6 +407,7 @@ namespace Source.Services
             }
         }
 
+        // Lấy tiêu đề tiếng Việt của tin để đưa vào thông báo.
         private static string ResolveJobTitle(JobPosting posting)
         {
             string rawTitle = posting.JobPostingTranslations.Count > 0
@@ -410,6 +417,7 @@ namespace Source.Services
             return TruncateText(rawTitle, 120);
         }
 
+        // Cắt chữ quá dài và thêm dấu ba chấm.
         private static string TruncateText(string value, int maxLength)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -433,6 +441,32 @@ namespace Source.Services
             }
         }
 
+        // Mọi thao tác phỏng vấn chỉ có trong bước Phỏng vấn của quy trình.
+        private static void EnsureInterviewStep(Application application)
+        {
+            if (!application.IsInterviewing)
+            {
+                throw new InvalidOperationException(RecruitmentFlow.IsOpen(application.CurrentStatusId)
+                    ? $"Hồ sơ đang ở bước {RecruitmentFlow.StepName(application.CurrentStatusId)}. Lịch phỏng vấn chỉ thao tác được ở bước Phỏng vấn."
+                    : "Hồ sơ đã kết thúc, không thể thay đổi lịch phỏng vấn.");
+            }
+        }
+
+        // Chỉ ghi kết quả khi hồ sơ ở bước Phỏng vấn, vòng đã chốt giờ và đã tới giờ bắt đầu.
+        private static void EnsureCanRecordResult(Interview interview)
+        {
+            EnsureInterviewStep(interview.Application);
+            if (interview.Status != InterviewStatuses.Scheduled)
+            {
+                throw new InvalidOperationException("Chỉ ghi kết quả cho buổi phỏng vấn đã chốt giờ.");
+            }
+            if (!RecruitmentFlow.HasStarted(interview, DateTime.UtcNow))
+            {
+                throw new InvalidOperationException("Buổi phỏng vấn chưa bắt đầu, chưa thể ghi kết quả.");
+            }
+        }
+
+        // Chỉ đổi / hủy được vòng còn hiệu lực và chưa tới giờ.
         private static void EnsureUpcoming(Interview interview)
         {
             if (!interview.IsActive || interview.SelectedSlot?.StartAt <= DateTime.UtcNow)
@@ -453,6 +487,7 @@ namespace Source.Services
         }
 
         // Kiểm tra thông tin phỏng vấn theo các ràng buộc CHECK trong DB.
+        // Sai điều kiện nào thì ném ArgumentException với câu báo lỗi tương ứng.
         private static void ValidateInterview(Interview data)
         {
             if (string.IsNullOrWhiteSpace(data.Title))

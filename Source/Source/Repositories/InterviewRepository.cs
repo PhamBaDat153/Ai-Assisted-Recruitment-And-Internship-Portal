@@ -31,6 +31,7 @@ namespace Source.Repositories
             return result;
         }
 
+        // Mọi vòng phỏng vấn thuộc các tin của công ty, kèm sinh viên, tên tin và khung giờ.
         public Task<List<Interview>> GetByCompanyAsync(Guid companyId) => _dbSet
             .Where(interview => interview.Application.JobPosting.CompanyId == companyId)
             .Include(interview => interview.Application.StudentProfile)

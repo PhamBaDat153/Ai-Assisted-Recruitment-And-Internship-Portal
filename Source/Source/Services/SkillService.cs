@@ -92,6 +92,7 @@ namespace Source.Services
             await _skillRepository.SaveChangesAsync();
         }
 
+        // Admin thêm hoặc sửa kỹ năng: kiểm tra tên, nhóm và trùng tên. Kỹ năng Admin tạo được duyệt sẵn.
         public async Task SaveForAdminAsync(Guid? id, string name, byte category)
         {
             string normalizedName = NormalizeName(name);

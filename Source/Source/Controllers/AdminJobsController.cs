@@ -27,32 +27,41 @@ public class AdminJobsController(
 
     // GET: /AdminJobs?status=1&q=...
     // Mặc định (không truyền status) hiển thị hàng đợi chờ duyệt.
+    // Cách chạy: đọc bộ lọc từ URL -> lấy một trang tin và số lượng từng trạng thái -> hiện bảng.
     [HttpGet]
     public async Task<IActionResult> Index(AdminJobListFilters filters)
     {
-        if (!ModelState.IsValid || filters.Q?.Length > 150) return BadRequest();
-
         try
         {
-            byte? selectedStatus = ParseStatus(filters.Status);
-            string? keyword = string.IsNullOrWhiteSpace(filters.Q) ? null : filters.Q.Trim();
-            var model = new AdminJobListViewModel
+            if (!ModelState.IsValid || filters.Q?.Length > 150) return BadRequest();
+
+            try
             {
-                SelectedStatus = selectedStatus,
-                Keyword = keyword,
-                Results = await jobPostingService.SearchForAdminAsync(selectedStatus, keyword, filters.Page, PageSize),
-                StatusCounts = await jobPostingService.CountByStatusAsync()
-            };
-            return View(model);
+                byte? selectedStatus = ParseStatus(filters.Status);
+                string? keyword = string.IsNullOrWhiteSpace(filters.Q) ? null : filters.Q.Trim();
+                var model = new AdminJobListViewModel
+                {
+                    SelectedStatus = selectedStatus,
+                    Keyword = keyword,
+                    Results = await jobPostingService.SearchForAdminAsync(selectedStatus, keyword, filters.Page, PageSize),
+                    StatusCounts = await jobPostingService.CountByStatusAsync()
+                };
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Lỗi khi tải danh sách tin tuyển dụng cho Admin");
+                return RedirectToAction("Error", "LandingPage");
+            }
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Lỗi khi tải danh sách tin tuyển dụng cho Admin");
-            return RedirectToAction("Error", "LandingPage");
+            return this.UnexpectedError(ex);
         }
     }
 
     // GET: /AdminJobs/Details/{id}?lang=vi|en
+    // Cách chạy: lấy tin, tag, lịch sử duyệt và tin chờ duyệt kế tiếp để Admin duyệt liên tục.
     [HttpGet]
     public async Task<IActionResult> Details(Guid id, string? lang, AdminJobListFilters filters)
     {
@@ -85,24 +94,40 @@ public class AdminJobsController(
     }
 
     // POST: /AdminJobs/Approve
+    // Cách chạy: giao cho RunDecisionAsync gọi service duyệt tin.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Approve(Guid id, string? lang, AdminJobListFilters filters)
+    public async Task<IActionResult> Approve(Guid id, string? lang, AdminJobListFilters filters)
     {
-        return RunDecisionAsync(id, lang, filters, "Đã duyệt tin, tin đã được đăng công khai.", adminId => jobPostingService.ApproveAsync(id, adminId));
+        try
+        {
+            return await RunDecisionAsync(id, lang, filters, "Đã duyệt tin, tin đã được đăng công khai.", adminId => jobPostingService.ApproveAsync(id, adminId));
+        }
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 
     // POST: /AdminJobs/Reject (bắt buộc lý do)
+    // Cách chạy: thiếu lý do thì quay lại trang chi tiết; đủ thì RunDecisionAsync gọi service từ chối tin.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Reject(Guid id, string? reason, string? lang, AdminJobListFilters filters)
+    public async Task<IActionResult> Reject(Guid id, string? reason, string? lang, AdminJobListFilters filters)
     {
-        if (string.IsNullOrWhiteSpace(reason))
+        try
         {
-            TempData["ErrorMessage"] = "Vui lòng nhập lý do từ chối.";
-            return Task.FromResult<IActionResult>(RedirectToDetails(id, lang, filters));
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] = "Vui lòng nhập lý do từ chối.";
+                return RedirectToDetails(id, lang, filters);
+            }
+            return await RunDecisionAsync(id, lang, filters, "Đã từ chối tin, nhà tuyển dụng có thể chỉnh sửa và gửi lại.", adminId => jobPostingService.RejectAsync(id, adminId, reason));
         }
-        return RunDecisionAsync(id, lang, filters, "Đã từ chối tin, nhà tuyển dụng có thể chỉnh sửa và gửi lại.", adminId => jobPostingService.RejectAsync(id, adminId, reason));
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 
     // ===== Hàm phụ =====
@@ -110,77 +135,112 @@ public class AdminJobsController(
     // Chạy một quyết định của quản trị viên, gắn thông báo vào TempData rồi quay lại trang chi tiết.
     private async Task<IActionResult> RunDecisionAsync(Guid jobPostingId, string? lang, AdminJobListFilters filters, string successMessage, Func<Guid, Task> decision)
     {
-        string? rawUserId = userManager.GetUserId(User);
-        if (!Guid.TryParse(rawUserId, out Guid adminUserId))
-        {
-            return Challenge();
-        }
-
         try
         {
-            await decision(adminUserId);
-            TempData["SuccessMessage"] = successMessage;
-        }
-        catch (KeyNotFoundException ex)
-        {
-            TempData["ErrorMessage"] = ex.Message;
-            return RedirectToAction(nameof(Index), new { status = filters.Status, q = filters.Q, page = filters.Page });
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            TempData["ErrorMessage"] = "Tin vừa được cập nhật. Hãy kiểm tra lại trạng thái trước khi tiếp tục.";
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
-        {
-            // Lỗi nghiệp vụ (sai trạng thái, thiếu lý do): báo cho quản trị viên.
-            TempData["ErrorMessage"] = ex.Message;
+            string? rawUserId = userManager.GetUserId(User);
+            if (!Guid.TryParse(rawUserId, out Guid adminUserId))
+            {
+                return Challenge();
+            }
+
+            try
+            {
+                await decision(adminUserId);
+                TempData["SuccessMessage"] = successMessage;
+            }
+            catch (KeyNotFoundException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index), new { status = filters.Status, q = filters.Q, page = filters.Page });
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] = "Tin vừa được cập nhật. Hãy kiểm tra lại trạng thái trước khi tiếp tục.";
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                // Lỗi nghiệp vụ (sai trạng thái, thiếu lý do): báo cho quản trị viên.
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Lỗi khi xử lý quyết định kiểm duyệt tin {JobPostingId}", jobPostingId);
+                TempData["ErrorMessage"] = "Đã xảy ra lỗi, vui lòng thử lại.";
+            }
+
+            return RedirectToDetails(jobPostingId, lang, filters);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Lỗi khi xử lý quyết định kiểm duyệt tin {JobPostingId}", jobPostingId);
-            TempData["ErrorMessage"] = "Đã xảy ra lỗi, vui lòng thử lại.";
+            ex.AddStep(nameof(RunDecisionAsync));
+            throw;
         }
-
-        return RedirectToDetails(jobPostingId, lang, filters);
     }
 
-    private RedirectToActionResult RedirectToDetails(Guid id, string? lang, AdminJobListFilters filters) =>
-        RedirectToAction(nameof(Details), new { id, lang, status = filters.Status, q = filters.Q, page = filters.Page });
+    // Quay lại trang chi tiết tin, giữ ngôn ngữ và bộ lọc của danh sách.
+    private RedirectToActionResult RedirectToDetails(Guid id, string? lang, AdminJobListFilters filters)
+    {
+        try
+        {
+            return RedirectToAction(nameof(Details), new { id, lang, status = filters.Status, q = filters.Q, page = filters.Page });
+        }
+        catch (Exception ex)
+        {
+            ex.AddStep(nameof(RedirectToDetails));
+            throw;
+        }
+    }
 
     // Tin chờ duyệt kế tiếp sau tin hiện tại (hàng đợi xếp tin gửi sớm nhất trước).
     // Nếu tin hiện tại không nằm trong hàng đợi (đã xử lý xong) thì lấy tin đầu hàng đợi.
     private static Guid? FindNextPendingId(List<Guid> pendingQueue, Guid currentId)
     {
-        int index = pendingQueue.IndexOf(currentId);
-        if (index < 0)
+        try
         {
-            return pendingQueue.Count > 0 ? pendingQueue[0] : null;
+            int index = pendingQueue.IndexOf(currentId);
+            if (index < 0)
+            {
+                return pendingQueue.Count > 0 ? pendingQueue[0] : null;
+            }
+            if (index + 1 < pendingQueue.Count)
+            {
+                return pendingQueue[index + 1];
+            }
+            // Đang ở cuối hàng đợi: quay về tin đầu nếu còn tin khác.
+            return pendingQueue.Count > 1 ? pendingQueue[0] : null;
         }
-        if (index + 1 < pendingQueue.Count)
+        catch (Exception ex)
         {
-            return pendingQueue[index + 1];
+            ex.AddStep(nameof(FindNextPendingId));
+            throw;
         }
-        // Đang ở cuối hàng đợi: quay về tin đầu nếu còn tin khác.
-        return pendingQueue.Count > 1 ? pendingQueue[0] : null;
     }
 
     // Đọc trạng thái lọc từ URL: trống -> chờ duyệt; "all" -> tất cả; số hợp lệ (không phải nháp) -> trạng thái đó.
     private static byte? ParseStatus(string? status)
     {
-        if (string.IsNullOrWhiteSpace(status))
+        try
         {
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                return JobPostingStatuses.PendingReview;
+            }
+            if (string.Equals(status, AllStatuses, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+            if (byte.TryParse(status, out byte value)
+                && value > JobPostingStatuses.Draft
+                && value <= JobPostingStatuses.Expired)
+            {
+                return value;
+            }
             return JobPostingStatuses.PendingReview;
         }
-        if (string.Equals(status, AllStatuses, StringComparison.OrdinalIgnoreCase))
+        catch (Exception ex)
         {
-            return null;
+            ex.AddStep(nameof(ParseStatus));
+            throw;
         }
-        if (byte.TryParse(status, out byte value)
-            && value > JobPostingStatuses.Draft
-            && value <= JobPostingStatuses.Expired)
-        {
-            return value;
-        }
-        return JobPostingStatuses.PendingReview;
     }
 }

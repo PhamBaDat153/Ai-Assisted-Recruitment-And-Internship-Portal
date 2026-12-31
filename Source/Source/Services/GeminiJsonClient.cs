@@ -84,12 +84,16 @@ namespace Source.Services
 
         public static JsonObject Str() => new JsonObject { ["type"] = "string" };
 
+        // Khai báo schema: mảng chuỗi.
         public static JsonObject StrArray() => new JsonObject { ["type"] = "array", ["items"] = Str() };
 
+        // Khai báo schema: số nguyên trong khoảng.
         public static JsonObject Int(int min, int max) => new JsonObject { ["type"] = "integer", ["minimum"] = min, ["maximum"] = max };
 
+        // Khai báo schema: số thực trong khoảng.
         public static JsonObject Num(double min, double max) => new JsonObject { ["type"] = "number", ["minimum"] = min, ["maximum"] = max };
 
+        // Khai báo schema: mảng của một kiểu phần tử.
         public static JsonObject ArrayOf(JsonObject item) => new JsonObject { ["type"] = "array", ["items"] = item };
 
         // Đối tượng với mọi thuộc tính đều bắt buộc.
@@ -124,6 +128,7 @@ namespace Source.Services
             }
         }
 
+        // Dựng nội dung yêu cầu gửi Gemini. legacyFormat dùng tên trường của phiên bản API cũ.
         private static JsonObject BuildRequest(string systemPrompt, string userText, JsonObject schema, bool legacyFormat)
         {
             JsonObject generationConfig = new JsonObject { ["maxOutputTokens"] = MaxOutputTokens };
@@ -162,6 +167,8 @@ namespace Source.Services
 
         // ===== Đọc phản hồi =====
 
+        // Cách chạy: mã lỗi HTTP đổi thành thông báo tiếng Việt -> kiểm tra bị chặn hoặc bị cắt giữa chừng
+        // -> ghép phần chữ -> đọc JSON thành đối tượng.
         private T ParseResponse<T>(HttpStatusCode statusCode, string body) where T : class
         {
             if ((int)statusCode >= 400)
@@ -236,6 +243,7 @@ namespace Source.Services
             }
         }
 
+        // Lấy API key từ cấu hình, không có thì từ biến môi trường; thiếu cả hai thì báo lỗi.
         private string ResolveApiKey()
         {
             string? apiKey = string.IsNullOrWhiteSpace(_options.ApiKey)
@@ -248,6 +256,7 @@ namespace Source.Services
             return apiKey.Trim();
         }
 
+        // Lấy câu báo lỗi trong phản hồi của Gemini.
         private static string ReadApiErrorMessage(string body)
         {
             try

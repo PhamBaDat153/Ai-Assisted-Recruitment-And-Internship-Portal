@@ -34,6 +34,7 @@ namespace Source.Services
         }
 
         // Tải tệp CV (PDF hoặc DOCX) lên Cloudinary.
+        // Cách chạy: kiểm tra dung lượng, đuôi tệp và chữ ký nội dung -> tính SHA-256 -> tải lên Cloudinary bằng tên ngẫu nhiên.
         public async Task<FileUploadResult> UploadCvAsync(IFormFile file, CancellationToken cancellationToken = default)
         {
             if (file == null || file.Length == 0)
@@ -130,6 +131,7 @@ namespace Source.Services
         }
 
         // Dùng chung cho logo, ảnh đại diện, ảnh bìa và ảnh quảng cáo: kiểm tra định dạng, dung lượng, magic bytes rồi tải lên.
+        // Cách chạy: kiểm tra dung lượng, đuôi tệp, chữ ký ảnh -> tải lên thư mục chỉ định (kèm cắt / thu nhỏ) -> trả đường dẫn https.
         private async Task<string> UploadImageAsync(
             IFormFile file,
             string folder,
@@ -262,6 +264,7 @@ namespace Source.Services
         }
 
         // Kiểm tra magic bytes đầu tệp ảnh (JPG, PNG, WEBP).
+        // Cách chạy: đọc 12 byte đầu và so với dấu hiệu của JPG, PNG, WEBP, không tin vào đuôi tệp.
         private static async Task<bool> HasValidImageSignatureAsync(IFormFile file, string extension, CancellationToken cancellationToken)
         {
             byte[] header = new byte[12];

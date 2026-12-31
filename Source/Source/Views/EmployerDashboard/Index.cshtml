@@ -330,10 +330,14 @@
     (string Icon, string Tone, string Text, string? Detail, string Action, string? Url) Describe(EmployerDashboardTask task) => task.Kind switch
     {
         EmployerDashboardTaskKind.OverdueApplications => ("bi-inbox", "is-danger",
-            $"đơn mới nộp đã quá {EmployerDashboardRules.OverdueDays} ngày chưa xem",
+            $"đơn mới nộp đã quá {EmployerDashboardRules.OverdueDays} ngày chưa nhận",
             task.JobCount == 1 ? $"Tin: {task.JobTitle}" : $"Ở {task.JobCount} tin, bắt đầu từ: {task.JobTitle}",
             "Xem đơn",
             Url.Action("Index", "EmployerApplications", new { jobId = task.JobPostingId, statusId = ApplicationStatusIds.Submitted, sort = EmployerApplicationsViewModel.SortOldest })),
+
+        EmployerDashboardTaskKind.InterviewResults => ("bi-clipboard-check", "is-warning",
+            "buổi phỏng vấn đã xong, chưa ghi kết quả", "Ghi kết quả Đạt thì mới gửi được đề nghị nhận việc.",
+            "Ghi kết quả", Url.Action("Interviews", "EmployerApplications")),
 
         EmployerDashboardTaskKind.ExpiringInterviewSlots => ("bi-calendar-x", "is-warning",
             "lời mời phỏng vấn sắp hoặc đã hết khung giờ mà ứng viên chưa chọn", null,

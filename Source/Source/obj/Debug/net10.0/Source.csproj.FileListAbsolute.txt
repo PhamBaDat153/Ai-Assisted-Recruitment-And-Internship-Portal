@@ -683,9 +683,7 @@ C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\n22z3z3u9a-{0}-sj1p56v
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\5ryz7vwuyq-{0}-n485371934-n485371934.gz
 C:\WEB PROJECT\Source\Source\obj\Debug\net10.0\compressed\t9ca7cphse-{0}-bawzqz6pqv-bawzqz6pqv.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\5ryz7vwuyq-{0}-n485371934-n485371934.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\begbqa0p23-{0}-r61nhbjm4n-r61nhbjm4n.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\n22z3z3u9a-{0}-sj1p56vz8p-sj1p56vz8p.gz
-D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-em257pzf3r-em257pzf3r.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\t9ca7cphse-{0}-bawzqz6pqv-bawzqz6pqv.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\sz8wj1mp69-{0}-8p03mcznup-8p03mcznup.gz
 C:\Users\phamb\AppData\Local\Temp\claude\s\763781946126\scratchpad\dashbuild\appsettings.Development.json
@@ -748,3 +746,7 @@ D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Re
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\1w97vq5zil-{0}-0w968vepu6-0w968vepu6.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\h55k2x3d14-{0}-g2tnmvfpo8-g2tnmvfpo8.gz
 D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\0r39wao2e0-{0}-5q6agijpky-5q6agijpky.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\3xpvf0onoe-{0}-k3dhyvtp9y-k3dhyvtp9y.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\q1t18b0xep-{0}-sq7dqvo7z1-sq7dqvo7z1.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\eeclvee8yr-{0}-3dpre2iina-3dpre2iina.gz
+D:\Projects\School\Advanced Web Application Development\Do An Web\Ai-Assisted-Recruitment-And-Internship-Portal\Source\Source\obj\Debug\net10.0\compressed\begbqa0p23-{0}-cfva4uny1w-cfva4uny1w.gz

@@ -15,6 +15,10 @@ namespace Source.Services
     /// </summary>
     public class AdminDashboardService(AppDbContext db) : IAdminDashboardService
     {
+        // Tính toàn bộ số liệu của Dashboard Admin. Cách chạy:
+        // 1. Đổi kỳ đang chọn thành mốc thời gian UTC (kỳ này và kỳ trước).
+        // 2. Lấy hàng đợi duyệt, tin đang tuyển, đơn nộp, người dùng mới.
+        // 3. Đếm các chỉ số, dựng biểu đồ và gom vào view model.
         public async Task<AdminDashboardViewModel> GetAsync(string? periodKey, int actionsPage)
         {
             DashboardPeriod period = DashboardPeriod.Resolve(periodKey);
@@ -100,6 +104,7 @@ namespace Source.Services
         }
 
         // Công ty và tin chờ duyệt trong cùng một danh sách. Thời gian chờ tính từ lần gửi duyệt gần nhất.
+        // Cách chạy: lấy công ty và tin đang chờ -> gộp thành một danh sách -> mục chờ lâu nhất xếp trước.
         private async Task<List<AdminDashboardQueueItem>> LoadQueueAsync(DateOnly today)
         {
             var companies = await db.Companies.AsNoTracking()
@@ -177,6 +182,7 @@ namespace Source.Services
                     history.ToStatusId >= stage && history.ToStatusId <= ApplicationStatusIds.Hired)));
         }
 
+        // Kỹ năng được nhiều tin yêu cầu nhất, so với số sinh viên có kỹ năng đó.
         private async Task<List<AdminDashboardSkill>> LoadSkillsAsync(IQueryable<JobPosting> active)
         {
             var needed = await active
@@ -202,6 +208,7 @@ namespace Source.Services
 
         // ===== Thao tác quản trị gần đây =====
 
+        // Cách chạy: lấy một trang nhật ký của Admin -> đổi mỗi dòng thành câu tiếng Việt kèm tên đối tượng và link (nếu còn).
         private async Task<PagedResult<AdminDashboardAction>> LoadActionsAsync(int page)
         {
             // Đình chỉ một công ty còn ghi thêm một dòng cho mỗi tin bị đóng theo; bỏ các dòng đó để không lấn thao tác khác.
@@ -229,6 +236,7 @@ namespace Source.Services
             return new PagedResult<AdminDashboardAction>(actions, logs.Page, logs.TotalPages, logs.TotalCount);
         }
 
+        // Tìm tên hiển thị của đối tượng trong nhật ký theo loại bảng; không biết loại thì trả null.
         private Task<string?> FindNameAsync(string? entityType, Guid id) => entityType switch
         {
             "Companies" => db.Companies.Where(item => item.Id == id).Select(item => item.NameVi).FirstOrDefaultAsync(),
@@ -255,6 +263,7 @@ namespace Source.Services
         };
 
         // Nhật ký chỉ lưu "Update" kèm giá trị cũ/mới, nên đọc trạng thái mới để biết Admin đã làm gì.
+        // Cách chạy: chọn danh từ theo bảng, chọn động từ theo giá trị vừa đổi (vd. trạng thái), không rõ thì dùng loại thao tác.
         private static string Describe(string action, string? entityType, string? oldValues, string? newValues)
         {
             string target = entityType switch
@@ -310,12 +319,15 @@ namespace Source.Services
             return $"{verb} {target}";
         }
 
+        // Đọc một trường số từ JSON của nhật ký.
         private static byte? ReadByte(string? json, string field) =>
             Read(json, field) is { ValueKind: JsonValueKind.Number } value && value.TryGetByte(out byte number) ? number : null;
 
+        // Đọc một trường đúng / sai từ JSON của nhật ký.
         private static bool? ReadBool(string? json, string field) =>
             Read(json, field) is { ValueKind: JsonValueKind.True or JsonValueKind.False } value ? value.GetBoolean() : null;
 
+        // Đọc một trường bất kỳ từ JSON; JSON trống, hỏng hoặc thiếu trường thì trả null.
         private static JsonElement? Read(string? json, string field)
         {
             if (string.IsNullOrWhiteSpace(json)) return null;
@@ -345,11 +357,14 @@ namespace Source.Services
             return bars;
         }
 
+        // Thời điểm UTC có rơi vào khoảng ngày (giờ Việt Nam) hay không.
         private static bool IsBetween(DateTime utc, DateOnly from, DateOnly to) =>
             LocalDate(utc) is DateOnly date && date >= from && date <= to;
 
+        // Số ngày đã trôi qua tính tới hôm nay, không âm.
         private static int DaysSince(DateTime utc, DateOnly today) => Math.Max(0, today.DayNumber - LocalDate(utc).DayNumber);
 
+        // Đổi thời điểm UTC sang ngày Việt Nam.
         private static DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(VietnamTime.FromUtc(utc));
 
         private sealed record NewUser(DateTime CreatedAt, string? Role);

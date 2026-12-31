@@ -92,6 +92,8 @@ namespace Source.Services
             return await GetHomeUrlAsync(user);
         }
 
+        // Đăng nhập bằng email và mật khẩu. Các bước: tìm tài khoản -> kiểm tra mật khẩu, khóa tạm, xác nhận email
+        // -> kiểm tra Admin có khóa không -> ghi cookie -> trả về trang đích.
         public async Task<AccountResult> LoginAsync(LoginViewModel model)
         {
             // Tìm theo NormalizedEmail (không phân biệt hoa thường).
@@ -160,6 +162,7 @@ namespace Source.Services
             return AppRoles.Student;
         }
 
+        // Đăng ký tài khoản. Tạo user, vai trò, hồ sơ trong một transaction rồi xếp email xác nhận.
         public async Task<AccountResult> RegisterAsync(RegisterViewModel model)
         {
             // Không tin giá trị từ form (có thể bị sửa thành "Admin" bằng DevTools): chỉ cho Student / Employer.
@@ -258,6 +261,7 @@ namespace Source.Services
             _logger.LogInformation("Link đặt lại mật khẩu cho {Email}: {Link}", user.Email, link);
         }
 
+        // Đặt lại mật khẩu bằng token trong email.
         public async Task<AccountResult> ResetPasswordAsync(ResetPasswordViewModel model)
         {
             User? user = await _userManager.FindByEmailAsync(model.Email);
@@ -314,6 +318,7 @@ namespace Source.Services
             return properties;
         }
 
+        // Xử lý kết quả Google trả về; luôn xóa cookie tạm khi xong.
         public async Task<AccountResult> HandleExternalLoginAsync(string? returnUrl, string? remoteError, string? accountType)
         {
             try
@@ -515,6 +520,7 @@ namespace Source.Services
             return null;
         }
 
+        // Lưu vai trò cho tài khoản Google mới rồi làm mới cookie để vai trò có hiệu lực ngay.
         public async Task<AccountResult> ChooseRoleAsync(ChooseRoleViewModel model)
         {
             // Kiểm tra lại ở đây (không chỉ trông vào controller): chặn gửi form hai lần hoặc gửi lại để đổi vai trò.
@@ -562,6 +568,7 @@ namespace Source.Services
             await _signInManager.SignOutAsync();
         }
 
+        // Giải thích lý do bị chặn nếu đoán được; không thì trả null.
         public string? GetAccessDeniedMessage(string? returnUrl)
         {
             // Employer bị chặn ở trang của nhà tuyển dụng -> lý do gần như chắc chắn là công ty chưa được xác minh
@@ -616,6 +623,7 @@ namespace Source.Services
         // Đổi lỗi tạo tài khoản của Identity thành câu dễ hiểu.
         // Email trùng (UserName = email nên báo trùng cả hai) -> gợi ý đăng nhập, kể cả bằng Google
         // (tài khoản có thể đã được tạo bằng Google trước đó). Các lỗi khác (mật khẩu yếu...) giữ nguyên.
+        // Cách chạy: gộp hai lỗi trùng email / trùng tên đăng nhập thành một câu, các lỗi khác giữ nguyên.
         private static List<string> DescribeRegisterErrors(IdentityResult result)
         {
             List<string> messages = new List<string>();

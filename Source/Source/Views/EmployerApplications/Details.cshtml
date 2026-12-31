@@ -6,36 +6,26 @@
     var application = Model.Application;
     var student = application.StudentProfile;
     var match = Model.Match;
-    var now = DateTime.UtcNow;
     string jobTitle = JobPostingLocalizationHelper.ResolveContent(application.JobPosting, LanguageCodes.Vietnamese).Title;
-    bool isClosed = application.CurrentStatusId is ApplicationStatusIds.Rejected or ApplicationStatusIds.Withdrawn;
 
-    // Các bước chính của quy trình tuyển dụng (Từ chối / Rút hồ sơ là nhánh kết thúc riêng).
-    var steps = new (byte Id, string Label)[]
-    {
-        (ApplicationStatusIds.Submitted, "Đã nộp"),
-        (ApplicationStatusIds.Reviewing, "Đang xem xét"),
-        (ApplicationStatusIds.Interviewing, "Phỏng vấn"),
-        (ApplicationStatusIds.Offered, "Đề nghị nhận việc"),
-        (ApplicationStatusIds.Hired, "Đã tuyển")
-    };
-    // Bước cuối cùng hồ sơ đã đi qua (theo lịch sử), dùng cho cả hồ sơ đã đóng.
-    byte reached = Model.History
-        .Select(item => item.ToStatusId)
-        .Where(id => id <= ApplicationStatusIds.Hired)
-        .DefaultIfEmpty(ApplicationStatusIds.Submitted)
-        .Max();
+    // Vòng đang xét của bước Phỏng vấn đã nằm trong ô của bước; ở đây chỉ liệt kê các vòng còn lại.
+    bool roundInPanel = application.IsInterviewing && Model.Round is { Status: not InterviewStatuses.NoShow };
+    var otherRounds = Model.Interviews
+        .Where(round => !roundInPanel || round.Id != Model.Round!.Id)
+        .OrderByDescending(round => round.RoundNumber)
+        .ToList();
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/employer-applications.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/recruitment-flow.css" asp-append-version="true" />
 }
 
 <nav aria-label="Đường dẫn" class="mb-2 small">
-    <a asp-action="Index" asp-route-jobId="@application.JobPostingId"><i class="bi bi-arrow-left" aria-hidden="true"></i> Danh sách ứng viên của tin</a>
+    <a asp-action="Index" asp-route-jobId="@application.JobPostingId"><i class="bi bi-arrow-left" aria-hidden="true"></i> Ứng viên của tin này</a>
 </nav>
 
-<section class="apd-hero mb-3">
+<header class="apd-hero">
     @if (!string.IsNullOrWhiteSpace(student.AvatarUrl))
     {
         <img class="apl-avatar" src="@student.AvatarUrl" alt="" />
@@ -45,31 +35,17 @@
         <span class="apl-avatar" aria-hidden="true">@EmployerApplicantDisplay.Initials(student.FullName)</span>
     }
     <div class="apd-hero-main">
-        <h1 class="h3">@student.FullName</h1>
-        @if (!string.IsNullOrWhiteSpace(student.Headline))
-        {
-            <div class="text-muted">@student.Headline</div>
-        }
-        <div class="apd-hero-meta">
-            <span><i class="bi bi-briefcase" aria-hidden="true"></i> <a asp-controller="EmployerJobs" asp-action="Details" asp-route-id="@application.JobPostingId">@jobTitle</a></span>
-            <span><i class="bi bi-clock" aria-hidden="true"></i> Nộp lúc @VietnamTime.FromUtc(application.SubmittedAt).ToString("dd/MM/yyyy HH:mm")</span>
-            <span class="apl-status @EmployerApplicantDisplay.StatusCss(application.CurrentStatusId)">@application.CurrentStatus.NameVi</span>
-        </div>
+        <h1>@student.FullName</h1>
+        <p>Ứng tuyển <a asp-controller="EmployerJobs" asp-action="Details" asp-route-id="@application.JobPostingId">@jobTitle</a></p>
     </div>
     <div class="apd-hero-actions">
-        <a class="btn btn-outline-secondary btn-sm" asp-action="CvDetails" asp-route-id="@application.Id"><i class="bi bi-file-earmark-person" aria-hidden="true"></i> Xem CV</a>
-        @if (Model.CanCreateInterview)
-        {
-            <a class="btn btn-primary btn-sm" asp-action="Schedule" asp-route-id="@application.Id"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Thêm giờ phỏng vấn</a>
-        }
-        else if (Model.Interviews.Count > 0)
-        {
-            <a class="btn btn-outline-primary btn-sm" href="#interviews"><i class="bi bi-calendar2-check" aria-hidden="true"></i> Lịch phỏng vấn</a>
-        }
+        <a class="btn btn-outline-secondary" asp-action="CvDetails" asp-route-id="@application.Id"><i class="bi bi-file-earmark-person" aria-hidden="true"></i> Xem CV</a>
+        <a class="btn btn-outline-secondary" asp-controller="Messages" asp-action="Index" asp-route-applicationId="@application.Id"><i class="bi bi-chat-dots" aria-hidden="true"></i> Nhắn tin</a>
     </div>
-</section>
+</header>
 
 <partial name="_ApplicationAlerts" />
+<partial name="_RecruitmentTrack" model="RecruitmentTrackViewModel.Create(Model, forStudent: false)" />
 
 <div class="row g-3">
     <div class="col-12 col-xl-8">
@@ -152,211 +128,97 @@
             </div>
         </section>
 
-        @* Phỏng vấn *@
-        <section class="apd-card" id="interviews" aria-labelledby="interviews-heading">
+        @* Các vòng phỏng vấn khác: đã xong, đã hủy, vắng mặt *@
+        @if (otherRounds.Count > 0)
+        {
+            <section class="apd-card" id="@(roundInPanel ? "other-rounds" : "interviews")" aria-labelledby="rounds-heading">
+                <div class="apd-card-head">
+                    <h2 id="rounds-heading"><i class="bi bi-calendar2-week" aria-hidden="true"></i>@(roundInPanel ? "Các vòng phỏng vấn trước" : "Các vòng phỏng vấn")</h2>
+                </div>
+                <div class="apd-card-body">
+                    @foreach (var round in otherRounds)
+                    {
+                        bool passed = round.Status == InterviewStatuses.Completed && round.Outcome == InterviewOutcomes.Pass;
+                        bool failed = round.Status == InterviewStatuses.Completed && round.Outcome == InterviewOutcomes.Fail;
+                        <article class="apd-round">
+                            <div class="iv-round-head">
+                                <span class="iv-round-title">Vòng @round.RoundNumber: @round.Title</span>
+                                <span class="iv-status @(passed ? "is-scheduled" : failed ? "is-noshow" : InterviewDisplay.GetStatusCss(round.Status))">@(passed ? "Đạt" : failed ? "Không đạt" : InterviewDisplay.GetStatusLabel(round.Status))</span>
+                            </div>
+                            <div class="iv-meta mb-0">
+                                <span><i class="bi @InterviewDisplay.GetModeIcon(round.Mode)" aria-hidden="true"></i> @InterviewDisplay.GetModeLabel(round.Mode), @round.DurationMinutes phút</span>
+                                @if (round.SelectedSlot is { } booked)
+                                {
+                                    <span><i class="bi bi-clock" aria-hidden="true"></i> @VietnamTime.FromUtc(booked.StartAt).ToString("HH:mm, dd/MM/yyyy")</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(round.Feedback))
+                            {
+                                <p class="apd-timeline-note mb-0">@round.Feedback</p>
+                            }
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="col-12 col-xl-4">
+        @* Thông tin ứng viên *@
+        <section class="apd-card" aria-labelledby="info-heading">
             <div class="apd-card-head">
-                <h2 id="interviews-heading"><i class="bi bi-calendar2-week" aria-hidden="true"></i>Phỏng vấn</h2>
-                @if (Model.CanCreateInterview)
-                {
-                    <a class="btn btn-outline-primary btn-sm" asp-action="Schedule" asp-route-id="@application.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm vòng</a>
-                }
+                <h2 id="info-heading"><i class="bi bi-person-vcard" aria-hidden="true"></i>Thông tin ứng viên</h2>
             </div>
             <div class="apd-card-body">
-                @if (Model.Interviews.Count == 0)
+                <dl class="apd-info">
+                    <dt>CV đã nộp</dt>
+                    <dd><a asp-action="CvDetails" asp-route-id="@application.Id">@application.CV.Title</a></dd>
+                    @if (student.ShowPhoneToEmployers && !string.IsNullOrWhiteSpace(student.PhoneNumber))
+                    {
+                        <dt>Điện thoại</dt>
+                        <dd><a href="tel:@student.PhoneNumber">@student.PhoneNumber</a></dd>
+                    }
+                    <dt>Tìm việc</dt>
+                    <dd>@(student.IsOpenToWork ? "Đang tìm việc" : "Chưa bật tìm việc")</dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(student.Summary))
                 {
-                    <p class="apd-empty">@(application.CanProposeInterview
-                        ? "Chưa có vòng phỏng vấn. Chọn Thêm giờ phỏng vấn để gửi các khung giờ cho ứng viên."
-                        : "Trạng thái hiện tại của hồ sơ không cho phép tạo vòng phỏng vấn.")</p>
+                    <p class="small mt-3 mb-0 text-break" style="white-space: pre-line">@student.Summary</p>
                 }
-                @foreach (var round in Model.Interviews)
+            </div>
+        </section>
+
+        @* Lịch sử *@
+        <section class="apd-card" aria-labelledby="history-heading">
+            <div class="apd-card-head">
+                <h2 id="history-heading"><i class="bi bi-clock-history" aria-hidden="true"></i>Lịch sử trạng thái</h2>
+            </div>
+            <div class="apd-card-body">
+                @if (Model.History.Count == 0)
                 {
-                    bool canModify = round.IsActive &&
-                        (round.SelectedSlot is null || round.SelectedSlot.StartAt > now);
-                    var meeting = InterviewDisplay.SafeMeetingUrl(round.MeetingUrl);
-                    <article class="apd-round @(round.IsActive ? "" : "is-inactive")">
-                        <div class="iv-round-head">
-                            <span class="iv-round-title">Vòng @round.RoundNumber · @round.Title</span>
-                            <span class="iv-status @InterviewDisplay.GetStatusCss(round.Status)">@InterviewDisplay.GetStatusLabel(round.Status)</span>
-                        </div>
-                        <div class="iv-meta">
-                            <span><i class="bi @InterviewDisplay.GetModeIcon(round.Mode)" aria-hidden="true"></i> @InterviewDisplay.GetModeLabel(round.Mode)</span>
-                            <span><i class="bi bi-hourglass" aria-hidden="true"></i> @round.DurationMinutes phút</span>
-                            @if (round.Mode == InterviewModes.Online && meeting is not null)
-                            {
-                                <span><i class="bi bi-link-45deg" aria-hidden="true"></i> <a href="@meeting" target="_blank" rel="noopener noreferrer">@meeting.Host</a></span>
-                            }
-                            @if (round.Mode == InterviewModes.Onsite && !string.IsNullOrWhiteSpace(round.Location))
-                            {
-                                <span><i class="bi bi-pin-map" aria-hidden="true"></i> @round.Location</span>
-                            }
-                        </div>
-                        @if (round.SelectedSlot is { } booked)
+                    <p class="apd-empty">Chưa có lịch sử trạng thái.</p>
+                }
+                else
+                {
+                    <ol class="apd-timeline">
+                        @foreach (var item in Model.History.Reverse())
                         {
-                            var start = VietnamTime.FromUtc(booked.StartAt);
-                            <div class="iv-when">
-                                <div class="iv-date" aria-hidden="true"><b>@start.ToString("dd")</b><small>Th @start.Month</small></div>
-                                <div>
-                                    <div class="fw-bold">@InterviewDisplay.FormatDay(start)</div>
-                                    <div class="apl-sub">@start.ToString("HH:mm") – @VietnamTime.FromUtc(booked.EndAt).ToString("HH:mm")@(round.Status == InterviewStatuses.Cancelled ? " (đã hủy)" : "")</div>
-                                </div>
-                            </div>
-                        }
-                        @if (round.Status == InterviewStatuses.SlotsOffered)
-                        {
-                            <p class="small text-muted mb-1">Đã gửi @round.InterviewSlots.Count khung giờ, chờ ứng viên chọn:</p>
-                            <ul class="apd-slots">
-                                @foreach (var slot in round.InterviewSlots.OrderBy(slot => slot.StartAt))
+                            <li>
+                                <strong>@item.ToStatus.NameVi</strong>
+                                <div class="apd-timeline-time">@VietnamTime.FromUtc(item.ChangedAt).ToString("dd/MM/yyyy HH:mm")</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Note))
                                 {
-                                    <li class="@(slot.StartAt <= now ? "text-decoration-line-through text-muted" : "")">@VietnamTime.FromUtc(slot.StartAt).ToString("dd/MM HH:mm")–@VietnamTime.FromUtc(slot.EndAt).ToString("HH:mm")</li>
+                                    <div class="apd-timeline-note">@item.Note</div>
                                 }
-                            </ul>
+                            </li>
                         }
-                        @if (!string.IsNullOrWhiteSpace(round.Feedback))
-                        {
-                            <p class="apd-timeline-note mb-2">@round.Feedback</p>
-                        }
-                        @if (canModify)
-                        {
-                            <div class="d-flex flex-wrap gap-2">
-                                @if (application.CanUseExistingInterview)
-                                {
-                                    <a class="btn btn-outline-primary btn-sm" asp-action="Schedule" asp-route-id="@application.Id" asp-route-interviewId="@round.Id">Đổi lịch</a>
-                                }
-                                <form method="post" asp-action="CancelInterview" asp-route-id="@application.Id" onsubmit="return confirm('Hủy vòng phỏng vấn này? Ứng viên sẽ thấy vòng đã bị hủy.');">
-                                    <input type="hidden" name="interviewId" value="@round.Id" />
-                                    <input type="hidden" name="version" value="@Convert.ToBase64String(round.RowVersion)" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hủy lịch</button>
-                                </form>
-                            </div>
-                        }
-                    </article>
+                    </ol>
                 }
             </div>
         </section>
     </div>
-
-    <div class="col-12 col-xl-4">
-        <div class="apd-sticky">
-            @* Trạng thái hồ sơ *@
-            <section class="apd-card" aria-labelledby="status-heading">
-                <div class="apd-card-head">
-                    <h2 id="status-heading"><i class="bi bi-signpost-split" aria-hidden="true"></i>Trạng thái hồ sơ</h2>
-                </div>
-                <div class="apd-card-body">
-                    <ol class="apd-steps" aria-label="Tiến trình tuyển dụng">
-                        @foreach (var step in steps)
-                        {
-                            bool isCurrent = !isClosed && step.Id == application.CurrentStatusId;
-                            bool isDone = step.Id < (isClosed ? reached + 1 : application.CurrentStatusId);
-                            <li class="apd-step @(isCurrent ? "is-current" : isDone ? "is-done" : "")" aria-current="@(isCurrent ? "step" : null)">@step.Label</li>
-                        }
-                    </ol>
-
-                    @if (isClosed)
-                    {
-                        <div class="apd-closed">
-                            <i class="bi bi-slash-circle" aria-hidden="true"></i>
-                            <div>Hồ sơ đã kết thúc ở trạng thái <strong>@application.CurrentStatus.NameVi</strong>.</div>
-                        </div>
-                    }
-
-                    @if (Model.NextStatuses.Count > 0)
-                    {
-                        <form method="post" asp-action="UpdateStatus" asp-route-id="@application.Id" data-apd-status-form>
-                            <input type="hidden" name="expectedStatus" value="@application.CurrentStatusId" />
-                            <label class="form-label small fw-bold" for="next-status">Chuyển sang</label>
-                            <select class="form-select form-select-sm mb-2" name="statusId" id="next-status" required>
-                                <option value="">Chọn trạng thái</option>
-                                @foreach (var status in Model.NextStatuses)
-                                {
-                                    <option value="@status.Id">@status.NameVi</option>
-                                }
-                            </select>
-                            <label class="form-label small fw-bold" for="status-note">Ghi chú cho sinh viên <span class="fw-normal text-muted">(không bắt buộc)</span></label>
-                            <textarea class="form-control form-control-sm mb-2" id="status-note" name="note" maxlength="1000" rows="3"></textarea>
-                            <button class="btn btn-primary btn-sm w-100" type="submit">Cập nhật trạng thái</button>
-                            @if (application.CanProposeInterview)
-                            {
-                                <p class="small text-muted mt-2 mb-0">Để mời phỏng vấn, dùng mục Phỏng vấn. "Đề nghị nhận việc" là bước mời ứng viên vào làm.</p>
-                            }
-                        </form>
-                    }
-                    else if (!isClosed)
-                    {
-                        <p class="apd-empty small">Không có bước chuyển trạng thái nào lúc này.</p>
-                    }
-                </div>
-            </section>
-
-            @* Thông tin ứng viên *@
-            <section class="apd-card" aria-labelledby="info-heading">
-                <div class="apd-card-head">
-                    <h2 id="info-heading"><i class="bi bi-person-vcard" aria-hidden="true"></i>Thông tin ứng viên</h2>
-                </div>
-                <div class="apd-card-body">
-                    <dl class="apd-info">
-                        <dt>CV đã nộp</dt>
-                        <dd><a asp-action="CvDetails" asp-route-id="@application.Id">@application.CV.Title</a></dd>
-                        @if (student.ShowPhoneToEmployers && !string.IsNullOrWhiteSpace(student.PhoneNumber))
-                        {
-                            <dt>Điện thoại</dt>
-                            <dd><a href="tel:@student.PhoneNumber">@student.PhoneNumber</a></dd>
-                        }
-                        <dt>Tìm việc</dt>
-                        <dd>@(student.IsOpenToWork ? "Đang tìm việc" : "Chưa bật tìm việc")</dd>
-                    </dl>
-                    @if (!string.IsNullOrWhiteSpace(student.Summary))
-                    {
-                        <p class="small mt-3 mb-0 text-break" style="white-space: pre-line">@student.Summary</p>
-                    }
-                </div>
-            </section>
-
-            @* Lịch sử *@
-            <section class="apd-card" aria-labelledby="history-heading">
-                <div class="apd-card-head">
-                    <h2 id="history-heading"><i class="bi bi-clock-history" aria-hidden="true"></i>Lịch sử trạng thái</h2>
-                </div>
-                <div class="apd-card-body">
-                    @if (Model.History.Count == 0)
-                    {
-                        <p class="apd-empty">Chưa có lịch sử trạng thái.</p>
-                    }
-                    else
-                    {
-                        <ol class="apd-timeline">
-                            @foreach (var item in Model.History.Reverse())
-                            {
-                                <li>
-                                    <strong>@item.ToStatus.NameVi</strong>
-                                    <div class="apd-timeline-time">@VietnamTime.FromUtc(item.ChangedAt).ToString("dd/MM/yyyy HH:mm")</div>
-                                    @if (!string.IsNullOrWhiteSpace(item.Note))
-                                    {
-                                        <div class="apd-timeline-note">@item.Note</div>
-                                    }
-                                </li>
-                            }
-                        </ol>
-                    }
-                </div>
-            </section>
-        </div>
-    </div>
 </div>
 
 @section Scripts {
-    <script>
-        // Xác nhận trước khi chuyển sang trạng thái cuối (không đổi lại được), chặn gửi hai lần.
-        document.querySelector("[data-apd-status-form]")?.addEventListener("submit", event => {
-            const form = event.currentTarget;
-            const select = form.querySelector("select[name=statusId]");
-            const label = select?.selectedOptions[0]?.textContent?.trim() ?? "";
-            const finalStatus = ["@ApplicationStatusIds.Rejected", "@ApplicationStatusIds.Hired"].includes(select?.value);
-            if (finalStatus && !confirm(`Chuyển hồ sơ sang "${label}"? Đây là trạng thái cuối, không đổi lại được.`)) {
-                event.preventDefault();
-                return;
-            }
-            form.querySelector("button[type=submit]").disabled = true;
-        });
-    </script>
+    <script src="~/js/recruitment-flow.js" asp-append-version="true"></script>
 }

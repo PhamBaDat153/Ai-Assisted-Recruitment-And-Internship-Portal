@@ -45,9 +45,12 @@ namespace Source.Repositories
         public Task<List<AuditLog>> SearchAsync(DateTime fromUtc, DateTime toUtc, byte? category, int take) =>
             BuildSearch(new AuditLogQuery(fromUtc, toUtc, category)).Take(take).ToListAsync();
 
+        // Dựng truy vấn theo bộ lọc rồi lấy một trang.
         public Task<PagedResult<AuditLog>> SearchPageAsync(AuditLogQuery filter, int page, int pageSize) =>
             PagedResult<AuditLog>.LoadAsync(BuildSearch(filter), page, pageSize);
 
+        // Ghép điều kiện lọc: khoảng thời gian, loại, kết quả, từ khóa.
+        // Từ khóa là một Id thì tìm theo người dùng hoặc đối tượng, còn lại tìm theo chữ.
         private IOrderedQueryable<AuditLog> BuildSearch(AuditLogQuery filter)
         {
             IQueryable<AuditLog> query = _dbSet.AsNoTracking()

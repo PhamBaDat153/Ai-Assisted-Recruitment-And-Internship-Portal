@@ -19,6 +19,7 @@ public static class EmployerExcelReport
     /// <summary>
     /// Danh sách ứng viên của một tin (theo bộ lọc đang xem) và thống kê của cả tin.
     /// </summary>
+    // Cách chạy: trang 1 là danh sách ứng viên, trang 2 là thống kê của tin; trả về nội dung tệp.
     public static byte[] CreateForPosting(
         string jobTitle, string? statusFilter, IReadOnlyList<ExportApplicant> applicants, EmployerApplicationsViewModel list)
     {
@@ -46,6 +47,7 @@ public static class EmployerExcelReport
     /// <summary>
     /// Số liệu dashboard và toàn bộ ứng viên nộp đơn trong kỳ, của mọi tin trong công ty.
     /// </summary>
+    // Cách chạy: trang Tổng quan, trang Theo tin, trang Ứng viên; trả về nội dung tệp.
     public static byte[] CreateForCompany(EmployerDashboardViewModel model, IReadOnlyList<ExportApplicant> applicants)
     {
         string period = $"{model.Period.Label} ({model.Trend[0].From:dd/MM/yyyy} – {model.Trend[^1].To:dd/MM/yyyy})";
@@ -85,6 +87,8 @@ public static class EmployerExcelReport
     }
 
     // Danh sách của một tin có cột Hạng; danh sách nhiều tin thay bằng cột Tin tuyển dụng.
+    // Cách chạy: tạo trang -> đổ từng ứng viên thành một dòng -> định dạng ngày và khổ giấy ngang.
+    // Email, điện thoại không được chia sẻ thì ghi rõ thay vì để trống.
     private static void AddApplicants(
         XLWorkbook workbook, string title, string note, IReadOnlyList<ExportApplicant> applicants, bool forOnePosting)
     {
@@ -112,6 +116,7 @@ public static class EmployerExcelReport
         SetLandscape(sheet);
     }
 
+    // Tạo một trang tính với phông chữ, độ rộng cột, tiêu đề và thiết lập in A4.
     private static IXLWorksheet AddSheet(XLWorkbook workbook, string name, string title, string note, double[] widths)
     {
         IXLWorksheet sheet = workbook.AddWorksheet(name);
@@ -173,12 +178,16 @@ public static class EmployerExcelReport
         return row;
     }
 
+    // Đặt khổ in ngang cho trang có nhiều cột.
     private static void SetLandscape(IXLWorksheet sheet) => sheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
 
+    // Tỷ lệ giữa hai số, tổng bằng 0 thì trả 0.
     private static double Ratio(int count, int total) => total == 0 ? 0 : (double)count / total;
 
+    // Đổi DateOnly sang DateTime vì Excel chỉ nhận kiểu này.
     private static DateTime Date(DateOnly value) => value.ToDateTime(TimeOnly.MinValue);
 
+    // Ghi tệp Excel ra mảng byte.
     private static byte[] Save(XLWorkbook workbook)
     {
         using var stream = new MemoryStream();

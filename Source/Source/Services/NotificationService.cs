@@ -129,6 +129,7 @@ namespace Source.Services
         }
 
         // Gửi sự kiện thông báo mới + số chưa đọc mới; lỗi SignalR chỉ ghi log, không làm fail nghiệp vụ gốc.
+        // Cách chạy: gửi nội dung thông báo và số chưa đọc mới qua SignalR; lỗi chỉ ghi log.
         private async Task PushNewNotificationSafeAsync(Notification notification)
         {
             try
@@ -168,6 +169,7 @@ namespace Source.Services
             }
         }
 
+        // Cập nhật số chưa đọc trên chuông qua SignalR; lỗi chỉ ghi log.
         private async Task PushUnreadCountSafeAsync(Guid userId, int? knownCount = null)
         {
             try
@@ -186,6 +188,7 @@ namespace Source.Services
         }
 
         // Xếp email HTML vào EmailOutbox cho các sự kiện nghiệp vụ; lỗi chỉ ghi log.
+        // Cách chạy: kiểm tra loại thông báo cần gửi email -> tạo nội dung email -> xếp vào hàng đợi EmailOutbox.
         private async Task EnqueueEmailSafeAsync(Notification notification)
         {
             if (!ShouldEnqueueEmail(notification.Type))
@@ -223,6 +226,7 @@ namespace Source.Services
             }
         }
 
+        // Loại thông báo nào được gửi kèm email; tin nhắn mới bật / tắt bằng cấu hình.
         private bool ShouldEnqueueEmail(string? type)
         {
             if (string.IsNullOrWhiteSpace(type))
@@ -250,6 +254,7 @@ namespace Source.Services
             };
         }
 
+        // Địa chỉ gốc của web để tạo link trong email: ưu tiên cấu hình App:BaseUrl, không có thì lấy từ request hiện tại.
         private string? ResolveBaseUrl()
         {
             string? configured = _configuration["App:BaseUrl"]?.Trim();

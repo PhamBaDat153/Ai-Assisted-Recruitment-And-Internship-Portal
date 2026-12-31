@@ -16,6 +16,7 @@ namespace Source.Services
 
         public string ModelVersion => gemini.ModelVersion;
 
+        // Gửi nội dung CV cho Gemini và nhận kết quả JSON; kiểm tra độ dài trước, giới hạn điểm 0-100 sau.
         public async Task<CvAiAnalysis> AnalyzeAsync(string cvText, IReadOnlyCollection<string> skillCatalog, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(cvText))
@@ -60,6 +61,7 @@ namespace Source.Services
             ["suggestedRoles"] = StrArray()
         });
 
+        // Câu lệnh cho AI: vai trò, quy tắc trả lời và danh mục kỹ năng được phép dùng.
         private static string BuildSystemPrompt(IReadOnlyCollection<string> skillCatalog)
         {
             StringBuilder prompt = new StringBuilder();

@@ -53,6 +53,7 @@ public enum EmployerDashboardSetup
 public enum EmployerDashboardTaskKind
 {
     OverdueApplications,
+    InterviewResults,
     ExpiringInterviewSlots,
     RejectedPostings,
     ExpiringPostings,

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Controllers;
 
@@ -9,6 +10,17 @@ namespace Source.Controllers;
 public class CompaniesController(ILandingPageService landingPage) : Controller
 {
     // GET: /Companies?page=1
+    // Cách chạy: lấy một trang công ty đã xác minh, công ty nhiều tin đang tuyển xếp trước.
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1) => View(await landingPage.GetCompanyDirectoryAsync(page));
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        try
+        {
+            return View(await landingPage.GetCompanyDirectoryAsync(page));
+        }
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
+    }
 }

@@ -47,6 +47,7 @@ public static class DashboardPdfReport
         }
     }
 
+    // Tạo báo cáo PDF cho nhà tuyển dụng: chỉ số, việc cần xử lý, biểu đồ đơn nhận, phễu và bảng từng tin.
     public static byte[] CreateForEmployer(EmployerDashboardViewModel model) =>
         Create("Báo cáo tuyển dụng", model.CompanyName, model.Period, model.Trend, column =>
         {
@@ -101,6 +102,7 @@ public static class DashboardPdfReport
             });
         });
 
+    // Tạo báo cáo PDF cho Admin: chỉ số, biểu đồ, hành trình sinh viên, hàng đợi duyệt, kỹ năng và tình trạng hệ thống.
     public static byte[] CreateForAdmin(AdminDashboardViewModel model) =>
         Create("Báo cáo hệ thống", "UEF Network", model.Period, model.ApplicationTrend, column =>
         {
@@ -202,6 +204,7 @@ public static class DashboardPdfReport
 
     // ----- Khung trang -----
 
+    // Cách chạy: dựng trang A4 với tiêu đề và số trang, gọi content để đổ các phần vào, rồi xuất ra mảng byte.
     private static byte[] Create(
         string title, string subject, DashboardPeriod period, IReadOnlyList<DashboardBar> trend, Action<ColumnDescriptor> content)
     {
@@ -271,6 +274,7 @@ public static class DashboardPdfReport
         }
     });
 
+    // Vẽ biểu đồ cột; có hai tên thì mỗi cột gồm hai phần chồng lên nhau. Chiều cao tính theo cột lớn nhất.
     private static void Bars(IContainer container, IReadOnlyList<Bar> bars, string? firstName = null, string? secondName = null)
     {
         int max = Math.Max(bars.Max(bar => bar.Total), 1);
@@ -308,12 +312,14 @@ public static class DashboardPdfReport
         });
     }
 
+    // Một ô màu và tên trong chú thích biểu đồ.
     private static void Legend(RowDescriptor row, Color color, string label)
     {
         row.AutoItem().AlignMiddle().Width(8).Height(8).Background(color);
         row.AutoItem().PaddingRight(8).Text(label).FontSize(8.5f);
     }
 
+    // Vẽ các thanh ngang của phễu, độ dài theo phần trăm.
     private static void Stages(IContainer container, IReadOnlyList<DashboardStage> stages, string note) => container.Column(column =>
     {
         column.Spacing(5);
@@ -338,6 +344,7 @@ public static class DashboardPdfReport
         column.Item().Text(note).FontSize(8).FontColor(Muted);
     });
 
+    // Danh sách gồm số lượng và nội dung.
     private static void Bullets(IContainer container, IEnumerable<(string Count, string Text)> items) => container.Column(column =>
     {
         foreach ((string count, string text) in items)
@@ -351,6 +358,7 @@ public static class DashboardPdfReport
     });
 
     // textColumns = số cột chữ đầu tiên (căn trái); các cột còn lại là số hoặc ngày (căn phải).
+    // Cách chạy: khai báo cột theo tỷ lệ -> hàng tiêu đề (lặp lại ở mỗi trang) -> các dòng dữ liệu.
     private static void Table(
         IContainer container, float[] widths, string[] headers, IEnumerable<string[]> rows, int textColumns = 1) => container.Table(table =>
     {
@@ -378,24 +386,29 @@ public static class DashboardPdfReport
         }
     });
 
+    // Dòng chữ mờ khi phần đó không có dữ liệu.
     private static void Empty(IContainer container, string text) => container.Text(text).FontColor(Muted);
 
     // ----- Chữ -----
 
     private static string Number(int value) => value.ToString("N0");
 
+    // Tiêu đề biểu đồ, ghi rõ mỗi cột là một hay hai tuần.
     private static string BarTitle(string subject, DashboardPeriod period) =>
         $"{subject} {(period.BarDays == 7 ? "theo tuần" : "mỗi 2 tuần")}";
 
+    // Câu so sánh với kỳ trước (tăng, giảm hoặc bằng).
     private static string CompareText(int current, int previous)
     {
         int change = current - previous;
         return change == 0 ? "Bằng kỳ trước" : $"{(change > 0 ? "+" : "−")}{Number(Math.Abs(change))} so với kỳ trước";
     }
 
+    // Mô tả bằng chữ của từng loại việc cần xử lý.
     private static string Describe(EmployerDashboardTask task) => task.Kind switch
     {
-        EmployerDashboardTaskKind.OverdueApplications => $"đơn mới nộp đã quá {EmployerDashboardRules.OverdueDays} ngày chưa xem",
+        EmployerDashboardTaskKind.OverdueApplications => $"đơn mới nộp đã quá {EmployerDashboardRules.OverdueDays} ngày chưa nhận",
+        EmployerDashboardTaskKind.InterviewResults => "buổi phỏng vấn đã xong, chưa ghi kết quả",
         EmployerDashboardTaskKind.ExpiringInterviewSlots => "lời mời phỏng vấn sắp hoặc đã hết khung giờ mà ứng viên chưa chọn",
         EmployerDashboardTaskKind.RejectedPostings => "tin bị từ chối duyệt, cần sửa và gửi lại",
         EmployerDashboardTaskKind.ExpiringPostings => $"tin hết hạn trong {EmployerDashboardRules.DeadlineWarningDays} ngày tới",

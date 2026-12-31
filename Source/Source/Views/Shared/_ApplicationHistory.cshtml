@@ -12,7 +12,7 @@ else
     <ol class="list-group list-group-numbered list-group-flush">
         @foreach (var item in Model)
         {
-            <li class="list-group-item d-flex gap-2 px-0">
+            <li class="list-group-item bg-transparent d-flex gap-2 px-0">
                 <div>
                     <strong>@item.ToStatus.NameVi</strong>
                     <div class="small text-muted">@VietnamTime.FromUtc(item.ChangedAt).ToString("dd/MM/yyyy HH:mm")</div>

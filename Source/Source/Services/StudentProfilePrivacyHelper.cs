@@ -5,6 +5,7 @@ namespace Source.Services;
 /// <summary>Áp dụng lựa chọn chia sẻ thông tin liên hệ trước khi trả hồ sơ cho nhà tuyển dụng.</summary>
 internal static class StudentProfilePrivacyHelper
 {
+    // Che số điện thoại, email trước khi đưa hồ sơ cho nhà tuyển dụng, theo lựa chọn riêng tư của sinh viên.
     public static void ApplyEmployerContactPreferences(StudentProfile profile, string? email)
     {
         if (!profile.ShowPhoneToEmployers)

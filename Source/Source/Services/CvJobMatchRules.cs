@@ -34,6 +34,8 @@ namespace Source.Services
             (posting.UpdatedAt ?? posting.CreatedAt) > result.ComputedAt
             || (cv.ParsedAt.HasValue && cv.ParsedAt.Value > result.ComputedAt);
 
+        // CV có được nộp vào tin theo điểm AI không. Thứ tự kiểm tra:
+        // tin không đặt ngưỡng -> chưa được AI chấm -> kết quả đã cũ -> so điểm với ngưỡng.
         public static CvApplyGate Evaluate(JobPosting posting, CV cv, MatchingResult? latest)
         {
             if (posting.MinAiMatchScore is not byte minScore)

@@ -5,6 +5,7 @@ using Source.Constants;
 using Source.Models.Entities;
 using Source.Models.ViewModels;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Controllers;
 
@@ -25,6 +26,7 @@ public class AdminCompaniesController(
 
     // GET: /AdminCompanies?status=0&q=...
     // Mặc định (không truyền status) hiển thị hàng đợi chờ xác minh.
+    // Cách chạy: đọc trạng thái và từ khóa từ URL -> lấy danh sách công ty và số lượng từng trạng thái -> hiện bảng.
     [HttpGet]
     public async Task<IActionResult> Index(string? status = null, string? q = null)
     {
@@ -47,6 +49,7 @@ public class AdminCompaniesController(
     }
 
     // GET: /AdminCompanies/Details/{id}
+    // Cách chạy: lấy công ty, lịch sử xác minh, giấy tờ, thành viên và yêu cầu gia nhập để Admin xem trước khi quyết định.
     [HttpGet]
     public async Task<IActionResult> Details(Guid id)
     {
@@ -77,45 +80,77 @@ public class AdminCompaniesController(
     }
 
     // POST: /AdminCompanies/Approve
+    // Cách chạy: giao cho RunDecisionAsync gọi service duyệt công ty.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Approve(Guid id)
+    public async Task<IActionResult> Approve(Guid id)
     {
-        return RunDecisionAsync(id, "Đã duyệt công ty.", adminId => companyService.ApproveAsync(id, adminId));
+        try
+        {
+            return await RunDecisionAsync(id, "Đã duyệt công ty.", adminId => companyService.ApproveAsync(id, adminId));
+        }
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 
     // POST: /AdminCompanies/Reject (bắt buộc lý do)
+    // Cách chạy: thiếu lý do thì quay lại trang chi tiết; đủ thì RunDecisionAsync gọi service từ chối.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Reject(Guid id, string? reason)
+    public async Task<IActionResult> Reject(Guid id, string? reason)
     {
-        if (string.IsNullOrWhiteSpace(reason))
+        try
         {
-            TempData["ErrorMessage"] = "Vui lòng nhập lý do từ chối.";
-            return Task.FromResult<IActionResult>(RedirectToAction(nameof(Details), new { id }));
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] = "Vui lòng nhập lý do từ chối.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            return await RunDecisionAsync(id, "Đã từ chối công ty.", adminId => companyService.RejectAsync(id, adminId, reason));
         }
-        return RunDecisionAsync(id, "Đã từ chối công ty.", adminId => companyService.RejectAsync(id, adminId, reason));
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 
     // POST: /AdminCompanies/Suspend (bắt buộc lý do; mọi tin đang đăng của công ty bị đóng)
+    // Cách chạy: thiếu lý do thì quay lại trang chi tiết; đủ thì RunDecisionAsync gọi service đình chỉ.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Suspend(Guid id, string? reason)
+    public async Task<IActionResult> Suspend(Guid id, string? reason)
     {
-        if (string.IsNullOrWhiteSpace(reason))
+        try
         {
-            TempData["ErrorMessage"] = "Vui lòng nhập lý do đình chỉ.";
-            return Task.FromResult<IActionResult>(RedirectToAction(nameof(Details), new { id }));
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] = "Vui lòng nhập lý do đình chỉ.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            return await RunDecisionAsync(id, "Đã đình chỉ công ty và đóng các tin đang đăng.", adminId => companyService.SuspendAsync(id, adminId, reason));
         }
-        return RunDecisionAsync(id, "Đã đình chỉ công ty và đóng các tin đang đăng.", adminId => companyService.SuspendAsync(id, adminId, reason));
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 
     // POST: /AdminCompanies/Reinstate
+    // Cách chạy: giao cho RunDecisionAsync gọi service khôi phục công ty.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Reinstate(Guid id)
+    public async Task<IActionResult> Reinstate(Guid id)
     {
-        return RunDecisionAsync(id, "Đã khôi phục công ty.", adminId => companyService.ReinstateAsync(id, adminId));
+        try
+        {
+            return await RunDecisionAsync(id, "Đã khôi phục công ty.", adminId => companyService.ReinstateAsync(id, adminId));
+        }
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 
     // ===== Hàm phụ =====
@@ -123,51 +158,67 @@ public class AdminCompaniesController(
     // Chạy một quyết định của quản trị viên, gắn thông báo vào TempData rồi quay lại trang chi tiết.
     private async Task<IActionResult> RunDecisionAsync(Guid companyId, string successMessage, Func<Guid, Task> decision)
     {
-        string? rawUserId = userManager.GetUserId(User);
-        if (!Guid.TryParse(rawUserId, out Guid adminUserId))
-        {
-            return Challenge();
-        }
-
         try
         {
-            await decision(adminUserId);
-            TempData["SuccessMessage"] = successMessage;
-        }
-        catch (KeyNotFoundException ex)
-        {
-            TempData["ErrorMessage"] = ex.Message;
-            return RedirectToAction(nameof(Index));
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
-        {
-            // Lỗi nghiệp vụ (sai trạng thái, thiếu lý do): báo cho quản trị viên.
-            TempData["ErrorMessage"] = ex.Message;
+            string? rawUserId = userManager.GetUserId(User);
+            if (!Guid.TryParse(rawUserId, out Guid adminUserId))
+            {
+                return Challenge();
+            }
+
+            try
+            {
+                await decision(adminUserId);
+                TempData["SuccessMessage"] = successMessage;
+            }
+            catch (KeyNotFoundException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                // Lỗi nghiệp vụ (sai trạng thái, thiếu lý do): báo cho quản trị viên.
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Lỗi khi xử lý quyết định xác minh công ty {CompanyId}", companyId);
+                TempData["ErrorMessage"] = "Đã xảy ra lỗi, vui lòng thử lại.";
+            }
+
+            return RedirectToAction(nameof(Details), new { id = companyId });
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Lỗi khi xử lý quyết định xác minh công ty {CompanyId}", companyId);
-            TempData["ErrorMessage"] = "Đã xảy ra lỗi, vui lòng thử lại.";
+            ex.AddStep(nameof(RunDecisionAsync));
+            throw;
         }
-
-        return RedirectToAction(nameof(Details), new { id = companyId });
     }
 
     // Đọc trạng thái lọc từ URL: trống -> chờ duyệt; "all" -> tất cả; số hợp lệ -> trạng thái đó.
     private static byte? ParseStatus(string? status)
     {
-        if (string.IsNullOrWhiteSpace(status))
+        try
         {
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                return CompanyVerificationStatuses.Pending;
+            }
+            if (string.Equals(status, AllStatuses, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+            if (byte.TryParse(status, out byte value) && value <= CompanyVerificationStatuses.Suspended)
+            {
+                return value;
+            }
             return CompanyVerificationStatuses.Pending;
         }
-        if (string.Equals(status, AllStatuses, StringComparison.OrdinalIgnoreCase))
+        catch (Exception ex)
         {
-            return null;
+            ex.AddStep(nameof(ParseStatus));
+            throw;
         }
-        if (byte.TryParse(status, out byte value) && value <= CompanyVerificationStatuses.Suspended)
-        {
-            return value;
-        }
-        return CompanyVerificationStatuses.Pending;
     }
 }

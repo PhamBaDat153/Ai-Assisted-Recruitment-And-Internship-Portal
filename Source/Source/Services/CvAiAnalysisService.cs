@@ -25,6 +25,7 @@ namespace Source.Services
 
         private const int EvidenceMaxLength = 500;   // cột CVParsedSkills.EvidenceText
 
+        // Phân tích CV bằng AI: kiểm tra quyền -> gọi AI -> khớp kỹ năng với danh mục -> lưu kết quả.
         public async Task<(CvAiAnalysis Analysis, int MatchedSkillCount)> AnalyzeAsync(
             StudentProfile profile, Guid cvId, CancellationToken cancellationToken = default)
         {
@@ -106,6 +107,7 @@ namespace Source.Services
             return (analysis, parsedBySkill.Count);
         }
 
+        // Lấy kết quả phân tích AI gần nhất của CV và đọc lại từ JSON; chưa có thì trả null.
         public async Task<(AISuggestion Record, CvAiAnalysis Analysis)?> GetLatestAsync(Guid cvId)
         {
             AISuggestion? record = await aiSuggestionService.GetLatestForCVAsync(cvId);

@@ -22,6 +22,7 @@ namespace Source.Services
         IInterviewRepository interviewRepository,
         IMatchingResultRepository matchingResultRepository) : IEmployerDashboardService
     {
+        // Lấy số liệu Dashboard nhà tuyển dụng. Công ty chưa sẵn sàng thì chỉ trả bước hướng dẫn tiếp theo.
         public async Task<EmployerDashboardViewModel> GetAsync(Guid userId, string? periodKey)
         {
             DashboardPeriod period = DashboardPeriod.Resolve(periodKey);
@@ -46,6 +47,7 @@ namespace Source.Services
             return await BuildAsync(userId, company!, period);
         }
 
+        // Danh sách ứng viên nộp trong kỳ để xuất Excel. Email, số điện thoại chỉ lấy khi sinh viên cho phép.
         public async Task<List<ExportApplicant>> GetApplicantsAsync(Guid companyId, DashboardPeriod period)
         {
             DateOnly periodStart = DateOnly.FromDateTime(VietnamTime.FromUtc(DateTime.UtcNow)).AddDays(1 - period.Days);
@@ -92,6 +94,7 @@ namespace Source.Services
             }).ToList();
         }
 
+        // Tính mọi số liệu của công ty. Cách chạy: lấy tin, đơn, lịch phỏng vấn một lần -> đếm và nhóm trong bộ nhớ -> gom vào view model.
         private async Task<EmployerDashboardViewModel> BuildAsync(Guid userId, Company company, DashboardPeriod period)
         {
             DateTime now = DateTime.UtcNow;
@@ -126,6 +129,8 @@ namespace Source.Services
                 .Where(round => round.Status == InterviewStatuses.Scheduled && round.EndAt > now)
                 .OrderBy(round => round.StartAt)
                 .ToList();
+            // Đã phỏng vấn xong mà chưa ghi kết quả: hồ sơ chưa sang được bước Đề nghị nhận việc.
+            int needResult = interviews.Count(round => round.Status == InterviewStatuses.Scheduled && round.EndAt <= now);
             List<InterviewRow> waiting = interviews
                 .Where(round => round.Status == InterviewStatuses.SlotsOffered)
                 .ToList();
@@ -141,7 +146,7 @@ namespace Source.Services
                 CompanyName = company.NameVi,
                 Period = period,
                 HasPostings = postings.Count > 0,
-                Tasks = BuildTasks(postings, active, newApplications, waiting, titles, unreadMessages, now, today),
+                Tasks = BuildTasks(postings, active, newApplications, needResult, waiting, titles, unreadMessages, now, today),
 
                 ActivePostings = active.Count,
                 PendingPostings = postings.Count(posting => posting.Status == JobPostingStatuses.PendingReview),
@@ -181,6 +186,7 @@ namespace Source.Services
             };
         }
 
+        // Xác định công ty đang ở bước nào: chưa có công ty, chờ duyệt thành viên, chờ xác minh... hay đã sẵn sàng.
         private static EmployerDashboardSetup ResolveSetup(CompanyRecruiter? membership, Company? company)
         {
             if (membership is null || company is null) return EmployerDashboardSetup.NoCompany;
@@ -196,11 +202,12 @@ namespace Source.Services
             };
         }
 
+        // Lấy các vòng phỏng vấn đang chờ của công ty, chỉ những cột Dashboard cần.
         private Task<List<InterviewRow>> LoadInterviewsAsync(Guid companyId) => interviewRepository.Query()
             .AsNoTracking()
-            // Bỏ qua hồ sơ đã kết thúc (đã tuyển, từ chối, tự rút): lịch còn sót lại không cần theo dõi nữa.
+            // Chỉ hồ sơ đang ở bước Phỏng vấn mới có lịch cần theo dõi.
             .Where(round => round.Application.JobPosting.CompanyId == companyId
-                && round.Application.CurrentStatusId <= ApplicationStatusIds.Offered
+                && round.Application.CurrentStatusId == ApplicationStatusIds.Interviewing
                 && (round.Status == InterviewStatuses.Scheduled || round.Status == InterviewStatuses.SlotsOffered))
             .Select(round => new InterviewRow(
                 round.ApplicationId, round.Application.JobPostingId, round.Application.StudentProfile.FullName,
@@ -213,7 +220,7 @@ namespace Source.Services
         // Các việc cần làm ngay, theo thứ tự ưu tiên. Việc nào không có thì bỏ qua.
         private static List<EmployerDashboardTask> BuildTasks(
             List<JobPosting> postings, List<JobPosting> active, List<ApplicationRow> newApplications,
-            List<InterviewRow> waiting, Dictionary<Guid, string> titles, int unreadMessages, DateTime now, DateOnly today)
+            int needResult, List<InterviewRow> waiting, Dictionary<Guid, string> titles, int unreadMessages, DateTime now, DateOnly today)
         {
             var tasks = new List<EmployerDashboardTask>();
 
@@ -230,6 +237,11 @@ namespace Source.Services
                 tasks.Add(new EmployerDashboardTask(
                     EmployerDashboardTaskKind.OverdueApplications, overdue.Sum(group => group.Count()),
                     jobId, titles[jobId], overdue.Count));
+            }
+
+            if (needResult > 0)
+            {
+                tasks.Add(new EmployerDashboardTask(EmployerDashboardTaskKind.InterviewResults, needResult));
             }
 
             // Khung giờ cuối cùng còn dưới 24 giờ hoặc đã qua mà ứng viên chưa chọn.
@@ -261,6 +273,7 @@ namespace Source.Services
             }
         }
 
+        // Chia kỳ thành các cột 1 hoặc 2 tuần rồi đếm số đơn trong từng cột.
         private static List<DashboardBar> BuildTrend(
             List<ApplicationRow> received, DashboardPeriod period, DateOnly periodStart)
         {
@@ -278,6 +291,7 @@ namespace Source.Services
 
         // Phễu tính theo bước xa nhất hồ sơ từng đạt (lịch sử trạng thái),
         // nên hồ sơ bị từ chối sau phỏng vấn vẫn được tính là đã qua phỏng vấn.
+        // Cách chạy: tìm bước xa nhất của từng đơn -> mỗi bước đếm số đơn đã tới ít nhất bước đó -> tính phần trăm.
         private async Task<List<DashboardStage>> BuildFunnelAsync(List<ApplicationRow> received)
         {
             List<Guid> ids = received.Select(row => row.Id).ToList();
@@ -311,6 +325,7 @@ namespace Source.Services
         }
 
         // Đơn mới nộp: điểm phù hợp cao xếp trước, cùng điểm thì đơn chờ lâu hơn trước, chưa có điểm xếp cuối.
+        // Cách chạy: lấy điểm phù hợp của các đơn mới -> ghép với đơn -> sắp xếp và lấy vài đơn đầu.
         private async Task<List<EmployerDashboardCandidate>> BuildCandidatesAsync(
             List<ApplicationRow> newApplications, Dictionary<Guid, string> titles)
         {
@@ -336,6 +351,7 @@ namespace Source.Services
                 .ToList();
         }
 
+        // Đổi thời điểm UTC sang ngày Việt Nam.
         private static DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(VietnamTime.FromUtc(utc));
 
         private sealed record ApplicationRow(

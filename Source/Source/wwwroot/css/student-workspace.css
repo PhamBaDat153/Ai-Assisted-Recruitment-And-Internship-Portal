@@ -1517,3 +1517,17 @@
 .ivp-booked-day { font-weight: 700; color: var(--ut-text); }
 .ivp-booked-time { color: var(--ut-text-soft); }
 .ivp-place { margin-top: 4px; color: var(--ut-text-soft); font-size: 0.88rem; overflow-wrap: anywhere; }
+
+/* ===== Đơn đã nộp (ws-app-*) ===== */
+.ws-apps { display: grid; margin: 0; padding: 0; list-style: none; }
+.ws-apps li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 20px; }
+.ws-apps li + li { border-top: 1px solid var(--ut-border); }
+.ws-app-job { flex: 1 1 260px; min-width: 0; }
+.ws-app-job a { color: var(--ut-ink); font-size: 1rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ws-app-job span, .ws-app-step span:last-child { display: block; color: var(--ut-muted); font-size: 0.875rem; }
+.ws-app-step { flex: 1 1 220px; }
+.ws-app-step .rf-mini { width: 150px; margin-bottom: 8px; }
+.ws-app-step strong { display: block; font-weight: 600; }
+.ws-app-action { flex: 0 0 110px; }
+.ws-app-action:empty { flex-basis: 0; }
+.ws-app-action .ut-btn { width: 100%; height: 44px; }

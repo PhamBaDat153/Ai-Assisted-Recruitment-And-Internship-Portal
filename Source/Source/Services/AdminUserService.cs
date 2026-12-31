@@ -10,6 +10,7 @@ namespace Source.Services;
 
 public sealed class AdminUserService(AppDbContext db, UserManager<User> users)
 {
+    // Tìm tài khoản theo email, họ tên hoặc Id; lọc vai trò, trạng thái; mới tạo xếp trước, mỗi trang 25 dòng.
     public Task<PagedResult<AdminUserRow>> SearchAsync(string? keyword, string? role, byte? status, int page)
     {
         var roles = from membership in db.UserRoles
@@ -47,6 +48,10 @@ public sealed class AdminUserService(AppDbContext db, UserManager<User> users)
         return PagedResult<AdminUserRow>.LoadAsync(rows.OrderByDescending(row => row.CreatedAt).ThenBy(row => row.Id), page, 25);
     }
 
+    // Đình chỉ / khôi phục tài khoản. Cách chạy:
+    // 1. Không cho thao tác lên chính mình hoặc tài khoản Admin.
+    // 2. Đổi trạng thái và SecurityStamp để các phiên đang đăng nhập bị thoát.
+    // Trả về false nếu tài khoản đã ở trạng thái đó.
     public async Task<bool> SetSuspendedAsync(Guid id, Guid adminId, bool suspend)
     {
         User user = await users.FindByIdAsync(id.ToString()) ??

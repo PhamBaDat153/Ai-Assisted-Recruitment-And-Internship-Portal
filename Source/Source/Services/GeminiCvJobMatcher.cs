@@ -15,6 +15,7 @@ namespace Source.Services
 
         public string ModelVersion => gemini.ModelVersion;
 
+        // Gửi CV và tin tuyển dụng cho Gemini, nhận điểm và nhận xét; các điểm được giới hạn trong 0-100.
         public async Task<CvJobMatchResult> MatchAsync(CvJobMatchInput input, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(input.CvText))
@@ -58,6 +59,7 @@ namespace Source.Services
             - Viết toàn bộ nhận xét bằng tiếng Việt, xưng "bạn" với sinh viên.
             """;
 
+        // Ghép tin, kỹ năng yêu cầu, kỹ năng hồ sơ và CV thành một văn bản, mỗi phần nằm trong thẻ riêng.
         private static string BuildUserText(CvJobMatchInput input)
         {
             StringBuilder text = new StringBuilder();
@@ -95,6 +97,7 @@ namespace Source.Services
             return text.ToString();
         }
 
+        // Khuôn JSON bắt AI trả về đúng các trường cần dùng.
         private static JsonObject BuildSchema() => Obj(new JsonObject
         {
             ["score"] = Int(0, 100),

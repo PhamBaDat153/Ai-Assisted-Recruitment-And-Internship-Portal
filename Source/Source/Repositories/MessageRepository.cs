@@ -70,6 +70,7 @@ namespace Source.Repositories
         }
 
         // Lấy một trang tin nhắn cũ hơn mốc (trả về theo thứ tự cũ -> mới).
+        // Cách chạy: lấy các tin mới nhất trước mốc thời gian, rồi đảo lại thành thứ tự cũ tới mới để hiển thị.
         public async Task<List<Message>> GetPageAsync(
             Guid applicationId,
             DateTime? beforeSentAt,

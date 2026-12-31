@@ -22,6 +22,8 @@ namespace Source.Services
         private const int CompanyCount = 4;
         private const int CompanyPageSize = 24;
 
+        // Gom dữ liệu trang chủ: số liệu, tin mới, công ty đang tuyển và tin nổi bật.
+        // Sinh viên có CV thì tin nổi bật là tin hợp CV, còn lại là tin sắp hết hạn.
         public async Task<LandingPageViewModel> GetAsync(Guid? studentUserId, bool isAuthenticated)
         {
             IQueryable<JobPosting> open = OpenJobs();
@@ -54,6 +56,7 @@ namespace Source.Services
             };
         }
 
+        // Đếm số tin đang mở theo ngành và theo tỉnh, nhiều tin xếp trước.
         public async Task<LandingTopics> GetTopicsAsync()
         {
             var industries = await OpenJobs()
@@ -73,12 +76,14 @@ namespace Source.Services
                 provinces.Select(row => new LandingProvinceItem(row.ProvinceCode, row.Name, row.Count)).ToList());
         }
 
+        // Danh sách tin đang mở cho sitemap.xml.
         public Task<List<OpenJobLink>> GetOpenJobLinksAsync() =>
             OpenJobs()
                 .OrderByDescending(posting => posting.PublishedAt)
                 .Select(posting => new OpenJobLink(posting.Id, posting.PublishedAt ?? posting.CreatedAt))
                 .ToListAsync();
 
+        // Danh bạ công ty đã xác minh, phân trang; công ty nhiều tin đang mở xếp trước.
         public async Task<CompanyDirectoryViewModel> GetCompanyDirectoryAsync(int page)
         {
             IQueryable<JobPosting> open = OpenJobs();
@@ -129,10 +134,12 @@ namespace Source.Services
                 && posting.Company.DeletedAt == null);
         }
 
+        // Gọi tắt tìm kiếm tin: không lọc, chỉ chọn cách sắp xếp và số lượng.
         private Task<(List<JobPosting> Items, int TotalCount)> SearchAsync(string sortBy, int size, CvMatchCriteria? cvMatch = null) =>
             jobPostingService.SearchPagedAsync(null, null, null, null, null, sortBy, 1, size, null, cvMatch);
 
         // Tin khớp CV mặc định, dùng đúng bộ lọc "Phù hợp với CV mặc định" của trang tìm việc.
+        // Cách chạy: xác định người xem đang ở tình huống nào (khách, chưa có CV, CV chưa có dữ liệu...) rồi mới tìm tin phù hợp.
         private async Task<(LandingCvState State, List<PublicJobCardViewModel> Jobs)> LoadCvMatchesAsync(Guid? studentUserId, bool isAuthenticated)
         {
             List<PublicJobCardViewModel> none = new();
@@ -160,6 +167,7 @@ namespace Source.Services
                     .ToList());
         }
 
+        // Các công ty có nhiều tin đang mở nhất.
         private async Task<List<LandingCompanyItem>> LoadCompaniesAsync(IQueryable<JobPosting> open)
         {
             var rows = await open

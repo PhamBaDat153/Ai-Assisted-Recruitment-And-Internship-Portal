@@ -129,11 +129,13 @@ namespace Source.Repositories
             return result;
         }
 
+        // Id các tin đang chờ duyệt theo đúng thứ tự hàng đợi, dùng để tìm tin kế tiếp.
         public Task<List<Guid>> GetPendingReviewIdsAsync() =>
             SortPending(_dbSet.Where(posting => posting.Status == JobPostingStatuses.PendingReview && posting.DeletedAt == null))
                 .Select(posting => posting.Id)
                 .ToListAsync();
 
+        // Thứ tự hàng đợi duyệt: tin chờ lâu nhất trước.
         private static IOrderedQueryable<JobPosting> SortPending(IQueryable<JobPosting> query) =>
             query.OrderBy(posting => posting.UpdatedAt ?? posting.CreatedAt).ThenBy(posting => posting.Id);
 

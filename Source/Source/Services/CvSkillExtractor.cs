@@ -96,6 +96,7 @@ namespace Source.Services
         // Cụm từ ngắn viết hoa dễ trùng từ thường khi bỏ qua hoa/thường: bắt buộc khớp đúng chữ hoa.
         private static readonly HashSet<string> CaseSensitiveTerms = new(StringComparer.Ordinal) { "SAP", "DSA", "HSK", "DELF" };
 
+        // Dò từng kỹ năng trong danh mục xem có xuất hiện trong CV không, kết quả chắc chắn hơn xếp trước.
         public async Task<List<CVParsedSkill>> ExtractAsync(string? cvText)
         {
             if (string.IsNullOrWhiteSpace(cvText))

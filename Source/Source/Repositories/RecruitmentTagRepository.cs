@@ -14,6 +14,7 @@ namespace Source.Repositories
         {
         }
 
+        // Lấy các tag đang dùng theo thứ tự hiển thị.
         public async Task<List<RecruitmentTag>> GetActiveAsync()
         {
             // SQL: SELECT * FROM RecruitmentTags WHERE IsActive = 1 ORDER BY SortOrder, NameVi
@@ -26,6 +27,7 @@ namespace Source.Repositories
             return await query.AsNoTracking().ToListAsync();
         }
 
+        // Lấy các tag theo danh sách Id.
         public async Task<List<RecruitmentTag>> GetByIdsAsync(IReadOnlyCollection<Guid> ids)
         {
             if (ids.Count == 0)
@@ -41,6 +43,7 @@ namespace Source.Repositories
             return await query.AsNoTracking().ToListAsync();
         }
 
+        // Lấy tag gắn với một CV qua bảng nối CVTags.
         public async Task<List<RecruitmentTag>> GetByCVAsync(Guid cvId)
         {
             // SQL: SELECT t.* FROM CVTags ct JOIN RecruitmentTags t ON t.Id = ct.TagId WHERE ct.CVId = @cvId
@@ -53,6 +56,7 @@ namespace Source.Repositories
             return await query.AsNoTracking().ToListAsync();
         }
 
+        // Lấy tag gắn với một tin qua bảng nối JobPostingTags.
         public async Task<List<RecruitmentTag>> GetByJobPostingAsync(Guid jobPostingId)
         {
             IQueryable<RecruitmentTag> query =
@@ -64,6 +68,7 @@ namespace Source.Repositories
             return await query.AsNoTracking().ToListAsync();
         }
 
+        // Lấy tag của nhiều CV trong một truy vấn rồi nhóm theo CV.
         public async Task<Dictionary<Guid, List<RecruitmentTag>>> GetByCVsAsync(IReadOnlyCollection<Guid> cvIds)
         {
             if (cvIds.Count == 0)
@@ -82,6 +87,7 @@ namespace Source.Repositories
                 .ToDictionary(group => group.Key, group => group.Select(row => row.Tag).ToList());
         }
 
+        // Thay bộ tag của CV. Chỉ đánh dấu thay đổi, nơi gọi phải SaveChangesAsync.
         public async Task ReplaceCVTagsAsync(Guid cvId, IReadOnlyCollection<Guid> tagIds)
         {
             List<CVTag> current = await _context.CVTags.Where(link => link.CVId == cvId).ToListAsync();
@@ -94,6 +100,7 @@ namespace Source.Repositories
             }
         }
 
+        // Thay bộ tag của tin: gỡ tag bỏ chọn, thêm tag mới. Nơi gọi phải SaveChangesAsync.
         public async Task ReplaceJobPostingTagsAsync(Guid jobPostingId, IReadOnlyCollection<Guid> tagIds)
         {
             List<JobPostingTag> current = await _context.JobPostingTags.Where(link => link.JobPostingId == jobPostingId).ToListAsync();
@@ -105,6 +112,7 @@ namespace Source.Repositories
             }
         }
 
+        // Luật tag khi nộp hồ sơ: tin có tag thì CV phải có ít nhất một tag trùng.
         public async Task<bool> CVMatchesJobPostingAsync(Guid cvId, Guid jobPostingId)
         {
             // Tin chưa gắn tag: nhận mọi CV

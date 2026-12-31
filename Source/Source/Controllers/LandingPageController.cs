@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Source.Constants;
 using Source.Models.ViewModels;
 using Source.Services.Interfaces;
+using Source.Utilities;
 
 namespace Source.Controllers;
 
@@ -12,6 +13,7 @@ namespace Source.Controllers;
 [AllowAnonymous]
 public class LandingPageController(ILandingPageService landingPage, ILogger<LandingPageController> logger) : Controller
 {
+    // Trang chủ. Cách chạy: xác định sinh viên đang đăng nhập (nếu có) để gợi ý việc theo CV, rồi lấy số liệu từ DB.
     public async Task<IActionResult> Index()
     {
         try
@@ -30,10 +32,18 @@ public class LandingPageController(ILandingPageService landingPage, ILogger<Land
     }
 
     // Các controller chuyển tới đây khi bắt được lỗi. Mã tra cứu của request gốc đã mất sau khi chuyển hướng nên không hiện.
+    // Cách chạy: đặt mã trạng thái 500 rồi hiện trang lỗi.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        Response.StatusCode = StatusCodes.Status500InternalServerError;
-        return View("Error", new ErrorViewModel());
+        try
+        {
+            Response.StatusCode = StatusCodes.Status500InternalServerError;
+            return View("Error", new ErrorViewModel());
+        }
+        catch (Exception ex)
+        {
+            return this.UnexpectedError(ex);
+        }
     }
 }

@@ -1,0 +1,8 @@
+@model RecruitmentMiniViewModel
+@* Đường 5 bước thu nhỏ cho danh sách; tên bước luôn ghi bằng chữ ngay cạnh nên phần này ẩn với trình đọc màn hình. *@
+<span class="rf-mini" aria-hidden="true">
+    @for (byte step = 1; step <= 5; step++)
+    {
+        <span class="@(Model.Finished || step < Model.Step ? "is-done" : step > Model.Step ? "" : Model.Stopped ? "is-stopped" : "is-current")"></span>
+    }
+</span>
